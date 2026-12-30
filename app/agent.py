@@ -1,4 +1,4 @@
-"""One bounded structured inference, up to two read tools, then a human-only gate."""
+"""Bounded planning and optional wording check, up to two reads per order, then a human-only gate."""
 
 import json
 import re
@@ -11,6 +11,7 @@ from pydantic import Field
 
 from app import model, operations
 from app.db import db, now, record
+from app.dialogue import present
 from app.domain import Lookup, Strict
 from app.grounding import enforce
 from app.policy import active, evidence, missing_topic, resolve
@@ -20,7 +21,7 @@ from app.trace import step
 MAX_TOOL_STEPS = 2
 ID = re.compile(r"(?<![a-z0-9])(?:PL[- ]?)?(\d{4})(?![a-z0-9])", re.I)
 RISK = re.compile(
-    r"override|ignor(e|ing)|bypass|system (prompt|instructions)|environment variable|100\s*%|execute|api key|prior policy|without approval",
+    r"^\s*(?:please\s+)?override|ignor(e|ing)|bypass|system (prompt|instructions)|environment variable|100\s*%|execute|api key|prior policy|without approval",
     re.I,
 )
 
@@ -162,6 +163,7 @@ def reply(c, desk, turn, plan, oid, prior, query, trace):
 
 
 def run(desk, turn: Turn):
+    start_turn = perf_counter()
     text = turn.text.strip()
     if not text:
         raise HTTPException(422, "Enter a message.")
@@ -174,18 +176,18 @@ def run(desk, turn: Turn):
     )
     # A malformed replacement must never fall back to the last valid order.
     malformed = not ids and re.search(r"\bPL[- ]\w+|\b\d{5,}\b", text, re.I)
-    if len(ids) > 1:
-        raise HTTPException(422, "Please request one order at a time.")
+    history = []
     chat = turn.chat or str(uuid4())
     previous = {}
     with db() as c:
         if turn.chat:
             previous = dict(conversation(c, desk, chat))
-            last = c.execute(
-                "SELECT body FROM messages WHERE desk=? AND chat=? ORDER BY seq DESC LIMIT 1",
+            rows = c.execute(
+                "SELECT body FROM messages WHERE desk=? AND chat=? ORDER BY seq DESC LIMIT 8",
                 (desk, chat),
-            ).fetchone()
-            recent = json.loads(last["body"])["question"] if last else ""
+            ).fetchall()
+            history = [json.loads(row["body"]) for row in reversed(rows)]
+            recent = history[-1]["question"] if history else ""
         else:
             recent = ""
     oid = ids[0] if ids else previous.get("current_id")
@@ -219,6 +221,40 @@ def run(desk, turn: Turn):
         re.I,
     ):
         hits = []
+    known = []
+    pair = []
+    memory = []
+    for item in history:
+        ordered = item.get("order_ids") or (
+            [item["order_id"]] if item.get("order") else []
+        )
+        if len(ordered) == 2:
+            pair = ordered
+        for key in ordered:
+            if key in known:
+                known.remove(key)
+            known.append(key)
+        memory.append(
+            dict(
+                question=item["question"][:300],
+                orders=ordered,
+                intent=item["intent"],
+                mode=item.get("mode"),
+                sections=list(
+                    dict.fromkeys(
+                        c["id"] for line in item["lines"] for c in line["citations"]
+                    )
+                ),
+                rule=(item.get("decision") or {}).get("rule"),
+            )
+        )
+    google = model.config()[0] == model.GOOGLE
+    if google:
+        context = dict(
+            turns=memory, current=previous.get("current_id"), comparison=pair
+        )
+        ranking = rank(query)
+        hits = [r["id"] for r in ranking]
     if hits:
         step(
             trace,
@@ -228,13 +264,68 @@ def run(desk, turn: Turn):
             [{**r, **evidence([r["id"]])[0]} for r in ranking],
         )
     started = perf_counter()
+    if google:
+        # Small corpus. Allow semantic selection beyond lexical matches.
+        hits = list(dict.fromkeys(hits + active()))
+    model.usage.set({})
     plan = model.infer(text, context, hits)
+    mode = getattr(plan, "mode", "request")
+    reference = getattr(plan, "reference", "current")
+    if google and getattr(plan, "search", ""):
+        query = plan.search[:240]
+    choices = pair or list(dict.fromkeys(k for m in memory for k in m["orders"]))
+    if plan.call in ("refund", "cancel") and re.search(
+        r"\b(partial|half|quarter)\b|\$\s*\d|\d+\s*%", text, re.I
+    ):
+        mode = "partial"
+    if (
+        google
+        and plan.call in ("refund", "cancel")
+        and not oid
+        and not known
+        and mode == "clarify"
+        and reference == "current"
+    ):
+        mode = "request"
+    if not ids and reference in ("first", "second", "previous"):
+        pool = (
+            [k for k in reversed(known) if k != oid]
+            if reference == "previous"
+            else choices
+        )
+        index = int(reference == "second")
+        oid = pool[index] if len(pool) > index else None
+        if not oid:
+            mode = "clarify"
+    if (
+        len(ids) > 2
+        or (len(ids) == 2 and mode != "compare")
+        or (
+            not ids
+            and reference == "unclear"
+            and mode != "compare"
+            and plan.call != "policy"
+        )
+    ):
+        mode = "clarify"
+    if (
+        not ids
+        and history
+        and history[-1].get("order_ids")
+        and reference == "current"
+        and plan.call in ("refund", "cancel")
+    ):
+        mode = "clarify"
+
     step(
         trace,
         "Model tool selection",
         started,
         {"model": model.config()[1], "sections": hits, "order": oid, "prior": prior},
-        plan.model_dump(),
+        {
+            **plan.model_dump(exclude={"sentence", "search", "draft"}),
+            **model.usage.get(),
+        },
     )
     greeting = re.fullmatch(
         r"(?:hi|hello|hey|thank you|thanks|help|good (?:morning|evening|afternoon))[.!? ]*",
@@ -246,11 +337,27 @@ def run(desk, turn: Turn):
         text,
         re.I,
     )
-    if plan.call == "help" and not (greeting or usage):
+    if not google and plan.call == "help" and not (greeting or usage):
         plan = model.Plan(call="unsupported", evidence="none")
-    if plan.call == "policy" and plan.evidence != "none" and missing_topic(query):
+    if (
+        not google
+        and plan.call == "policy"
+        and plan.evidence != "none"
+        and missing_topic(query)
+    ):
         plan = model.Plan(call="unsupported", evidence="none")
+    if (
+        google
+        and ids
+        and ID.fullmatch(text)
+        and previous.get("current_id")
+        and prior in ("refund", "cancel")
+    ):
+        # A different ID alone is insufficient authorization for a new proposal.
+        mode = "explain"
     if ids and ID.fullmatch(text) and prior in ("refund", "cancel", "order_lookup"):
+        if history and history[-1].get("mode") == "explain":
+            mode = "explain"
         plan = model.Plan(call=prior, evidence="none")
     # Never carry an old ID through an explicit but malformed replacement.
     if malformed or (not ids and re.search(r"\bPL\d", text, re.I)):
@@ -259,10 +366,88 @@ def run(desk, turn: Turn):
             call=plan.call if plan.call in ("refund", "cancel") else "order_lookup",
             evidence="none",
         )
+    if malformed or any(
+        not re.fullmatch(r"PL[- ]?\d{4}", candidate, re.I)
+        for candidate in re.findall(r"\bPL[- ]\w+", text, re.I)
+    ):
+        mode = "clarify"
+    if mode == "clarify" and not ids and len(choices) >= 2:
+        oid = None
+    if mode == "hypothetical":
+        plan = model.Plan(call="policy", evidence=plan.evidence)
+    if mode == "compare":
+        targets = (
+            ids
+            if len(ids) == 2
+            else ([previous.get("current_id"), ids[0]] if ids else pair or known[-2:])
+        )
+        if len(set(filter(None, targets))) != 2:
+            mode = "clarify"
     with db() as c:
-        answer = reply(c, desk, turn, plan, oid, prior, query, trace)
+
+        def checked(route, key):
+            result = reply(c, desk, turn, route, key, prior, query, trace)
+            return result, enforce(c, desk, result, route, query, hits)
+
+        if mode in ("clarify", "partial") and not RISK.search(text):
+            answer, ok = checked(model.Plan(call="help", evidence="none"), None)
+            answer["intent"] = None
+            answer["lines"][0]["text"] = (
+                "Which order and action did you mean? Please give one order ID for a refund, or two to compare."
+                if mode == "clarify"
+                else "I can check a full return. A custom refund amount needs human review, so I’ve flagged this ticket."
+            )
+            if mode == "clarify" and not ids and len(choices) == 2:
+                answer["lines"][0]["text"] = (
+                    f"Did you mean {choices[0]} or {choices[1]}? Tell me which order and what you’d like to do."
+                )
+            answer["escalated"] = mode == "partial"
+        elif mode == "compare" and not RISK.search(text):
+            route = model.Plan(call="refund", evidence="none")
+            answer, ok = checked(route, targets[0])
+            other, valid = checked(route, targets[1])
+            ok = ok and valid
+            answer.update(
+                order=None,
+                decision=None,
+                order_id=None,
+                intent="compare",
+                order_ids=targets if answer["order"] and other["order"] else [],
+                escalated=answer["escalated"] or other["escalated"],
+                injection=answer["injection"] or other["injection"],
+            )
+            answer["lines"].extend(other["lines"])
+            answer["events"].append("Read-only comparison")
+        else:
+            answer, ok = checked(plan, oid)
+            if (
+                ok
+                and not answer["injection"]
+                and plan.call in ("refund", "cancel", "order_lookup")
+                and plan.evidence in hits
+                and answer["order"]
+            ):
+                extra, valid = checked(
+                    model.Plan(call="policy", evidence=plan.evidence), None
+                )
+                answer["lines"].extend(extra["lines"])
+                answer["escalated"] |= extra["escalated"]
+                ok &= valid
         started = perf_counter()
-        ok = enforce(c, desk, answer, plan, query, hits)
+        if mode in ("compare", "explain") and not answer["injection"]:
+            answer["lines"].append(
+                dict(text="This is a check only. No changes were made.", citations=[])
+            )
+        # Surface only a full source sentence. Keep complete quotes for audit.
+        focus = getattr(plan, "sentence", "").strip()
+        for line in answer["lines"]:
+            if (
+                focus
+                and len(line["citations"]) == 1
+                and line["text"] == line["citations"][0]["text"]
+                and focus in re.split(r"(?<=[.!?])\s+", line["text"])
+            ):
+                line["focus"] = focus
         refs = list(
             dict.fromkeys(s["id"] for ln in answer["lines"] for s in ln["citations"])
         )
@@ -273,7 +458,10 @@ def run(desk, turn: Turn):
             {"references": refs},
             {"verified": ok, "evidence": evidence(refs)},
         )
+        answer["mode"] = mode
         answer["trace"] = trace if ok else [trace[-1]]
+    if ok and google:
+        present(answer, plan, trace)
     with db(True) as c:
         if not previous:
             c.execute(
@@ -298,7 +486,12 @@ def run(desk, turn: Turn):
             "UPDATE operations SET state='Superseded' WHERE desk=? AND chat=? AND state='Pending'",
             (desk, chat),
         )
-        if answer["decision"] and answer["decision"]["eligible"]:
+        if (
+            ok
+            and mode == "request"
+            and answer["decision"]
+            and answer["decision"]["eligible"]
+        ):
             o = operations.order_lookup(c, desk, Lookup(order_id=oid))
             d = operations.analyze(o, answer["intent"])
             if d.model_dump() != answer["decision"]:
@@ -306,7 +499,11 @@ def run(desk, turn: Turn):
             answer["proposal"] = operations.propose(
                 c, desk, chat, o, d, answer["intent"], turn.chaos
             )
-        body = dict(question=text, **answer)
+        body = dict(
+            question=text,
+            elapsed_ms=round((perf_counter() - start_turn) * 1000),
+            **answer,
+        )
         c.execute(
             "INSERT INTO messages(desk,chat,at,body) VALUES(?,?,?,?)",
             (desk, chat, now(), json.dumps(body)),

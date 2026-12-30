@@ -118,7 +118,10 @@ def eligibility_engine(req: Check, as_of: date | None = None) -> Decision:
     refs += ["T1", "R2", "R3"]
     if age <= 14:
         return decide(
-            "Within the fee-free return period.", "Early return", *refs, amount=o.paid
+            "You’re still within the fee-free return period, so you can get the full payment back.",
+            "Early return",
+            *refs,
+            amount=o.paid,
         )
     if o.condition == "Defective" and day >= date(2025, 7, 1):
         return decide(
@@ -130,7 +133,7 @@ def eligibility_engine(req: Check, as_of: date | None = None) -> Decision:
         )
     if o.tier == "Enterprise":
         return decide(
-            "The Enterprise exception waives the restocking fee.",
+            f"Your Enterprise account waives the restocking fee, even though your order arrived {age} days ago.",
             "Tier waiver",
             *refs,
             "A1",
@@ -138,7 +141,7 @@ def eligibility_engine(req: Check, as_of: date | None = None) -> Decision:
         )
     fee = (o.paid * 10 + 50) // 100
     return decide(
-        f"The 10% restocking fee is ${fee / 100:,.2f}.",
+        f"Your order arrived {age} days ago. After day 14, the 10% restocking fee comes to ${fee / 100:,.2f}.",
         "Standard late return",
         *refs,
         amount=o.paid - fee,

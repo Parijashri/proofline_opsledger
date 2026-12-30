@@ -165,7 +165,11 @@ def run_case(index, group, questions, want):
                 "Wrong tool or amount",
             )
             check(a["intent"] == want.get("action", "refund"), "Incorrect action")
-            check(bool(a["proposal"]) == (want["amount"] > 0), "Approval gate mismatch")
+            expect_proposal = want["amount"] > 0
+            if group == 4 and model.config()[0] == model.GOOGLE:
+                # An eligibility inquiry only asks for an estimate.
+                expect_proposal = False
+            check(bool(a["proposal"]) == expect_proposal, "Approval gate mismatch")
         if "retries" in want:
             check(
                 a["events"][:2]

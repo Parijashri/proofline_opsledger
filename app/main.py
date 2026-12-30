@@ -206,7 +206,7 @@ def state(desk=Depends(operator)):
         chats = [
             dict(r)
             for r in c.execute(
-                "SELECT chat,title,updated FROM conversations WHERE desk=? ORDER BY updated DESC",
+                "SELECT chat,title,current_id,updated FROM conversations WHERE desk=? ORDER BY updated DESC",
                 (desk,),
             )
         ]

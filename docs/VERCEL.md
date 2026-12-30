@@ -11,6 +11,8 @@ Set production environment variables under **Project → Settings → Environmen
 | Name | Value |
 | --- | --- |
 | DATABASE_URL | Pooled PostgreSQL connection string from the database provider. The Vercel integration’s POSTGRES_URL is also recognized. |
+| GEMINI_API_KEY | Google AI Studio server secret. Takes priority over the alternatives below. |
+| GEMINI_MODEL | Optional model override. Defaults to gemini-3.1-flash-lite. |
 | LLM_API_KEY | A funded OpenAI project key for the default GPT-4.1 mini model. |
 | AI_GATEWAY_API_KEY | Alternative to LLM_API_KEY for Vercel AI Gateway. Choose one. |
 

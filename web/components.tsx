@@ -104,24 +104,39 @@ export function Approval({
       <div className="label">
         {op.order_id} · {op.customer}
       </div>
-      <div className="amount">
-        {money(op.amount)} <small>USD</small>
-      </div>
-      <p>{action(op)}</p>
-      <dl className="amounts">
-        <div className="between">
-          <dt>Original payment</dt>
-          <dd>{money(op.paid)}</dd>
-        </div>
-        <div className="between">
-          <dt>Restocking fee</dt>
-          <dd>{money(op.paid - op.amount)}</dd>
-        </div>
-        <div className="between">
-          <dt>Refund</dt>
-          <dd>{money(op.amount)}</dd>
-        </div>
-      </dl>
+      {op.state === "Declined" || op.state === "Superseded" ? (
+        <dl className="amounts">
+          <div className="between">
+            <dt>Proposed refund</dt>
+            <dd>{money(op.amount)}</dd>
+          </div>
+          <div className="between">
+            <dt>Issued by this request</dt>
+            <dd>{money(0)}</dd>
+          </div>
+        </dl>
+      ) : (
+        <>
+          <div className="amount">
+            {money(op.amount)} <small>USD</small>
+          </div>
+          <p>{action(op)}</p>
+          <dl className="amounts">
+            <div className="between">
+              <dt>Original payment</dt>
+              <dd>{money(op.paid)}</dd>
+            </div>
+            <div className="between">
+              <dt>Restocking fee</dt>
+              <dd>{money(op.paid - op.amount)}</dd>
+            </div>
+            <div className="between">
+              <dt>Refund</dt>
+              <dd>{money(op.amount)}</dd>
+            </div>
+          </dl>
+        </>
+      )}
       {op.chaos && (
         <p className="quiet">
           Chaos Mode was on when this request was created.

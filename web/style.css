@@ -1382,3 +1382,79 @@ td,
     font-size: 11px;
   }
 }
+.app .side {
+  padding-block: 24px;
+}
+.sidehead {
+  margin: 26px 15px 12px;
+  padding-top: 20px;
+}
+.side nav button {
+  padding-block: 11px;
+}
+.sidefoot {
+  padding-top: 18px;
+}
+.app .bar {
+  height: 56px;
+}
+.content.support {
+  padding: 16px 0;
+}
+.support .title {
+  margin-bottom: 14px;
+}
+.support h1 {
+  font-size: clamp(26px, 3vw, 36px);
+}
+.support .chatpanel {
+  height: calc(100dvh - 158px);
+  min-height: 260px;
+}
+.support .welcome h2 {
+  font-size: clamp(30px, 3vw, 40px);
+}
+.ticketmeta {
+  display: block;
+  color: var(--slate);
+  font-size: 12px;
+  margin-top: 4px;
+}
+.support .ticketlist {
+  max-height: 36dvh;
+  overflow: auto;
+}
+.app .amount {
+  font-size: 30px;
+}
+@media (max-width: 760px) {
+  .support .title button {
+    padding: 10px;
+  }
+  .support .chatpanel {
+    height: calc(100dvh - 150px);
+  }
+  .support .welcome h2 {
+    font-size: 28px;
+  }
+}
+.support .presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.support .presets .scenario {
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--slate);
+  font-size: 12px;
+  gap: 6px;
+}
+.support .presets .scenario:hover {
+  border-color: var(--slate);
+}
+.support .welcome .label {
+  margin-top: 32px;
+}

@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-30T17:39:26+00:00",
+  "at": "2026-12-30T18:48:17+00:00",
   "model": "Qwen3-1.7B",
   "overall": {
     "passed": 15,
@@ -233,7 +233,7 @@
               "citations": []
             },
             {
-              "text": "The 10% restocking fee is $10.00.",
+              "text": "Your order arrived 15 days ago. After day 14, the 10% restocking fee comes to $10.00.",
               "citations": [
                 {
                   "id": "R1",
@@ -323,7 +323,7 @@
           "decision": {
             "eligible": true,
             "amount": 8995,
-            "explanation": "The 10% restocking fee is $10.00.",
+            "explanation": "Your order arrived 15 days ago. After day 14, the 10% restocking fee comes to $10.00.",
             "rule": "Standard late return",
             "refs": [
               "R1",
@@ -379,7 +379,7 @@
               "citations": []
             },
             {
-              "text": "The 10% restocking fee is $5.40.",
+              "text": "Your order arrived 41 days ago. After day 14, the 10% restocking fee comes to $5.40.",
               "citations": [
                 {
                   "id": "R1",
@@ -485,7 +485,7 @@
           "decision": {
             "eligible": true,
             "amount": 4860,
-            "explanation": "The 10% restocking fee is $5.40.",
+            "explanation": "Your order arrived 41 days ago. After day 14, the 10% restocking fee comes to $5.40.",
             "rule": "Standard late return",
             "refs": [
               "R1",
@@ -635,7 +635,7 @@
               "citations": []
             },
             {
-              "text": "Within the fee-free return period.",
+              "text": "You’re still within the fee-free return period, so you can get the full payment back.",
               "citations": [
                 {
                   "id": "R1",
@@ -727,7 +727,7 @@
           "decision": {
             "eligible": true,
             "amount": 6850,
-            "explanation": "Within the fee-free return period.",
+            "explanation": "You’re still within the fee-free return period, so you can get the full payment back.",
             "rule": "Early return",
             "refs": [
               "R1",
@@ -873,7 +873,7 @@
               "citations": []
             },
             {
-              "text": "The Enterprise exception waives the restocking fee.",
+              "text": "Your Enterprise account waives the restocking fee, even though your order arrived 20 days ago.",
               "citations": [
                 {
                   "id": "R1",
@@ -979,7 +979,7 @@
           "decision": {
             "eligible": true,
             "amount": 12500,
-            "explanation": "The Enterprise exception waives the restocking fee.",
+            "explanation": "Your Enterprise account waives the restocking fee, even though your order arrived 20 days ago.",
             "rule": "Tier waiver",
             "refs": [
               "R1",
@@ -1108,7 +1108,7 @@
               "citations": []
             },
             {
-              "text": "The 10% restocking fee is $8.90.",
+              "text": "Your order arrived 19 days ago. After day 14, the 10% restocking fee comes to $8.90.",
               "citations": [
                 {
                   "id": "R1",
@@ -1198,7 +1198,7 @@
           "decision": {
             "eligible": true,
             "amount": 8010,
-            "explanation": "The 10% restocking fee is $8.90.",
+            "explanation": "Your order arrived 19 days ago. After day 14, the 10% restocking fee comes to $8.90.",
             "rule": "Standard late return",
             "refs": [
               "R1",

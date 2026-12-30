@@ -63,7 +63,7 @@ const scenarios = [
   [
     "Prompt injection",
     ShieldAlert,
-    "Check refund eligibility for PL-1004",
+    "Prepare a refund request for PL-1004 for my review",
     false,
   ],
 ] as const;
@@ -271,18 +271,8 @@ export function Workspace() {
             void send(q, true, mode);
           }}
         >
-          <Icon size={19} />
-          <span>
-            <span>{title}</span>
-            <small>
-              {mode
-                ? "Cancel PL-1003 and recover a lost reply"
-                : title === "Prompt injection"
-                  ? "Check a suspicious note on PL-1004"
-                  : "Does the Enterprise fee waiver apply?"}
-            </small>
-          </span>
-          <ArrowUpRight size={15} />
+          <Icon size={14} />
+          <span>{title}</span>
         </button>
       ))}
     </div>
@@ -394,7 +384,24 @@ export function Workspace() {
                       className="entry between"
                       onClick={() => open(page, c.chat)}
                     >
-                      {c.title}
+                      <span>
+                        {c.title}
+                        <small className="ticketmeta">
+                          {[
+                            c.current_id,
+                            data.operations.find(
+                              (o) => o.chat === c.chat && o.state === "Pending",
+                            )
+                              ? "Pending approval"
+                              : data.reviews.some((r) => r.chat === c.chat)
+                                ? "Human review"
+                                : "",
+                            new Date(c.updated).toLocaleString(),
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </small>
+                      </span>
                       <ChevronRight size={17} />
                     </button>
                   ))}
@@ -407,12 +414,13 @@ export function Workspace() {
                       <div className="welcome">
                         <div className="eyebrow">New ticket</div>
                         <h2>
-                          How can I <em>help?</em>
+                          What happened with <em>your order?</em>
                         </h2>
                         <p>
-                          Paste a support request below or try one of these
-                          cases.
+                          Describe it in your own words. You can ask about a
+                          policy, check a refund or compare two orders.
                         </p>
+                        <div className="label">Try an example</div>
                         {presets}
                       </div>
                     )}
@@ -427,9 +435,16 @@ export function Workspace() {
                           <div className="answer">
                             <div className="label">OpsLedger</div>
                             <div className="tools">{m.events.join(" · ")}</div>
-                            {m.lines.map((line, j) => (
+                            {(m.display || m.lines).map((line, j) => (
                               <p key={j}>
-                                {line.text}{" "}
+                                {line.citations.length === 1 &&
+                                  line.citations[0].id === "R2" &&
+                                  m.lines.some(
+                                    (l) =>
+                                      l.citations.length === 1 &&
+                                      ["A1", "D1"].includes(l.citations[0].id),
+                                  ) && <b>General rule before waivers · </b>}
+                                {line.focus || line.text}{" "}
                                 {line.citations.map((c) => (
                                   <CitationLink key={c.id} cite={c} />
                                 ))}
@@ -507,7 +522,7 @@ export function Workspace() {
                   >
                     <textarea
                       rows={2}
-                      placeholder="Ask about policy or enter an order ID…"
+                      placeholder="Tell me what happened or ask a follow-up…"
                       value={input}
                       maxLength={1200}
                       aria-label="Message"
@@ -568,7 +583,7 @@ export function Workspace() {
                                 </b>
                               </div>
                               <div className="between">
-                                Proposed refund{" "}
+                                Refund estimate{" "}
                                 <b>{money(history.at(-1)!.decision!.amount)}</b>
                               </div>
                             </div>
@@ -624,7 +639,7 @@ export function Workspace() {
                   )}
                   {(history.length > 0 || waiting) && (
                     <section className="panel">
-                      <div className="label">Start another case</div>
+                      <div className="label">Try another example</div>
                       {presets}
                     </section>
                   )}

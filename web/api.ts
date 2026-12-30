@@ -54,10 +54,11 @@ export type Operation = {
   chaos: boolean;
 };
 export type Message = {
+  display?: Message["lines"];
   trace?: TraceStep[];
   question: string;
   events: string[];
-  lines: { text: string; citations: Citation[] }[];
+  lines: { text: string; focus?: string; citations: Citation[] }[];
   order_id: string | null;
   escalated: boolean;
   injection: boolean;
@@ -86,7 +87,12 @@ export type State = {
   orders: Order[];
   operations: Operation[];
   activity: { at: string; label: string; chat: string | null }[];
-  chats: { chat: string; title: string; updated: string }[];
+  chats: {
+    chat: string;
+    title: string;
+    current_id?: string;
+    updated: string;
+  }[];
   report: Report | null;
   model: string;
   status: string;
