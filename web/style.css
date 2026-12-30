@@ -1,14 +1,14 @@
 :root {
-  --navy: #192a3a;
-  --slate: #354b60;
-  --ivory: #f4f1eb;
-  --silver: #a7a9a7;
-  --ink: #292d31;
-  --white: #fffefc;
-  --surface: #eae8e2;
-  --line: #d9d9d3;
-  --light: #e7e5df;
-  --secondary: #737d84;
+  --navy: #f2f5ff;
+  --slate: #b8c8e2;
+  --ivory: #070f20;
+  --silver: #a4b8da;
+  --ink: #e1e9f8;
+  --white: #101d34;
+  --surface: #192c48;
+  --line: #304461;
+  --light: #253955;
+  --secondary: #9babca;
   --display: "Cormorant Garamond", Georgia, serif;
   --sans: "DM Sans Variable", sans-serif;
   color: var(--navy);
@@ -278,9 +278,9 @@ a.primary:hover {
   letter-spacing: -0.015em;
 }
 .fold p {
-  color: var(--muted, #e7e5df);
+  color: var(--muted, #253955);
   padding: 6px 0 6px 12%;
-  border-left: 1px solid #a7a9a77a;
+  border-left: 1px solid #a4b8da7a;
   max-width: 560px;
   line-height: 1.8;
   font-size: 16px;
@@ -506,7 +506,7 @@ footer {
   padding: 0 4.7%;
   font-size: 13px;
 }
-.bar .row span:first-of-type {
+.bar > .row:first-child > span:first-of-type {
   font: 600 23px var(--display);
   letter-spacing: -0.04em;
 }
@@ -1134,7 +1134,7 @@ dialog li {
   .bar .row {
     gap: 5px;
   }
-  .bar .row span:first-of-type {
+  .bar > .row:first-child > span:first-of-type {
     font-size: 19px;
   }
   .toggle {
@@ -1208,8 +1208,8 @@ dialog li {
   .context {
     grid-template-columns: 1fr;
   }
-  .bar .row span:last-child,
-  .bar .row > svg {
+  .bar > .row:first-child > span:last-child,
+  .bar > .row:first-child > svg {
     display: none;
   }
   .metrics button {
@@ -1290,7 +1290,7 @@ dialog:has(.timeline) {
   display: block;
   font-weight: 400;
   font-size: 12px;
-  color: #566776;
+  color: #b7c8e2;
   margin-top: 3px;
 }
 .orderpick {
@@ -1306,7 +1306,7 @@ dialog:has(.timeline) {
   font-weight: 600;
 }
 .orderpick:hover {
-  color: #276453;
+  color: #89e7c5;
 }
 .orderpick:first-of-type {
   margin-top: 14px;
@@ -1329,7 +1329,7 @@ td,
 }
 .summary div:last-child,
 .amounts div:last-child {
-  color: #22604e;
+  color: #89e7c5;
 }
 .side nav button[aria-current] {
   box-shadow: inset 2px 0 #e4c39a;
@@ -1340,15 +1340,15 @@ td,
   margin-right: 0;
 }
 .decision {
-  background: #f3f6f3;
-  border-left: 3px solid #38715d;
+  background: #102e34;
+  border-left: 3px solid #83dfc4;
 }
 .decision .plain {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 .toggle[aria-checked="true"] span {
-  background: #88501d;
+  background: #fed29e;
 }
 .startup {
   max-width: 500px;

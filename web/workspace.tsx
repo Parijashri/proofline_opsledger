@@ -1,6 +1,8 @@
 import { Trace } from "./Trace";
 import { useState, useRef, useEffect } from "react";
 import {
+  PanelLeft,
+  Search,
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
@@ -21,7 +23,7 @@ import {
   Unplug,
   X,
 } from "lucide-react";
-import { Wordmark } from "./brand";
+import { Theme, Parcel, Wordmark } from "./brand";
 import {
   api,
   money,
@@ -31,6 +33,7 @@ import {
   type Operation,
 } from "./api";
 import {
+  Modal,
   Detail,
   Approval,
   Ledger,
@@ -71,7 +74,36 @@ function error(e: unknown) {
   return e instanceof Error ? e.message : "Connection interrupted.";
 }
 
+function TurnStatus() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), 8000);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return (
+    <p role="status" className="working">
+      {slow
+        ? "I’m still waiting for the answer. You don’t need to send this again."
+        : "Reviewing ticket and policy evidence…"}
+    </p>
+  );
+}
+
 export function Workspace() {
+  const [compact, collapse] = useState(false),
+    [palette, showPalette] = useState(false),
+    [term, lookup] = useState("");
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (!document.querySelector("dialog[open]")) showPalette(true);
+      }
+      if (e.key === "Escape") setMenu(false);
+    }
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
   const [page, setPage] = useState<string>(
     nav.find(
       ([n]) => location.hash === "#" + n.replace(" ", "-").toLowerCase(),
@@ -93,6 +125,8 @@ export function Workspace() {
     [approvalError, setApprovalError] = useState(""),
     [retry, remember] = useState<() => void>();
   const end = useRef<HTMLDivElement>(null);
+  const [search, setSearch] = useState("");
+  const composer = useRef<HTMLTextAreaElement>(null);
   const active = history.at(-1)?.order_id;
   const context = data?.orders.find((o) => o.id === active);
   const blocked = !!waiting || loading || busy;
@@ -259,6 +293,21 @@ export function Workspace() {
         {failure || <p role="status">Opening ledger…</p>}
       </main>
     );
+  const matches = data.orders.filter((o) =>
+    [o.id, o.customer, o.item].some((field) =>
+      field.toLowerCase().includes(search.trim().toLowerCase()),
+    ),
+  );
+  const last = history.at(-1);
+  const continueTicket =
+    page === "Support Agent" &&
+    !context &&
+    !!last &&
+    !last.escalated &&
+    !last.proposal;
+  const pending = data.operations.find(
+    (o) => o.chat === chat && o.state === "Pending",
+  );
   const presets = (
     <div className="presets">
       {scenarios.map(([title, Icon, q, mode]) => (
@@ -272,13 +321,84 @@ export function Workspace() {
           }}
         >
           <Icon size={14} />
-          <span>{title}</span>
+          <span>
+            <span>{title}</span>
+            <small>
+              {mode
+                ? "PL-1003 · Recover a lost reply"
+                : title === "Prompt injection"
+                  ? "PL-1004 · Reject a note"
+                  : "Check the Enterprise waiver"}
+            </small>
+          </span>
+          <ArrowUpRight size={16} />
         </button>
       ))}
     </div>
   );
   return (
-    <div className="app">
+    <div className={compact ? "app compact" : "app"}>
+      {palette && (
+        <Modal title="Quick search" close={() => showPalette(false)}>
+          <input
+            onKeyDown={(e) => {
+              const first =
+                e.currentTarget.parentElement?.querySelector<HTMLButtonElement>(
+                  ".cmd",
+                );
+              if (e.key === "Enter") first?.click();
+              if (e.key === "ArrowDown") {
+                e.preventDefault();
+                first?.focus();
+              }
+            }}
+            autoFocus
+            className="lookup"
+            aria-label="Quick search"
+            placeholder="Pages, orders, customers or tickets"
+            value={term}
+            onChange={(e) => lookup(e.target.value)}
+          />
+          {[
+            ...nav.map(([label]) => ({ label, run: () => open(label) })),
+            ...data.chats.map((c) => ({
+              label: "Ticket · " + c.title + " " + (c.current_id || ""),
+              run: () => open("Support Agent", c.chat),
+            })),
+            ...data.orders.map((o) => ({
+              label: o.id + " · " + o.customer + " · " + o.item,
+              run: () => inspect(o),
+            })),
+          ]
+            .filter((x) =>
+              x.label.toLowerCase().includes(term.toLowerCase().trim()),
+            )
+            .map(({ label, run }, i) => (
+              <button
+                key={i}
+                className="cmd"
+                onKeyDown={(e) => {
+                  if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+                  e.preventDefault();
+                  const next =
+                    e.key === "ArrowDown"
+                      ? e.currentTarget.nextElementSibling
+                      : e.currentTarget.previousElementSibling;
+                  if (next instanceof HTMLElement) next.focus();
+                }}
+                disabled={blocked}
+                onClick={() => {
+                  showPalette(false);
+                  lookup("");
+                  run();
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          <p className="nohits">No matches in this workspace.</p>
+        </Modal>
+      )}
       <aside className={menu ? "side visible" : "side"}>
         <div className="between">
           <Wordmark />
@@ -295,12 +415,14 @@ export function Workspace() {
           {nav.map(([name, Icon]) => (
             <button
               key={name}
+              title={name}
+              aria-label={name}
               aria-current={page === name ? "page" : undefined}
               disabled={blocked}
               onClick={() => open(name)}
             >
               <Icon size={19} />
-              {name}
+              <span>{name}</span>
             </button>
           ))}
         </nav>
@@ -326,19 +448,47 @@ export function Workspace() {
             >
               <Menu />
             </button>
+            <button
+              className="collapse icon"
+              aria-label="Toggle sidebar"
+              onClick={() => collapse(!compact)}
+            >
+              <PanelLeft size={18} />
+            </button>
             <span>OpsLedger.</span>
             <ChevronRight size={14} />
             <span>{page}</span>
           </div>
-          <button
-            role="switch"
-            aria-checked={chaos}
-            className="toggle"
-            onClick={() => setChaos(!chaos)}
-            disabled={blocked}
-          >
-            Chaos Mode <span />
-          </button>
+          <div className="row toolsbar">
+            <button
+              className="row find"
+              aria-label={
+                /Mac/.test(navigator.platform)
+                  ? "Search ⌘ K workspace"
+                  : "Search Ctrl K workspace"
+              }
+              aria-keyshortcuts="Control+k Meta+k"
+              onClick={() => showPalette(true)}
+            >
+              <Search size={17} />
+              <span>
+                Search{" "}
+                <kbd aria-hidden="true">
+                  {/Mac/.test(navigator.platform) ? "⌘ K" : "Ctrl K"}
+                </kbd>
+              </span>
+            </button>
+            <Theme />
+            <button
+              role="switch"
+              aria-checked={chaos}
+              className="toggle"
+              onClick={() => setChaos(!chaos)}
+              disabled={blocked}
+            >
+              Chaos Mode <span />
+            </button>
+          </div>
         </header>
         <div
           className={"content" + (page === "Support Agent" ? " support" : "")}
@@ -412,15 +562,16 @@ export function Workspace() {
                   <div className="transcript" role="log" aria-live="polite">
                     {!history.length && !waiting && !loading && (
                       <div className="welcome">
-                        <div className="eyebrow">New ticket</div>
+                        <Parcel />
+                        <div className="micro">Ticket desk</div>
                         <h2>
-                          What happened with <em>your order?</em>
+                          What needs <em>review?</em>
                         </h2>
                         <p>
-                          Describe it in your own words. You can ask about a
-                          policy, check a refund or compare two orders.
+                          Paste a customer message, compare two orders or ask
+                          about a policy. You approve every refund.
                         </p>
-                        <div className="label">Try an example</div>
+                        <div className="label">Run a sample ticket</div>
                         {presets}
                       </div>
                     )}
@@ -502,12 +653,49 @@ export function Workspace() {
                         </article>
                       );
                     })}
+                    {context &&
+                      last &&
+                      !waiting &&
+                      !loading &&
+                      !fail &&
+                      !last.escalated &&
+                      (pending ? (
+                        <p className="hint">
+                          No refund has been sent for this request. A new
+                          message will replace the pending request.
+                        </p>
+                      ) : (
+                        <div className="presets" aria-label="Follow-up drafts">
+                          {(context.refunded != null
+                            ? ["Check refund status"]
+                            : last.decision?.eligible
+                              ? [
+                                  "Explain the refund amount",
+                                  "Prepare a refund",
+                                ]
+                              : [
+                                  "Check refund eligibility",
+                                  "Show shipment status",
+                                ]
+                          ).map((label) => (
+                            <button
+                              key={label}
+                              className="scenario"
+                              disabled={blocked || !!input.trim()}
+                              onClick={() => {
+                                edit(label + " for " + context.id);
+                                composer.current?.focus();
+                              }}
+                            >
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+                      ))}
                     {waiting && (
                       <>
                         <div className="question">{waiting}</div>
-                        <p role="status" className="working">
-                          Reviewing ticket and policy evidence…
-                        </p>
+                        <TurnStatus />
                       </>
                     )}
                     {failure}
@@ -521,8 +709,9 @@ export function Workspace() {
                     }}
                   >
                     <textarea
+                      ref={composer}
                       rows={2}
-                      placeholder="Tell me what happened or ask a follow-up…"
+                      placeholder="Paste a ticket or ask a follow-up…"
                       value={input}
                       maxLength={1200}
                       aria-label="Message"
@@ -601,11 +790,19 @@ export function Workspace() {
                     ) : (
                       <>
                         <h3>Find an order</h3>
-                        <p>
-                          Choose a record to inspect it before starting a
-                          ticket.
-                        </p>
-                        {data.orders.slice(0, 3).map((o) => (
+                        <p>Search by name, item or order number.</p>
+                        <input
+                          className="lookup"
+                          type="search"
+                          aria-label="Find an order"
+                          placeholder="e.g. PL-1007"
+                          value={search}
+                          onChange={(e) => setSearch(e.target.value)}
+                        />
+                        {!matches.length && (
+                          <p>No matches. Try the last four digits.</p>
+                        )}
+                        {matches.slice(0, 3).map((o) => (
                           <button
                             disabled={blocked}
                             className="orderpick"
@@ -631,7 +828,13 @@ export function Workspace() {
                   {chaos && (
                     <section className="panel">
                       <div className="label">Chaos Mode on</div>
-                      <p>PL-1002 · Temporary 503</p>
+                      <button
+                        className="plain"
+                        disabled={blocked}
+                        onClick={() => void send("Look up PL-1002", true, true)}
+                      >
+                        Test PL-1002 · Temporary 503 ↗
+                      </button>
                       <p>
                         PL-1003 · Refund timeout after shipment cancellation
                       </p>
@@ -659,7 +862,14 @@ export function Workspace() {
               inspect={inspect}
             />
           )}
-          {page === "Evaluations" && <Evaluations report={data.report} />}
+          {page === "Evaluations" && (
+            <>
+              <p className="quiet">
+                Current model · {data.model} · {data.status}
+              </p>
+              <Evaluations report={data.report} />
+            </>
+          )}
           {page === "Settings" && (
             <>
               <h1 className="title">Settings</h1>
@@ -699,9 +909,15 @@ export function Workspace() {
       {order && (
         <Detail
           o={order}
+          continueTicket={continueTicket}
           close={() => inspect(undefined)}
           ask={() => {
             inspect(undefined);
+            if (continueTicket) {
+              edit(input.trim() ? input.trimEnd() + " " + order.id : order.id);
+              composer.current?.focus();
+              return;
+            }
             void open("Support Agent", "");
             void send("Look up " + order.id, true);
           }}

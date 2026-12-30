@@ -334,12 +334,22 @@ export function Ledger({
 }) {
   const [query, set] = useState(""),
     [filter, choose] = useState("");
+  const [sort, orderBy] = useState("default"),
+    [page, change] = useState(0),
+    [simple, hide] = useState(false);
   const rows = data.orders
     .filter((o) => !refunds || o.refunded)
     .sort((a, b) =>
       refunds ? (b.refunded_at || "").localeCompare(a.refunded_at || "") : 0,
     );
   const prop = refunds ? "source" : "status";
+  if (sort === "customer")
+    rows.sort((a, b) => a.customer.localeCompare(b.customer));
+  if (sort === "amount")
+    rows.sort((a, b) =>
+      refunds ? b.refunded! - a.refunded! : b.paid - a.paid,
+    );
+  if (sort === "id") rows.sort((a, b) => a.id.localeCompare(b.id));
   const matches = rows.filter(
     (o) =>
       (!filter || o[prop] === filter) &&
@@ -348,10 +358,47 @@ export function Ledger({
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
+  const current = Math.min(
+    page,
+    Math.max(0, Math.ceil(matches.length / 10) - 1),
+  );
+  function exportRecords() {
+    const file = new Blob(
+      [
+        JSON.stringify(
+          matches.map(
+            ({ id, paid, status, refunded, receipt, refunded_at }) => ({
+              id,
+              paid_cents: paid,
+              status,
+              refund_cents: refunded,
+              receipt,
+              refunded_at,
+            }),
+          ),
+          null,
+          2,
+        ),
+      ],
+      { type: "application/json" },
+    );
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = (refunds ? "refunds" : "orders") + ".json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
   return (
     <>
-      <div className="title">
+      <div className="title between">
         <h1>{refunds ? "Refunds" : "Orders"}</h1>
+        <button
+          className="secondary"
+          disabled={!matches.length}
+          onClick={exportRecords}
+        >
+          Export JSON
+        </button>
       </div>
       <div className="filters">
         <label>
@@ -360,21 +407,47 @@ export function Ledger({
             placeholder="Search order, item or customer"
             aria-label="Search ledger"
             value={query}
-            onChange={(e) => set(e.target.value)}
+            onChange={(e) => {
+              set(e.target.value);
+              change(0);
+            }}
           />
         </label>
         <select
           aria-label="Filter records"
           value={filter}
-          onChange={(e) => choose(e.target.value)}
+          onChange={(e) => {
+            choose(e.target.value);
+            change(0);
+          }}
         >
           <option value="">All {refunds ? "sources" : "shipments"}</option>
           {[...new Set(rows.map((o) => o[prop]))].map((s) => (
             <option key={s}>{s}</option>
           ))}
         </select>
+        <select
+          aria-label="Sort records"
+          value={sort}
+          onChange={(e) => {
+            orderBy(e.target.value);
+            change(0);
+          }}
+        >
+          <option value="default">Default order</option>
+          <option value="amount">Highest amount</option>
+          <option value="customer">Customer A–Z</option>
+          <option value="id">Order ID</option>
+        </select>
+        <button
+          className="secondary"
+          aria-pressed={simple}
+          onClick={() => hide(!simple)}
+        >
+          {simple ? "Show details" : "Compact columns"}
+        </button>
       </div>
-      <section className="tablebox">
+      <section className={simple ? "tablebox simple" : "tablebox"}>
         <table>
           <thead>
             <tr>
@@ -391,14 +464,16 @@ export function Ledger({
             </tr>
           </thead>
           <tbody>
-            {matches.map((o) => (
+            {matches.slice(current * 10, current * 10 + 10).map((o) => (
               <tr key={o.id} onClick={() => inspect(o)}>
                 <td>
                   <button className="plain">{o.id}</button>
                 </td>
                 <td>{o.customer}</td>
                 <td>{refunds ? o.refunded_at?.slice(0, 10) : o.item}</td>
-                <td>{o[prop]}</td>
+                <td>
+                  <span className="badge">{o[prop]}</span>
+                </td>
                 <td>{money(refunds ? o.refunded! : o.paid)}</td>
                 <td>
                   <ChevronRight size={15} />
@@ -409,6 +484,20 @@ export function Ledger({
         </table>
         {!matches.length && <p className="empty">No matching records.</p>}
       </section>
+      {matches.length > 10 && (
+        <div className="between pager">
+          <button disabled={!current} onClick={() => change(current - 1)}>
+            ← Previous
+          </button>
+          {current + 1} / {Math.ceil(matches.length / 10)}
+          <button
+            disabled={current * 10 + 10 >= matches.length}
+            onClick={() => change(current + 1)}
+          >
+            Next →
+          </button>
+        </div>
+      )}
       <p className="quiet">
         {matches.length} of {rows.length} records · Read only
       </p>
@@ -420,11 +509,14 @@ export function Detail({
   o,
   close,
   ask,
+  continueTicket,
 }: {
   o: Order;
   close: () => void;
   ask: () => void;
+  continueTicket: boolean;
 }) {
+  const [copied, mark] = useState("");
   const fields = [
     ["Customer", o.customer],
     ["Account", o.account + " · " + o.tier + " · " + o.region],
@@ -445,6 +537,20 @@ export function Detail({
   return (
     <Modal title={o.id} close={close}>
       <div className="label">{o.item}</div>
+      <button
+        className="plain"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(o.id);
+            mark("Copied");
+          } catch {
+            mark("Select the order number to copy");
+          }
+        }}
+      >
+        {copied || "Copy order ID"}
+      </button>
+      {o.receipt && <p className="quiet">Receipt · {o.receipt}</p>}
       <dl>
         {fields.map(([k, v]) => (
           <div className="between" key={k}>
@@ -458,7 +564,8 @@ export function Detail({
         {o.customer_notes}
       </div>
       <button className="primary" onClick={ask}>
-        Open in support agent <ArrowUpRight size={17} />
+        {continueTicket ? "Add order to reply" : "Open in support agent"}{" "}
+        <ArrowUpRight size={17} />
       </button>
     </Modal>
   );

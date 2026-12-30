@@ -1,122 +1,216 @@
 import { createRoot } from "react-dom/client";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  ScanLine,
-  ShieldCheck,
-} from "lucide-react";
-import "@fontsource-variable/dm-sans";
-import "@fontsource/cormorant-garamond/latin-500.css";
-import "@fontsource/cormorant-garamond/latin-500-italic.css";
-import "@fontsource/cormorant-garamond/latin-600.css";
+import { useState } from "react";
+import { ArrowUpRight, ArrowRight, Check, Menu, X } from "lucide-react";
+import "@fontsource-variable/geist/index.css";
+import "@fontsource-variable/geist-mono/index.css";
+import "@fontsource/instrument-serif/latin-400.css";
+import "@fontsource/instrument-serif/latin-400-italic.css";
 import "./style.css";
+import "./paper.css";
 import { Workspace } from "./workspace";
-
-import { Wordmark } from "./brand";
-// A series of continuous paths, like the engraved lines on a security print.
-function Engraving() {
-  const paths = Array.from({ length: 100 }, (_, i) => {
-    const t = i / 99;
-    const points = Array.from({ length: 241 }, (_, j) => {
-      const a = (Math.PI * 2 * j) / 240;
-      const width = 67 * (2 * t - 1),
-        angle = 1.5 * a + 0.32;
-      const radius = 174 + width * Math.cos(angle) + 21 * Math.cos(3 * a + 0.4);
-      const x = radius * Math.cos(a);
-      const y = radius * Math.sin(a);
-      const z = width * Math.sin(angle) + 51 * Math.sin(2 * a - 0.65);
-      return [
-        (300 + x * 1.1 + 0.18 * y).toFixed(1),
-        (221 + y * 0.65 + z * 0.88 - x * 0.32).toFixed(1),
-      ].join(",");
-    });
-    return <path key={i} d={"M" + points.join("L")} />;
-  });
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 -30 600 510"
-      className="engraving"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth=".86"
-    >
-      {paths}
-    </svg>
-  );
-}
+import { Wordmark, Theme, Parcel } from "./brand";
+const steps = [
+  [
+    "Order lookup",
+    "Find the shipment",
+    "Ask to cancel PL-1003. The agent looks up the porcelain lamp and checks the shipment status before proposing a refund.",
+  ],
+  [
+    "Policy check",
+    "Read the evidence",
+    "Open a citation to inspect the source section. The backend checks eligibility and calculates the amount in cents.",
+  ],
+  [
+    "Approval",
+    "Review the request",
+    "Check the shipment action and the proposed $219.99 refund. Only your confirmation can post the refund.",
+  ],
+  [
+    "Recovery",
+    "Find the receipt",
+    "Chaos Mode simulates a missing payment response. Open the trace, then search Refunds for 1003 to check that only one receipt exists.",
+  ],
+];
+const href = "/workspace#support-agent";
 function Landing() {
+  const [stage, pick] = useState(0),
+    [menu, toggle] = useState(false);
   return (
-    <main className="home">
-      <header className="wrap mast">
+    <main className="paper">
+      <header className="top">
         <Wordmark />
-        <nav>
-          <a href="#about">How it works</a>
-          <a href="#capabilities">Examples</a>
-          <a href="/workspace">
+        <nav className={menu ? "expanded" : ""} onClick={() => toggle(false)}>
+          <a href="#tour">Walkthrough</a>
+          <a href="#controls">Safeguards</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <div className="row">
+          <Theme />
+          <a className="pill" href={href}>
             Workspace <ArrowUpRight size={16} />
           </a>
-        </nav>
+          <button
+            className="burger"
+            aria-label="Menu"
+            aria-expanded={menu}
+            onClick={() => toggle(!menu)}
+          >
+            {menu ? <X /> : <Menu />}
+          </button>
+        </div>
       </header>
-      <section className="wrap hero">
-        <div className="intro">
-          <div className="eyebrow">OpsLedger · Support operations</div>
+      <section className="spread">
+        <div className="copy">
+          <div className="micro">
+            <i /> OpsLedger &nbsp; / &nbsp; Support operations
+          </div>
           <h1>
-            Intelligence that
+            Every refund.
             <br />
-            <em>knows its limits.</em>
+            <em>
+              Accounted for<span>.</span>
+            </em>
           </h1>
           <p>
-            Review an order, check the policy and approve a refund. If the
-            payment reply goes missing, OpsLedger checks the receipt before
-            taking another step.
+            Investigate a ticket, check the policy and approve a refund.
+            Proofline keeps the evidence beside every decision.
           </p>
-          <a className="primary enter" href="/workspace">
-            Enter OpsLedger <ArrowRight size={19} />
-          </a>
-        </div>
-        <Engraving />
-      </section>
-      <section id="about">
-        <div className="wrap fold">
-          <div>
-            <h2>Inside the ledger</h2>
-            <em>A private demo for each browser.</em>
+          <div className="ctas">
+            <a className="pill" href={href}>
+              Enter OpsLedger <ArrowRight size={18} />
+            </a>
+            <a href="#tour">Explore a case ↓</a>
           </div>
-          <p>
-            The agent reads the ticket. Python checks the dates and calculates
-            the amount. You decide whether to proceed. Orders are fictional and
-            all changes stay in the demo database.
-          </p>
         </div>
-      </section>
-      <section id="capabilities" className="wrap principles">
-        {(
-          [
-            [BookOpen, "Policy", "Check an Enterprise fee waiver."],
-            [ScanLine, "Recovery", "Trace a lost refund reply."],
-            [ShieldCheck, "Safety", "Inspect a hostile order note."],
-          ] as const
-        ).map(([Icon, k, v]) => (
-          <div key={k}>
-            <Icon size={31} strokeWidth={1.2} />
-            <div>
-              <strong>{k}</strong>
-              <p>{v}</p>
+        <div
+          className="art"
+          onPointerMove={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            e.currentTarget.style.setProperty(
+              "--tilt",
+              ((e.clientX - r.left) / r.width - 0.5) * 12 + "deg",
+            );
+          }}
+          onPointerLeave={(e) => e.currentTarget.style.removeProperty("--tilt")}
+        >
+          <div className="orbital" />
+          <div className="folder" />
+          <div className="sheet back">
+            <b>01 / Shipment</b>
+            <div className="barcode" />
+          </div>
+          <div className="sheet front">
+            <div className="between">
+              <b>OpsLedger.</b> PL-1003
+            </div>
+            <hr />
+            <Parcel />
+            <div className="between">
+              Porcelain lamp <b>$219.99</b>
+            </div>
+            <hr />
+            <div className="between">
+              <div className="barcode" />
+              Sample order
             </div>
           </div>
+          <a className="tag" href="#tour" onClick={() => pick(2)}>
+            <Check size={19} /> Review request ↗
+          </a>
+          <a
+            href="#tour"
+            className="seal"
+            title="Explore recovery"
+            onClick={() => pick(3)}
+          >
+            PROOF
+            <br />✳<br />
+            LINE<span className="sr">Explore recovery</span>
+          </a>
+        </div>
+      </section>
+      <section id="tour" className="tour">
+        <div>
+          <div className="micro">01 / Interactive case guide</div>
+          <h2>
+            The missing <em>receipt.</em>
+          </h2>
+          <p>
+            A refund goes through, but the reply never arrives. What should the
+            operator do next?
+          </p>
+          <div className="steps">
+            {steps.map(([title], i) => (
+              <button
+                key={title}
+                aria-pressed={i === stage}
+                onClick={() => pick(i)}
+              >
+                0{i + 1}　{title}
+                <ArrowRight size={16} />
+              </button>
+            ))}
+          </div>
+        </div>
+        <article aria-live="polite">
+          <div className="micro">PL-1003 · Chaos Mode example</div>
+          <h3>{steps[stage][1]}</h3>
+          <p>{steps[stage][2]}</p>
+          <a href={href} className="pill">
+            Open Support Agent ↗
+          </a>
+        </article>
+      </section>
+      <section id="controls" className="trust">
+        <div className="micro">02 / Safeguards</div>
+        <h2>
+          What the agent <em>can’t do.</em>
+        </h2>
+        <p>
+          It can’t approve its own refund. Customer notes stay separate from
+          instructions, and the database limits each order to one refund per
+          ledger.
+        </p>
+        <a href="/workspace#evaluations">Inspect saved evaluations ↗</a>
+      </section>
+      <section id="faq">
+        <div className="micro">03 / Field notes</div>
+        {[
+          [
+            "Do I need an account?",
+            "The hosted demo opens a separate fictional ledger for each browser session. No visitor API key is needed.",
+          ],
+          [
+            "Does this move real money?",
+            "No. Approvals update the demo database. The payment provider and failures are simulated.",
+          ],
+          [
+            "How can I check an answer?",
+            "Open a citation for the source text or expand Execution trace to inspect retrieval, tool calls and timings.",
+          ],
+          [
+            "Where do unresolved tickets go?",
+            "Review flags appear in Overview. They stay in the demo workspace.",
+          ],
+        ].map(([q, a]) => (
+          <details key={q}>
+            <summary>{q}</summary>
+            <p>{a}</p>
+          </details>
         ))}
       </section>
-      <footer className="wrap">
-        <span>Proofline · OpsLedger</span>
-        <a href="https://github.com/Parijashri/proofline_opsledger">
-          Source on GitHub ↗
-        </a>
+      <footer>
+        <Wordmark />
+        <a href={href}>Open workspace ↗</a>
+        <a href="https://github.com/Parijashri/proofline_opsledger">GitHub ↗</a>
       </footer>
     </main>
   );
 }
+try {
+  document.documentElement.dataset.mode =
+    localStorage.getItem("proof-theme") || "light";
+} catch {}
 createRoot(document.getElementById("root")!).render(
   location.pathname.startsWith("/workspace") ? <Workspace /> : <Landing />,
 );
