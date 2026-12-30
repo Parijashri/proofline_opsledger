@@ -1,3 +1,4 @@
+from uuid import UUID
 import hashlib
 import json
 import logging
@@ -11,7 +12,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app import agent, model, operations
+from app import agent, model, operations, evaluations
 from app.db import ORDER_SQL, ROOT, database_url, db, init, seed
 from app.domain import Order
 
@@ -180,7 +181,13 @@ def state(desk=Depends(operator)):
     # Recover orphaned operations even on warm serverless instances.
     operations.recover(120)
     report = ROOT / "reports/latest.json"
+    with db(True) as c:
+        evaluations.expire(c)
     with db() as c:
+        last = c.execute(
+            "SELECT * FROM evaluation_runs WHERE desk=? ORDER BY started DESC LIMIT 1",
+            (desk,),
+        ).fetchone()
         orders = [
             ledger_row(Order(**{k: r[k] for k in Order.model_fields}))
             for r in c.execute(ORDER_SQL + " ORDER BY o.id", (desk,))
@@ -228,7 +235,9 @@ def state(desk=Depends(operator)):
         activity=activity,
         chats=chats,
         reviews=reviews,
+        latest=evaluations.report(last, False) if last else None,
         report=json.loads(report.read_text()) if report.exists() else None,
+        provider=evaluations.provider(),
         model=model.config()[1],
         status="Configured" if model.config()[2] else "Rules only",
         database="PostgreSQL" if database_url() else "SQLite",
@@ -258,6 +267,22 @@ def chat(request: Request, body: agent.Turn, desk=Depends(operator)):
 @app.post("/api/approval", response_model=operations.Outcome)
 def approve(body: operations.Execute, desk=Depends(operator)):
     return operations.refund_executor(desk, body)
+
+
+@app.get("/api/evaluations")
+def runs(run: UUID | None = None, desk=Depends(operator)):
+    return evaluations.history(desk, run)
+
+
+@app.post("/api/evaluations")
+def begin(request: Request, desk=Depends(operator)):
+    limit(request)
+    return evaluations.start(desk)
+
+
+@app.post("/api/evaluation-step")
+def advance(body: evaluations.Advance, desk=Depends(operator)):
+    return evaluations.advance(desk, body)
 
 
 @app.get("/api/health")

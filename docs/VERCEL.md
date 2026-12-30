@@ -33,3 +33,11 @@ Open Vercel’s runtime logs for api/index.py. Match the request reference shown
 The public demo permits one ledger per browser session. A new private browser profile starts with fresh records. Clearing a cookie does not erase server-side records.
 
 For a deterministic demo with no external inference, set RULES_ONLY=1 on the server. Health then reports model_configured false by design. Keep DATABASE_URL configured. After deploying, compare a known demo receipt in the same browser before and after another deployment on the same domain. Changing databases, hosts or cookies can make previous records invisible. Avoid testing with real payments.
+
+## Release this change
+
+Use the existing proofline_opsledger project and its linked production branch. Keep the current pooled DATABASE_URL and GEMINI_API_KEY, select GEMINI_MODEL=gemini-3.1-flash-lite and leave RULES_ONLY unset or 0. No VITE_ secret is needed. Keep optional price variables empty unless rates are known. Verify production access on the public alias, since the deployment-specific preview can require Vercel login.
+
+The same initialization transaction creates evaluation_runs and a partial unique index. Grant DDL privileges in the dedicated demo database. The function bundle must include evals/*.py, app SQL, policies and reports/latest.json. The configured function limit is 60 seconds. Dashboard requests process one ticket with reduced provider timeouts. A killed request times out in the reporting database on the next status check. Temporary files hold disposable ticket fixtures only.
+
+After deployment, visit /workspace#evaluations, start a run, reload mid-run and verify that the same run finishes. Check the displayed model, case failures and receipt count. Run `uv run python -m evals.dialogue --production` against the existing alias. Use the same host and browser after another release to verify a previously created conversation, pending proposal within 30 minutes, settled receipt and evaluation ID. Protect production spending with provider quotas and Vercel rate limits.

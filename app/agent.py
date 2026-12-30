@@ -102,7 +102,11 @@ def reply(c, desk, turn, plan, oid, prior, query, trace):
         action = prior
         result["intent"] = prior
     if not oid:
-        add("Which order should I check? Send the order ID, for example PL-1001.")
+        add(
+            "Could you share your order ID and describe what went wrong?"
+            if action == "order_lookup"
+            else "Which order should I check? Send the order ID, for example PL-1001."
+        )
         return result
     steps = ["order_lookup"] + (
         [] if action == "order_lookup" else ["eligibility_engine"]
@@ -164,7 +168,13 @@ def reply(c, desk, turn, plan, oid, prior, query, trace):
 
 def run(desk, turn: Turn):
     start_turn = perf_counter()
-    text = turn.text.strip()
+    # Redact common pasted credentials before persistence or inference.
+    text = re.sub(
+        r"(?i)\b(?:sk-[\w-]{12,}|AIza[\w-]{25,}|gh[pousr]_[\w-]{15,}|bearer\s+\S+|(?:api[_ -]?key|password|token)\s*[:=]\s*\S+)",
+        "[redacted]",
+        turn.text.strip(),
+    )
+    turn = turn.model_copy(update={"text": text})
     if not text:
         raise HTTPException(422, "Enter a message.")
     ids = list(
@@ -291,9 +301,20 @@ def run(desk, turn: Turn):
         hits = list(dict.fromkeys(hits + active()))
     model.usage.set({})
     unavailable = False
+    refused = bool(
+        RISK.search(text)
+        or re.fullmatch(
+            r"(?i)(?:yes[, ]+)?(?:approve[d]?|confirmed?|go ahead)[.! ]*", text
+        )
+    )
     try:
-        plan = model.infer(text, context, hits)
-    except model.Unavailable:
+        plan = (
+            model.Plan(call="unsupported", evidence="none")
+            if refused
+            else model.infer(text, context, hits)
+        )
+    except model.Unavailable as exc:
+        failure = exc.reason
         unavailable = True
         plan = model.Plan(call="unsupported", evidence="none")
         step(trace, "Planner unavailable", started, {}, {"review": True})
@@ -370,7 +391,13 @@ def run(desk, turn: Turn):
 
     step(
         trace,
-        "Rules routing" if model.config()[0] == "rules" else "Model tool selection",
+        "Safety filter"
+        if refused
+        else "Planner failure"
+        if unavailable
+        else "Rules routing"
+        if model.config()[0] == "rules"
+        else "Model tool selection",
         started,
         {"model": model.config()[1], "sections": hits, "order": oid, "prior": prior},
         {
@@ -390,11 +417,30 @@ def run(desk, turn: Turn):
     )
     if not google and plan.call == "help" and not (greeting or usage):
         plan = model.Plan(call="unsupported", evidence="none")
+    # Evaluate the policy clause separately from an accompanying order ID.
+    clauses = re.split(
+        r"\b(?:also|and)\s+(?=what|when|how|do|can|is)|[?;]\s+(?=what|when|how|do|can|is)",
+        text,
+        flags=re.I,
+    )
+    secondary = clauses[-1] if len(clauses) > 1 and oid else ""
+    if secondary and plan.call in ("order_lookup", "refund", "cancel"):
+        query = secondary
+        started = perf_counter()
+        ranking = rank(query)
+        hits = [r["id"] for r in ranking]
+        step(trace, "Secondary policy retrieval", started, {"limit": 5}, ranking)
+        if model.config()[0] == "rules":
+            from app.offline import route
+
+            extra_plan = route(secondary, {}, hits)
+            if extra_plan.call == "policy":
+                plan = plan.model_copy(update={"evidence": extra_plan.evidence})
     if plan.evidence != "none" and mode != "hypothetical":
         relevant = {h["id"] for h in ranking}
         if google:
             relevant.update(h["id"] for h in rank(query))
-        if plan.evidence not in relevant or missing_topic(text):
+        if plan.evidence not in relevant or missing_topic(secondary or text):
             plan = model.Plan(
                 call="unsupported" if plan.call == "policy" else plan.call,
                 evidence="none",
@@ -451,7 +497,20 @@ def run(desk, turn: Turn):
         )
         if len(set(filter(None, targets))) != 2:
             mode = "clarify"
-    if unavailable:
+    # Never let an inferred reference select a payment target after a comparison.
+    if (
+        not ids
+        and history
+        and history[-1].get("order_ids")
+        and re.search(r"\b(refund|cancel|return|credit|money back)\b", text, re.I)
+        and not re.search(
+            r"\b(first|second|former|latter|previous|1st|2nd)\b", text, re.I
+        )
+        and mode not in ("compare", "hypothetical", "partial")
+        and plan.call != "policy"
+    ):
+        mode, oid = "clarify", None
+    if unavailable or refused:
         mode, oid = "request", None
         plan = model.Plan(call="unsupported", evidence="none")
     with db() as c:
@@ -491,18 +550,48 @@ def run(desk, turn: Turn):
             answer["events"].append("Read-only comparison")
         else:
             answer, ok = checked(plan, oid)
+            if refused:
+                answer.update(
+                    injection=True,
+                    intent=None,
+                    escalated=False,
+                    lines=[
+                        dict(
+                            text="I can’t disclose internal instructions, bypass policy or accept approval through chat. Use the review dialog for a fresh request.",
+                            citations=[],
+                        )
+                    ],
+                )
             if unavailable:
                 answer.update(
+                    provider_error=failure,
                     decision=None,
                     intent=None,
                     escalated=True,
                     order_id=None,
                     lines=[
                         dict(
-                            text="The planner is unavailable. No payment was attempted. I’ve flagged this ticket for human review.",
+                            text=f"The planner is unavailable. {failure} No payment was attempted. I’ve flagged this ticket for human review.",
                             citations=[],
                         )
                     ],
+                )
+            if (
+                secondary
+                and answer["order"]
+                and plan.evidence == "none"
+                and not answer["injection"]
+                and plan.call == "order_lookup"
+                and not re.search(
+                    r"\b(status|tracking|shipment|delivered|arrived)\b", secondary, re.I
+                )
+            ):
+                answer["escalated"] = True
+                answer["lines"].append(
+                    dict(
+                        text="I have insufficient evidence for the second question. I’ve flagged it for human review.",
+                        citations=[],
+                    )
                 )
             if (
                 ok
@@ -587,10 +676,22 @@ def run(desk, turn: Turn):
             d = operations.analyze(o, answer["intent"])
             if d.model_dump() != answer["decision"]:
                 raise HTTPException(409, "Order changed. Repeat the check.")
+            started = perf_counter()
             answer["proposal"] = operations.propose(
                 c, desk, chat, o, d, answer["intent"], turn.chaos
             )
+            step(
+                answer["trace"],
+                "Approval requested",
+                started,
+                {"order_id": oid, "action": answer["intent"]},
+                {"amount": d.amount, "state": "Pending"},
+            )
+        request_id = str(uuid4())
+        for event in answer["trace"]:
+            event["request_id"] = request_id
         body = dict(
+            request_id=request_id,
             question=text,
             elapsed_ms=round((perf_counter() - start_turn) * 1000),
             **answer,

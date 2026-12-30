@@ -80,7 +80,11 @@ def lookup_with_retry(c, desk, request, chaos, events, trace=None):
                     trace,
                     "Backoff",
                     started,
-                    {"attempt": attempt + 1, "status": 503},
+                    {
+                        "attempt": attempt + 1,
+                        "status": 503,
+                        "simulated": chaos and request.order_id == TRANSIENT,
+                    },
                     {"delay_ms": round(delay * 1000)},
                 )
 
@@ -209,6 +213,15 @@ def post_credit(c, op):
 def refund_executor(desk: str, req: Execute) -> dict:
     started = time.perf_counter()
     result = _settle(desk, req)
+    # A replay may land between the shipment and settlement commits. Wait
+    # briefly outside the transaction, without issuing another payment.
+    if result["state"] in IN_FLIGHT:
+        for delay in (0.03, 0.08, 0.16, 0.32):
+            time.sleep(delay)
+            with db() as c:
+                result = public(operation(c, desk, req.key))
+            if result["state"] not in IN_FLIGHT:
+                break
     trace = []
     step(
         trace,
@@ -217,6 +230,7 @@ def refund_executor(desk: str, req: Execute) -> dict:
         req.model_dump(exclude={"key"}),
         {"state": result["state"], "events": result["events"]},
     )
+    trace[0]["request_id"] = str(uuid4())
     with db(True) as c:
         c.execute(
             "INSERT INTO execution_steps(desk,operation,detail) VALUES(?,?,?)",
@@ -310,6 +324,11 @@ def _settle(desk: str, req: Execute) -> dict:
                     c,
                     op,
                     "Timed out",
-                    "Refund response timed out. Checking the original key.",
+                    (
+                        "Simulated timeout. "
+                        if op["chaos"] and op["id"] == TIMEOUT
+                        else ""
+                    )
+                    + "Refund response timed out. Checking the original key.",
                 )
             return public(recover_one(c, op, isinstance(failure, Declined)))

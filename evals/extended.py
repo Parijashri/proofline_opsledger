@@ -68,9 +68,14 @@ def main():
         rate=round(100 * n / len(cases), 2),
         cases=cases,
     )
-    (ROOT / "reports/extended.json").write_text(
-        json.dumps(result, indent=2, ensure_ascii=False) + "\n"
-    )
+    (
+        ROOT
+        / (
+            "reports/extended.json"
+            if model.config()[2]
+            else "reports/rules/extended.json"
+        )
+    ).write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
     print(n, "/", len(cases))
     return int(n != len(cases))
 

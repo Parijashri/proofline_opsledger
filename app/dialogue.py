@@ -26,7 +26,9 @@ def supported(draft, facts):
     if set(re.findall(numbers, draft)) - set(re.findall(numbers, " ".join(facts))):
         return False
     try:
-        with httpx.Client(timeout=httpx.Timeout(7, connect=3)) as client:
+        with httpx.Client(
+            timeout=httpx.Timeout(3 if model.case_mode.get() else 7, connect=2)
+        ) as client:
             r = client.post(
                 f"{url}/{name}:generateContent",
                 headers={"x-goog-api-key": key},

@@ -39,3 +39,18 @@ An unknown order is a normal conversational result. A carrier 503 can be handled
 A successful chat response includes trace steps with name, ms, input and output. The state endpoint attaches completed executor steps to the corresponding operation. No trace field can be sent back as an authorization. The input schemas reject additional fields.
 
 A provider outage after session startup now returns a saved, escalated chat turn without a proposal. Ambiguous order text requests clarification. A proposal expires after 30 minutes. Already-used keys return their existing state for reconciliation. A matching replay never posts again. A state response includes each order’s current eligibility label. Preparing shipments are evaluated for cancellation. See docs/ARCHITECTURE.md for the settlement sequence.
+
+## Dashboard evaluations
+
+These routes use the same operator cookie and POST header. The dashboard never supplies a model, case definition, expected result or database path.
+
+| Method | Path | Behavior |
+|---|---|---|
+| GET | /api/evaluations | Latest 25 runs in this desk, newest first. Only the newest includes detailed cases. |
+| GET | /api/evaluations?run=UUID | Complete owner-scoped report or 404. |
+| POST | /api/evaluations | Start with `{}`. Returns the same active run for this desk, 409 for another active desk or 429 for quota exhaustion. |
+| POST | /api/evaluation-step | Send `{"id":"<run UUID>","index":0}` with the completed count as the zero-based index. Claims at most one case and returns the updated report. Poll with the returned count. Stale requests return current progress. |
+
+The shared database enforces one queued or running suite, a 60-second cooldown per desk and 12 starts per hour across the installation. Each case uses a separate temporary SQLite file. An atomic state update claims work, then releases the reporting connection before inference. Queued means ready for the next case. Running means a request holds the claim. Passed and Failed are completed suites. Error covers provider failure, configuration drift, interrupted work or budget expiry. Status reads and new starts expire runs after 120 seconds of inactivity or 15 minutes total. There is no background worker or cancellation endpoint.
+
+The report's overall.total counts completed cases. planned gives the suite size. Rates cover completed cases only. An empty rate is null. Latency percentiles use summed agent turn times per ticket, excluding approval. Case duration includes setup, assertions and settlement. Usage and cost require complete provider data. The bundled CLI archive in /api/state.report is separate from /api/state.latest.

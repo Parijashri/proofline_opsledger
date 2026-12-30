@@ -1,4 +1,6 @@
 import os
+from contextvars import ContextVar
+from tempfile import TemporaryDirectory
 import sqlite3
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
@@ -19,7 +21,24 @@ def today():
     return datetime.now(UTC).date()
 
 
+_sandbox = ContextVar("evaluation_sqlite", default=None)
+
+
+@contextmanager
+def evaluation_ledger():
+    # Context-local override. Concurrent operator requests keep their real DSN.
+    with TemporaryDirectory() as folder:
+        token = _sandbox.set(Path(folder) / "case.sqlite")
+        try:
+            init()
+            yield
+        finally:
+            _sandbox.reset(token)
+
+
 def database_url():
+    if _sandbox.get():
+        return None
     # Vercel integrations can expose the pooled URL under either name.
     return os.getenv("DATABASE_URL") or (
         os.getenv("POSTGRES_URL") if os.getenv("VERCEL") else None
@@ -36,9 +55,9 @@ def db(write=False):
         with pg.conn:
             yield pg
         return
-    if os.getenv("VERCEL"):
+    if os.getenv("VERCEL") and not _sandbox.get():
         raise RuntimeError("A persistent DATABASE_URL is required")
-    path = Path(os.getenv("LEDGER_PATH", "data/ledger.sqlite"))
+    path = _sandbox.get() or Path(os.getenv("LEDGER_PATH", "data/ledger.sqlite"))
     path.parent.mkdir(parents=True, exist_ok=True)
     c = sqlite3.connect(path, timeout=10, isolation_level=None)
     c.row_factory = sqlite3.Row

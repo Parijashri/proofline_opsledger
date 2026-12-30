@@ -1,3 +1,5 @@
+> Historical verification from an earlier revision. See the [current audit](IMPLEMENTATION_AUDIT.md) for the latest checks.
+
 # Proofline OpsLedger review
 
 Base revision 4be584e. The assignment PDF permits coding assistance, requires the candidate’s own README post-mortem and caps optional credit at 30. The evaluation below concerns the code in this checkout. The existing public deployment was checked independently.

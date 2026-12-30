@@ -102,6 +102,9 @@ def run_case(index, group, questions, want):
         for q in questions:
             a = agent.run(desk, agent.Turn(text=q, chat=chat, chaos=group == 2))
             chat = a["chat"]
+            if any(step["name"] == "Planner unavailable" for step in a["trace"]):
+                out["provider_error"] = True
+                raise AssertionError(a.get("provider_error") or "Planner unavailable")
             out["actual"].append(
                 {
                     k: a[k]
@@ -302,9 +305,10 @@ def main():
         groups={g: stats([c for c in cases if c["group"] == g]) for g in GROUPS},
         cases=cases,
     )
-    (ROOT / "reports/latest.json").write_text(
-        json.dumps(report, indent=2, ensure_ascii=False) + "\n"
+    destination = (
+        ROOT / "reports" / ("latest.json" if model.config()[2] else "rules/latest.json")
     )
+    destination.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
     print(report["overall"])
     readme = ROOT / "README.md"
     if readme.exists() and "<!-- results -->" in readme.read_text():

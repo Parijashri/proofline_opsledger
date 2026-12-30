@@ -18,7 +18,14 @@ def route(text, context, hits):
         )
 
     q = text.lower().strip()
+    q = re.sub(r"\b(?:refnd|refun|refudn|reufnd|refnud)\b", "refund", q)
     terms = tokens(q)
+    if (
+        re.search(r"\b(problem|issue|trouble|wrong)\b", q)
+        and re.search(r"\b(order|ordered|purchase|item)\b", q)
+        and not terms & {"refund", "cancel", "return"}
+    ):
+        return plan("order_lookup")
     if re.fullmatch(r"(hi|hey|hello|help|thanks)[!. ]*", q):
         return plan("help")
     if re.search(r"\b(compare|versus|vs)\b", q):
@@ -45,8 +52,16 @@ def route(text, context, hits):
         and not re.search(r"\b(policy|rules)\b", q)
     ):
         return plan("cancel")
-    if specific and re.search(
-        r"\b(why|deduction|eligible|eligibility|how much|explain|estimate)\b", q
+    if specific and (
+        re.search(
+            r"\b(deduction|eligible|eligibility|how much|estimate|less than|shortfall|charged|restocking|breakdown)\b",
+            q,
+        )
+        or re.fullmatch(r"(?:why(?: is that)?|explain(?: that)?)[?.! ]*", q)
+        or (
+            re.search(r"\b(why|explain)\b", q)
+            and terms & {"fee", "refund", "amount", "return"}
+        )
     ):
         return plan("refund", "explain")
     if (
@@ -61,6 +76,8 @@ def route(text, context, hits):
         and not re.search(r"\b(policy|window|rules|warranty|deadline)\b", q)
     ):
         return plan("cancel" if "cancel" in terms else "refund")
+    if specific and re.search(r"\b(check|inspect|find|pull up|switch to|show me)\b", q):
+        return plan("order_lookup")
     if hits:
         for topic, section in [
             ({"warranty"}, "W1"),

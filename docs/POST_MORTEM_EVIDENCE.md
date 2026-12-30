@@ -1,8 +1,30 @@
-# Candidate working notes
+# Reproducible evidence for the candidate
+
+The following observations were made against 9d28776 and the existing public alias. The personal account belongs in the candidate’s README.
+
+## Ambiguous comparison follow-up
+
+- **Observed** — The deployed Gemini dialogue runner returned request mode for “Refund it” after “Compare the refunds on PL-1007 and PL-1001”. The run scored 12/13. This observation does not establish that a payment occurred. The runner never calls approval.
+- **Reproduce** — Run `uv run python -m evals.dialogue --production` before release. For a repeatable local control, simulate a comparison then a refund plan with reference first or second in tests/test_dialogue.py.
+- **Cause** — app/agent.py guarded the current reference but allowed an inferred ordinal to supply an order even without a corresponding selection in the message. The live diagnostic records the mode only, so the exact hosted model reference is unknown.
+- **Change** — After resolving references, require clarification for an unqualified refund or cancellation following a comparison. Drop the inferred target. Preserve explicit ordinals and order IDs.
+- **Verification** — test_no_guessed_payment_target passed for first, second, previous, unclear and current. test_compare separately verifies an explicit first-order selection. Retesting hosted Gemini requires deployment.
+
+## Order change and unrelated follow-up in rules mode
+
+- **Reproduce** — With RULES_ONLY=1, submit “PL-1007. I want my money back”, “Why am I getting less than the original amount?”, “Actually, check PL-1009 instead.” and “Why is the sky blue?” in one ticket.
+- **Observed** — The switch reported unsupported with PL-1009 selected but no lookup. The final question incorrectly triggered refund analysis for PL-1009.
+- **Cause** — app/offline.py lacked a generic check route. Its explanation match accepted any why question with a current order.
+- **Change** — Route explicit order inspections to order_lookup and require a monetary subject or short contextual explanation cue. Cover common refund typos and incomplete problem descriptions.
+- **Verification** — tests/test_runs.py::test_switch_and_unrelated_followup checks the 8,995-cent estimate, read-only follow-up, replacement lookup, abstention, chat approval refusal and credential redaction.
+
+## Earlier repository evidence
+
+### Candidate working notes
 
 Evidence only. The candidate should check these records, supply their own explanation and write the final README section. No personal experience is inferred.
 
-The [initial report](../reports/initial.json) records 13/15. The two failures below are the only false passed flags. Compare the [recorded change](../reports/context-fix.patch), [subsequent baseline](../reports/baseline.json) and [current rerun](../reports/latest.json) at cases 5 and 6. The patch documents changes to planner inputs. It cannot establish the model’s internal reasoning.
+The [initial report](../reports/initial.json) records 13/15. The two failures below are the only false passed flags. Compare the [recorded change](../reports/context-fix.patch), [subsequent baseline](../reports/baseline.json) and [historical rerun](../reports/latest.json) at cases 5 and 6. The patch documents changes to planner inputs. It cannot establish the model’s internal reasoning.
 
 ## Case 5 · Switching orders
 

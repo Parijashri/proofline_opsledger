@@ -1,3 +1,43 @@
+# Implementation audit · Proofline OpsLedger
+
+Reviewed all three pages of the supplied AntBox AI Engineer Intern assignment against main at 9d28776. The initial checkout was clean. The active paths are root web, app/*.py, api/index.py, evals and tests. Nested upload snapshots were preserved. The original 78 backend tests passed before changes. This section supersedes the historical findings below.
+
+## Findings and evidence
+
+| Area | Initial status | Verification after changes |
+|---|---|---|
+| Knowledge and conflicts | Verified | 11 documents, A1 over R2 for Enterprise, E1 over R1 for EU, D1 effective 2025-07-01 changes the fee only. Added document, scope, exception and precedence metadata. Historical pending snapshots with older evidence fields may require a fresh check. |
+| Grounding | Partially implemented | Exact quotes, decision equality, source and number mutation tests pass. Gemini can provide optional wording subject to a numeric guard and a second model review. Semantic accuracy remains probabilistic. |
+| Multi-turn routing | Broken in reproduced edge cases | Corrected check-order routing and unrelated why follow-ups, added secondary policy retrieval and stronger clarification after comparison. Tests cover five inferred references. Hosted recheck pending. |
+| Planner | Partially implemented | Gemini selects a structured action from bounded message memory and policy evidence. Backend resolves at most two orders and two planned reads apiece. The OpenAI-compatible adapter has a smaller schema. Missing credentials use labeled rules. Malformed replies, outages and rate limits fail closed. |
+| Tools and storage | Verified locally | 30 each of orders, accounts and shipments plus four previous refunds per desk. Strict typed lookup, eligibility and execution, cents, dates, risk, tier, region and prior receipt checks. Local SQLite by default. Disposable PostgreSQL also exercised. |
+| Operator authorization | Partially implemented | Browser cookie scopes the synthetic operator to a desk containing all its fictional accounts. Foreign tickets and proposals rejected. This demo has no staff identity proof or individual customer login. |
+| Approval and replay | Verified locally | Confirm, decline, changed amount, expiry, stale order, matching key, competing keys and concurrent requests tested. Four PostgreSQL callers received Reconciled and one receipt. Replays briefly poll outside write transactions. Unfinished operations can still return their intermediate state. |
+| Chaos and security | Verified for test scenarios | PL-1002 produces simulated HTTP 503 twice with 100/200 ms backoff. PL-1003 commits a cancelled shipment and credit before simulated timeout and receipt reconciliation. Confirmed declines compensate. Unknown settlement escalates. Three malicious notes, direct bypass, approval text, common credential patterns and trace filtering tested. Redaction is pattern based. |
+| Evaluation dashboard | Missing live execution | Replaced default saved report with an empty state, deliberate start, case progress, metrics and historical selector. Tested isolated evaluation, reload, parallel claims, interrupted work, quota failure and model change. Provider tests use doubles. SQLite fixtures are disposable even when progress is persisted to PostgreSQL. |
+| Required and extended suites | Verified in rules mode | All five groups passed 3/3. Extended 35/35 includes those 15. One-cent negative control failed case 4 with exit 1. The Qwen report is historical. |
+| Candidate post-mortem | Missing | [Evidence only](POST_MORTEM_EVIDENCE.md) with reproduction, causes, changes and checks. Candidate writes the README section. |
+| Dashboard and landing | Verified in local Chromium | Six Playwright journeys passed including mobile navigation, all presets, citation and approval dialogs, receipt refresh and a mid-run reload. Before/after full-page PNGs matched byte-for-byte at 390 and 1440 px with reduced motion. Dashboard-only typography and text colors. |
+| Deployment | Unverified for revision | The supplied preview returned Vercel Authentication. The existing public alias reported PostgreSQL and gemini-3.1-flash-lite. No authenticated push or redeployment. Hosted cross-deployment persistence remains unverified. |
+| Stretch | Partially implemented | 20 identical retrieval queries gave keyword, sparse vector and fusion top-1 scores of 17, 17 and 18. Top-5 scores were 18, 20 and 20. Traces record request IDs, ranked scores, redacted calls, retries and outcomes. Usage depends on provider metadata. No verified hosted pricing. |
+
+## Reproduction and boundaries
+
+- Fresh Python 3.12 frozen sync, npm ci and production build succeeded. Ruff passed on active Python modules. 89 pytest checks passed with one Starlette deprecation warning. Chromium ran against the built site in rules mode.
+- The [15-case run](../reports/rules/latest.json) measured 4 ms p50 and 309 ms p95 summed chat time per ticket. The [35-case run](../reports/rules/extended.json) measured 3 ms and 11 ms. These include the bounded retry test. Both runs used isolated SQLite with no model tokens or USD charge estimate.
+- A local PostgreSQL reporting run completed 15/15 with four identical first-step submissions. The operator ledger retained four seeded receipts. A new Python process read the completed report.
+- The pre-release public alias passed 12/13 separate Gemini dialogue turns, p50 1037 ms and p95 1568 ms. The failed follow-up was “Refund it” after comparing two orders. No hosted approval was sent. This does not establish the revised code's Gemini score.
+- The UI advances a run one request per ticket. Closing the tab pauses progress. Unfinished runs expire on the next status check. The dashboard lists the latest 25 runs for the desk plus the bundled CLI archive. See [API limits](API.md#dashboard-evaluations) and [deployment checks](VERCEL.md#release-this-change).
+- The app is an operator simulation. No payment processor or external escalation service is connected. A production service would need authenticated roles, per-account authorization, lifecycle controls for persisted conversations, provider quotas and edge throttling.
+
+## Engineering estimate
+
+Estimated coverage from executed checks and the assignment rubric, subject to evaluator judgment. Knowledge 13/15, tools 18/20, chaos and security 18/20, evaluations and post-mortem 11/15, stretch 23/30. Total 83/100. Main deductions reflect live language uncertainty, unfinished candidate writing, demo-only authorization and missing release evidence.
+
+---
+
+# Earlier review retained for provenance
+
 # AntBox requirement audit
 
 Baseline 4be584e. Status refers to the checkout before edits. Evidence comes from an isolated archive, the root tests, direct source inspection and HTTP checks of the existing alias. Recheck notes below supersede this baseline for the patch.

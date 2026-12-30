@@ -15,7 +15,17 @@ from app.policy import DOCS
 
 
 class Unavailable(Exception):
-    pass
+    def __init__(self, status=None):
+        self.reason = {
+            429: "Provider rate limit reached. Retry later.",
+            401: "Provider authentication failed.",
+            403: "Provider access denied.",
+            408: "Provider request timed out.",
+        }.get(status, "Provider unavailable or invalid tool response.")
+        super().__init__(self.reason)
+
+
+case_mode = ContextVar("evaluation_budget", default=False)
 
 
 class Plan(Strict):
@@ -170,7 +180,7 @@ def infer(text, context, hits):
                         "maxOutputTokens": 1024,
                     },
                 },
-                timeout=httpx.Timeout(32, connect=5),
+                timeout=httpx.Timeout(10 if case_mode.get() else 30, connect=3),
             )
             response.raise_for_status()
             metrics = response.json().get("usageMetadata") or {}
@@ -194,7 +204,9 @@ def infer(text, context, hits):
             logging.getLogger("opsledger").warning(
                 "Gemini request failed (%s, HTTP %s)", type(exc).__name__, status
             )
-            raise Unavailable() from None
+            raise Unavailable(
+                408 if isinstance(exc, httpx.TimeoutException) else status
+            ) from None
 
     payload = dict(
         model=model,
@@ -228,7 +240,9 @@ def infer(text, context, hits):
             url + "/chat/completions",
             headers={"Authorization": "Bearer " + key},
             json=payload,
-            timeout=httpx.Timeout(55 if local else 32, connect=5),
+            timeout=httpx.Timeout(
+                10 if case_mode.get() else (50 if local else 30), connect=3
+            ),
         )
         r.raise_for_status()
         metrics = r.json().get("usage") or {}
@@ -248,5 +262,15 @@ def infer(text, context, hits):
         if plan.evidence not in ["none", *hits]:
             raise Unavailable()
         return plan
-    except (httpx.HTTPError, ValueError, IndexError, TypeError, KeyError):
-        raise Unavailable() from None
+    except (
+        httpx.HTTPError,
+        ValueError,
+        IndexError,
+        TypeError,
+        KeyError,
+        AttributeError,
+    ) as exc:
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+        raise Unavailable(
+            408 if isinstance(exc, httpx.TimeoutException) else status
+        ) from None

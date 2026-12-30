@@ -51,3 +51,13 @@ CREATE TABLE IF NOT EXISTS execution_steps(
  operation TEXT NOT NULL REFERENCES operations(key), detail TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS trace_desk ON execution_steps(desk,seq);
+
+CREATE TABLE IF NOT EXISTS evaluation_runs (
+ id TEXT PRIMARY KEY, desk TEXT NOT NULL REFERENCES desks,
+ started TEXT NOT NULL, touched TEXT NOT NULL, finished TEXT,
+ state TEXT NOT NULL, provider TEXT NOT NULL, model TEXT NOT NULL,
+ suite TEXT NOT NULL, results TEXT NOT NULL, error TEXT
+);
+CREATE UNIQUE INDEX IF NOT EXISTS evaluation_slot ON evaluation_runs ((1))
+ WHERE state IN ('Queued','Running');
+CREATE INDEX IF NOT EXISTS evaluation_history ON evaluation_runs(desk,started);

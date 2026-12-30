@@ -16,6 +16,33 @@ class Section:
     effective: str
     section: str
     text: str
+    document_id: str
+    tier: str = "all"
+    region: str = "all"
+    precedence: str = "base"
+    supersedes: str = ""
+    exception: str = ""
+
+
+SCOPES = {
+    "A1": dict(
+        tier="Enterprise",
+        precedence="exception",
+        supersedes="R2",
+        exception="fee waiver",
+    ),
+    "E1": dict(
+        region="EU",
+        precedence="exception",
+        supersedes="R1",
+        exception="return window only",
+    ),
+    "D1": dict(
+        precedence="dated exception",
+        supersedes="R2",
+        exception="verified defect fee waiver",
+    ),
+}
 
 
 def load():
@@ -30,7 +57,14 @@ def load():
             code, heading = heading.split(" · ")
             assert code not in docs
             docs[code] = Section(
-                code, title[2:], version, effective, f"{n} · {heading}", body.strip()
+                code,
+                title[2:],
+                version,
+                effective,
+                f"{n} · {heading}",
+                body.strip(),
+                path.stem,
+                **SCOPES.get(code, {}),
             )
     return docs
 
