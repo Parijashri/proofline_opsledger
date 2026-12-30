@@ -576,21 +576,23 @@ export function Workspace() {
                   <div className="transcript" role="log" aria-live="polite">
                     {!history.length && !waiting && !loading && (
                       <div className="welcome">
-                        <Parcel />
-                        <div className="micro">
-                          Ticket desk ·{" "}
-                          {data.status === "Rules only"
-                            ? "Deterministic fallback"
-                            : data.model}
+                        <div className="sky-note">
+                          <Parcel />
+                          <div className="micro">
+                            Ticket desk ·{" "}
+                            {data.status === "Rules only"
+                              ? "Deterministic fallback"
+                              : data.model}
+                          </div>
+                          <h2>
+                            How can I <em>help?</em>
+                          </h2>
+                          <p>
+                            Tell me what happened in your own words. You can add
+                            an order ID later, ask why a fee applies, or change
+                            your request.
+                          </p>
                         </div>
-                        <h2>
-                          How can I <em>help?</em>
-                        </h2>
-                        <p>
-                          Tell me what happened in your own words. You can add
-                          an order ID later, ask why a fee applies, or change
-                          your request.
-                        </p>
                         <div className="label">Or try a sample ticket</div>
                         {presets}
                       </div>

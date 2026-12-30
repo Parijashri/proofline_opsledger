@@ -38,3 +38,112 @@
 :root:not([data-mode="dark"]) .app :is(h1, h2, h3, .metrics strong) {
   color: #101c36;
 }
+
+/* Carry the cover's sky into the desk, keeping records on solid surfaces. */
+.app {
+  --desk-blue: #2456b6;
+  --desk-tint: #e9f1ff;
+  --desk-fade: #f4f8ff;
+  --desk-edge: #d4e2f7;
+}
+[data-mode="dark"] .app {
+  --desk-blue: #a4caff;
+  --desk-tint: #1a335a;
+  --desk-fade: #142237;
+  --desk-edge: #30486a;
+}
+.app .desk {
+  background: linear-gradient(155deg, var(--desk-tint), var(--ivory) 47%);
+  min-height: 100dvh;
+}
+.app .side {
+  background: linear-gradient(175deg, var(--white) 48%, var(--desk-fade));
+}
+.app .side nav button[aria-current] {
+  color: var(--desk-blue);
+  background: var(--desk-tint);
+  box-shadow: inset 3px 0 var(--desk-blue);
+}
+.app .side nav button:hover {
+  background: var(--desk-tint);
+}
+.app .chatpanel,
+.app .metrics,
+.app .panel {
+  box-shadow: 0 5px 18px #17365b08;
+}
+.app .context .panel:first-child,
+.app .metrics {
+  background: linear-gradient(120deg, var(--desk-fade), var(--white) 75%);
+  border-color: var(--desk-edge);
+}
+.app .support .welcome {
+  max-width: 540px;
+  margin-top: 0;
+}
+.app .welcome .sky-note {
+  background:
+    linear-gradient(95deg, #0c3068f5 0%, #103f89df 49%, #2059a33d),
+    url("./sky.webp") center 50% / cover;
+  color: white;
+  padding: clamp(16px, 2vw, 26px);
+  border-radius: 18px;
+  box-shadow: 0 6px 18px #1545791c;
+  display: flow-root;
+}
+:root .app .support .welcome .sky-note :is(.micro, h2, p) {
+  color: white;
+}
+.app .welcome .sky-note .micro {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+:root .app .support .welcome .sky-note em {
+  color: #ffdf83;
+}
+.app .welcome .sky-note h2 {
+  margin: 8px 0;
+  line-height: 1.04;
+}
+.app .welcome .sky-note p {
+  max-width: 37ch;
+  line-height: 1.5;
+  margin: 0;
+  text-shadow: 0 1px 3px #0a2755;
+}
+.app .welcome .sky-note .parcel {
+  width: clamp(60px, 6vw, 86px);
+}
+.app .support .welcome .label {
+  margin-top: 18px;
+}
+.app .support .welcome .scenario {
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 5px #102f6107;
+}
+.app .support .welcome .scenario:is(:hover, :focus-visible) {
+  background: var(--desk-fade);
+  border-color: var(--desk-blue);
+}
+.app .welcome .scenario svg:last-child,
+.app .context .order-id {
+  color: var(--desk-blue);
+}
+@media (max-width: 600px), (max-height: 750px) {
+  .app .welcome .sky-note {
+    padding: 14px 16px;
+  }
+  .app .welcome .sky-note h2 {
+    font-size: 34px;
+  }
+  .app .welcome .sky-note p {
+    font-size: 13px;
+  }
+  .app .support .welcome .label {
+    margin-top: 12px;
+  }
+  .app .support .welcome .scenario {
+    padding: 8px 10px;
+  }
+}

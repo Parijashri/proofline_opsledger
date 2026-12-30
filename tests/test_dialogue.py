@@ -131,3 +131,53 @@ def test_no_guessed_payment_target(monkeypatch, reference):
     b = ask(monkeypatch, "Refund it", a["chat"], reference=reference)
     assert b["mode"] == "clarify" and not b["decision"] and not b["proposal"]
     assert all(key in str(b["lines"]) for key in a["order_ids"])
+
+
+@pytest.mark.parametrize("provider", ["rules", "gemini"])
+def test_explicit_estimates_do_not_depend_on_planner(monkeypatch, provider):
+    if provider == "gemini":
+        monkeypatch.setenv("GEMINI_API_KEY", "fixture")
+    else:
+        monkeypatch.setenv("RULES_ONLY", "1")
+
+    def unexpected(*args):
+        pytest.fail("Explicit comparisons must work without provider inference")
+
+    monkeypatch.setattr(model, "infer", unexpected)
+    chat = None
+    for text in [
+        "Please compare PL-1007 and PL-1001, just estimates.",
+        "Compare the refunds on PL-1007 and PL-1001",
+    ]:
+        result = agent.run("test", agent.Turn(text=text, chat=chat))
+        chat = result["chat"]
+        assert result["mode"] == "compare"
+        assert result["order_ids"] == ["PL-1007", "PL-1001"]
+        assert not result["proposal"]
+        assert "$89.95" in str(result["lines"]) and "$125.00" in str(result["lines"])
+
+
+def test_plural_estimates_are_read_only(monkeypatch):
+    result = ask(monkeypatch, "PL-1007, refund estimates only please")
+    assert result["mode"] == "explain" and not result["proposal"]
+
+
+def test_compare_after_defect_question(monkeypatch):
+    a = ask(monkeypatch, "How much would I get for PL-1007?", mode="explain")
+    b = ask(
+        monkeypatch, "Why is the amount lower than I paid?", a["chat"], mode="explain"
+    )
+    c = ask(
+        monkeypatch,
+        "If it arrived broken would that change the deduction?",
+        b["chat"],
+        mode="hypothetical",
+        call="policy",
+        evidence="D1",
+    )
+    assert c["mode"] == "hypothetical"
+    d = ask(
+        monkeypatch, "Please compare PL-1007 and PL-1001, just estimates.", c["chat"]
+    )
+    assert d["mode"] == "compare" and not d["proposal"]
+    assert d["order_ids"] == ["PL-1007", "PL-1001"]
