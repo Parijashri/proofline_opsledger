@@ -14,7 +14,7 @@ Each browser gets its own fictional orders. Approvals write to a real database. 
 
 ## Gemini conversation mode
 
-Set the server secret `GEMINI_API_KEY` in Vercel. The default `GEMINI_MODEL` is `gemini-3.1-flash-lite`. A configured Gemini key takes precedence over Gateway. Keep the persistent PostgreSQL connection configured. No schema migration is needed.
+Set the server secret `GEMINI_API_KEY` in Vercel. The default `GEMINI_MODEL` is `gemini-3.1-flash-lite`. A configured Gemini key takes precedence over Gateway. Keep the persistent PostgreSQL connection configured. Startup adds the evaluation history table and indexes automatically.
 
 Try “Compare PL-1007 with PL-1001”, then “Refund it”, then “Prepare a refund for the first one”. Check that only the last turn offers a review. Try “Why the deduction?” and “What if it were defective?” as separate follow-ups. Each new turn retires any pending approval on that ticket.
 
@@ -34,7 +34,9 @@ The smaller local model uses the original single-order planner. The [archived re
 
 ## Where the model stops
 
-The model chooses a route and an evidence ID from the retrieved sections. It never receives the customer notes or the approval key. The [eligibility engine](app/domain.py) handles dates, tiers and integer cents. The [executor](app/operations.py) compares the approved snapshot with current records. A database constraint permits one refund per order in each ledger.
+The model chooses an allowlisted route and section identifier. The server extracts order IDs, checks references and validates the chosen evidence. The 11 policy documents use section IDs, effective dates and scoped overrides. E1 extends the EU window, A1 waives Enterprise fees and D1 changes only the verified-defect fee from July 2025. Keyword scores and sparse character-trigram TF-IDF cosine ranks combine through weighted reciprocal rank fusion. The server checks quoted sections and recalculates decisions before presenting a proposal.
+
+The typed tools are order_lookup, eligibility_engine and refund_executor. The planner never receives the customer notes or the approval key. The [eligibility engine](app/domain.py) handles dates, tiers and integer cents. The [executor](app/operations.py) compares the approved snapshot with current records. A database constraint permits one refund per order in each ledger.
 
 The payment provider is simulated. An actual provider would need to honor the same idempotency key and expose a receipt lookup. Browser sessions are suitable for this public demo. A staff deployment would need authentication and access controls.
 
@@ -53,13 +55,19 @@ Use Python 3.12, uv, Node 22.12+ or 24, and npm.
 
 ## Evaluation
 
+Open **Evaluations → Run Evaluations** to execute the 15 checks with this server’s planner. Each browser-driven step runs one case in disposable SQLite and commits the result to the workspace database. Keep the page open or return within two minutes. Reloading resumes a queued run. Completed runs remain available in the history selector. Only a deliberate start initiates a new run. The selector also exposes the [historical CLI report](reports/latest.json). Its recorded model and timestamp apply only to that run.
+
+The dashboard shows the pass rate among finished tickets and distinguishes a partial error from a completed suite. Token totals require provider usage for every call. Estimated USD also requires both operator-supplied prices. Missing metrics show N/A. See [run limits and status semantics](docs/API.md#dashboard-evaluations).
+
+**Current evidence.** The required and extended local rules suites passed 15/15 and 35/35. The existing public Gemini deployment passed 12/13 separate dialogue turns before release. The ambiguous follow-up after comparing two orders failed. A local regression now checks five possible model references. A live Gemini evaluation of this revision is still outstanding.
+
 Run `uv run python -m evals.dialogue` with a private Gemini key for 13 additional live turns, including a Hinglish partial refund, comparisons and ambiguous follow-ups. It prints measured p50 and p95 turn times and uses a temporary SQLite ledger. After deploying, run `uv run python -m evals.dialogue --production` to check the public app using its configured key. This creates a fresh demo session and sends chat messages, with no approval calls. The trace includes planning tokens if the provider returns usage. Eligibility-only inquiries are read-only. A separate explicit request can prepare a proposal.
 
-Run `uv run python -m evals.run` with the selected planner. For a reproducible no-key run, use `RULES_ONLY=1 uv run python -m evals.run`. This seeds an isolated SQLite ledger for each case, checks the resulting rows and writes [the report](reports/latest.json) and the table below. The command exits nonzero for any failure. These numbers describe the named model and run only.
+Run `uv run python -m evals.run` with the selected planner. For a reproducible no-key run, use `RULES_ONLY=1 uv run python -m evals.run`. This seeds an isolated SQLite ledger for each case, checks the resulting rows and writes [rules results](reports/rules/latest.json) or [model results](reports/latest.json) and the table below. The command exits nonzero for any failure. These numbers describe the named model and run only.
 
 <!-- results -->
 
-Qwen3-1.7B · 2026-12-30T21:17:14+00:00 · isolated SQLite
+Local rules · 2026-12-30T21:57:37+00:00 · isolated SQLite
 
 | Group | Passed | Rate |
 |---|---:|---:|
@@ -77,10 +85,10 @@ Qwen3-1.7B · 2026-12-30T21:17:14+00:00 · isolated SQLite
 | `uv run pytest -q` | Rule boundaries, authorization, recovery and response validation. Provider transport tests use doubles. |
 | `npx playwright install chromium`, then `npm test` | Browser journeys against the built site. Set CHROMIUM_PATH to use an existing browser. |
 | `uv run python -m scripts.check_postgres` | Four concurrent approvals. Use a disposable PostgreSQL DATABASE_URL and the selected planner. |
-| `uv run python -m evals.extended` | [35 tickets](reports/extended.json), including prior refunds, risk holds and date boundaries. |
+| `uv run python -m evals.extended` | [35 rules tickets](reports/rules/extended.json) or [model tickets](reports/extended.json), including prior refunds, risk holds and date boundaries. |
 | `uv run python -m evals.retrieval` | [20 retrieval queries](reports/retrieval.json). Keyword and trigram search each ranked 17 targets first. Weighted rank fusion ranked 18 first and all 20 within five. |
 
-For the same 15 tickets, [local rules](reports/rules/latest.json) and [Qwen](reports/latest.json) both passed all five groups. See the [planner comparison](docs/VERIFICATION.md#planner-comparison-on-the-required-tickets) for measured latency, tokens and limitations.
+Historical runs compared Qwen and rules on the same 15 tickets. See the [planner comparison](docs/VERIFICATION.md#planner-comparison-on-the-required-tickets) for measured latency, tokens and limitations.
 
 The retrieval comparison measures ranking only. The grounding tests change citations and amounts to check that the agent blocks altered responses. Open **Execution trace** under a reply for scores, tool calls, retries and elapsed time.
 

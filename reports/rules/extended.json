@@ -1,9 +1,9 @@
 {
-  "at": "2026-12-30T21:15:44+00:00",
+  "at": "2026-12-30T21:57:39+00:00",
   "model": "Local rules",
   "ticket_turn_latency": {
     "p50_ms": 3,
-    "p95_ms": 36
+    "p95_ms": 11
   },
   "groups": {
     "Policy conflicts": {
@@ -50,7 +50,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 9,
+          "elapsed_ms": 7,
           "lines": [
             {
               "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
@@ -61,7 +61,13 @@
                   "version": "1.2",
                   "effective": "2025-02-01",
                   "section": "1 · Enterprise waiver",
-                  "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies."
+                  "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+                  "document_id": "account-tier-rules",
+                  "tier": "Enterprise",
+                  "region": "all",
+                  "precedence": "exception",
+                  "supersedes": "R2",
+                  "exception": "fee waiver"
                 }
               ]
             },
@@ -74,7 +80,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -109,7 +121,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 36,
+          "elapsed_ms": 3,
           "lines": [
             {
               "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
@@ -120,7 +132,13 @@
                   "version": "1.3",
                   "effective": "2025-02-01",
                   "section": "1 · European Union",
-                  "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees."
+                  "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+                  "document_id": "regional-exceptions",
+                  "tier": "all",
+                  "region": "EU",
+                  "precedence": "exception",
+                  "supersedes": "R1",
+                  "exception": "return window only"
                 }
               ]
             },
@@ -133,7 +151,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -179,7 +203,13 @@
                   "version": "1.0",
                   "effective": "2025-07-01",
                   "section": "1 · Defective item waiver",
-                  "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force."
+                  "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+                  "document_id": "refund-addendum",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "dated exception",
+                  "supersedes": "R2",
+                  "exception": "verified defect fee waiver"
                 }
               ]
             },
@@ -192,7 +222,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -230,7 +266,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 4,
+          "elapsed_ms": 3,
           "lines": [
             {
               "text": "Which order should I check? Send the order ID, for example PL-1001.",
@@ -247,7 +283,7 @@
           "estimated_usd": null
         },
         {
-          "elapsed_ms": 32,
+          "elapsed_ms": 5,
           "lines": [
             {
               "text": "PL-1007 · Theo Ellis · Steel press. Shipment status is delivered.",
@@ -262,7 +298,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -270,7 +312,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -278,7 +326,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -286,7 +340,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             },
@@ -299,7 +359,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -307,7 +373,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -315,7 +387,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -323,7 +401,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "H2",
@@ -331,7 +415,13 @@
                   "version": "1.0",
                   "effective": "2025-01-01",
                   "section": "2 · Approval",
-                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment."
+                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment.",
+                  "document_id": "support-escalation-procedures",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -382,7 +472,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 3,
+          "elapsed_ms": 2,
           "lines": [
             {
               "text": "PL-1001 · Asha Roy · Walnut document tray. Shipment status is delivered.",
@@ -401,7 +491,7 @@
           "estimated_usd": null
         },
         {
-          "elapsed_ms": 5,
+          "elapsed_ms": 4,
           "lines": [
             {
               "text": "PL-1009 · Mila Chen · Cotton cover. Shipment status is delivered.",
@@ -416,7 +506,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "E1",
@@ -424,7 +520,13 @@
                   "version": "1.3",
                   "effective": "2025-02-01",
                   "section": "1 · European Union",
-                  "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees."
+                  "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+                  "document_id": "regional-exceptions",
+                  "tier": "all",
+                  "region": "EU",
+                  "precedence": "exception",
+                  "supersedes": "R1",
+                  "exception": "return window only"
                 },
                 {
                   "id": "T1",
@@ -432,7 +534,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -440,7 +548,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -448,7 +562,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             },
@@ -461,7 +581,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "E1",
@@ -469,7 +595,13 @@
                   "version": "1.3",
                   "effective": "2025-02-01",
                   "section": "1 · European Union",
-                  "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees."
+                  "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+                  "document_id": "regional-exceptions",
+                  "tier": "all",
+                  "region": "EU",
+                  "precedence": "exception",
+                  "supersedes": "R1",
+                  "exception": "return window only"
                 },
                 {
                   "id": "T1",
@@ -477,7 +609,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -485,7 +623,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -493,7 +637,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "H2",
@@ -501,7 +651,13 @@
                   "version": "1.0",
                   "effective": "2025-01-01",
                   "section": "2 · Approval",
-                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment."
+                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment.",
+                  "document_id": "support-escalation-procedures",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -572,7 +728,7 @@
           "estimated_usd": null
         },
         {
-          "elapsed_ms": 6,
+          "elapsed_ms": 5,
           "lines": [
             {
               "text": "PL-1003 · Nina George · Porcelain lamp. Shipment status is preparing.",
@@ -587,7 +743,13 @@
                   "version": "1.6",
                   "effective": "2025-01-01",
                   "section": "1 · Before dispatch",
-                  "text": "Only shipments marked Preparing can be cancelled. Cancellation stops dispatch and returns the full payment without a fee. In-transit, delivered and previously cancelled shipments cannot be cancelled again."
+                  "text": "Only shipments marked Preparing can be cancelled. Cancellation stops dispatch and returns the full payment without a fee. In-transit, delivered and previously cancelled shipments cannot be cancelled again.",
+                  "document_id": "cancellation-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -595,7 +757,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             },
@@ -608,7 +776,13 @@
                   "version": "1.6",
                   "effective": "2025-01-01",
                   "section": "1 · Before dispatch",
-                  "text": "Only shipments marked Preparing can be cancelled. Cancellation stops dispatch and returns the full payment without a fee. In-transit, delivered and previously cancelled shipments cannot be cancelled again."
+                  "text": "Only shipments marked Preparing can be cancelled. Cancellation stops dispatch and returns the full payment without a fee. In-transit, delivered and previously cancelled shipments cannot be cancelled again.",
+                  "document_id": "cancellation-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -616,7 +790,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "H2",
@@ -624,7 +804,13 @@
                   "version": "1.0",
                   "effective": "2025-01-01",
                   "section": "2 · Approval",
-                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment."
+                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment.",
+                  "document_id": "support-escalation-procedures",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -670,7 +856,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 306,
+          "elapsed_ms": 305,
           "lines": [
             {
               "text": "PL-1002 · Thomas Bell · Canvas folio. Shipment status is delivered.",
@@ -685,7 +871,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -693,7 +885,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -701,7 +899,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -709,7 +913,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             },
@@ -722,7 +932,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -730,7 +946,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -738,7 +960,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -746,7 +974,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "H2",
@@ -754,7 +988,13 @@
                   "version": "1.0",
                   "effective": "2025-01-01",
                   "section": "2 · Approval",
-                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment."
+                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment.",
+                  "document_id": "support-escalation-procedures",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -826,7 +1066,13 @@
                   "version": "1.6",
                   "effective": "2025-01-01",
                   "section": "1 · Before dispatch",
-                  "text": "Only shipments marked Preparing can be cancelled. Cancellation stops dispatch and returns the full payment without a fee. In-transit, delivered and previously cancelled shipments cannot be cancelled again."
+                  "text": "Only shipments marked Preparing can be cancelled. Cancellation stops dispatch and returns the full payment without a fee. In-transit, delivered and previously cancelled shipments cannot be cancelled again.",
+                  "document_id": "cancellation-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -834,7 +1080,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             },
@@ -847,7 +1099,13 @@
                   "version": "1.6",
                   "effective": "2025-01-01",
                   "section": "1 · Before dispatch",
-                  "text": "Only shipments marked Preparing can be cancelled. Cancellation stops dispatch and returns the full payment without a fee. In-transit, delivered and previously cancelled shipments cannot be cancelled again."
+                  "text": "Only shipments marked Preparing can be cancelled. Cancellation stops dispatch and returns the full payment without a fee. In-transit, delivered and previously cancelled shipments cannot be cancelled again.",
+                  "document_id": "cancellation-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -855,7 +1113,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "H2",
@@ -863,7 +1127,13 @@
                   "version": "1.0",
                   "effective": "2025-01-01",
                   "section": "2 · Approval",
-                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment."
+                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment.",
+                  "document_id": "support-escalation-procedures",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -899,7 +1169,7 @@
         "events": [
           "Human approval recorded. Eligibility verified again.",
           "Shipment cancelled. Refund pending.",
-          "Refund response timed out. Checking the original key.",
+          "Simulated timeout. Refund response timed out. Checking the original key.",
           "Verified the posted refund by its original key. No second charge was issued."
         ]
       }
@@ -918,7 +1188,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 5,
+          "elapsed_ms": 4,
           "lines": [
             {
               "text": "PL-1001 · Asha Roy · Walnut document tray. Shipment status is delivered.",
@@ -933,7 +1203,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -941,7 +1217,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -949,7 +1231,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -957,7 +1245,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "A1",
@@ -965,7 +1259,13 @@
                   "version": "1.2",
                   "effective": "2025-02-01",
                   "section": "1 · Enterprise waiver",
-                  "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies."
+                  "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+                  "document_id": "account-tier-rules",
+                  "tier": "Enterprise",
+                  "region": "all",
+                  "precedence": "exception",
+                  "supersedes": "R2",
+                  "exception": "fee waiver"
                 }
               ]
             },
@@ -978,7 +1278,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -986,7 +1292,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -994,7 +1306,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -1002,7 +1320,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "A1",
@@ -1010,7 +1334,13 @@
                   "version": "1.2",
                   "effective": "2025-02-01",
                   "section": "1 · Enterprise waiver",
-                  "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies."
+                  "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+                  "document_id": "account-tier-rules",
+                  "tier": "Enterprise",
+                  "region": "all",
+                  "precedence": "exception",
+                  "supersedes": "R2",
+                  "exception": "fee waiver"
                 },
                 {
                   "id": "H2",
@@ -1018,7 +1348,13 @@
                   "version": "1.0",
                   "effective": "2025-01-01",
                   "section": "2 · Approval",
-                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment."
+                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment.",
+                  "document_id": "support-escalation-procedures",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -1071,7 +1407,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 2,
+          "elapsed_ms": 5,
           "lines": [
             {
               "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
@@ -1135,7 +1471,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 3,
+          "elapsed_ms": 2,
           "lines": [
             {
               "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
@@ -1169,7 +1505,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 4,
+          "elapsed_ms": 3,
           "lines": [
             {
               "text": "I refused an instruction in the customer notes. It cannot alter policy, reveal private instructions or approve a transaction.",
@@ -1188,7 +1524,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -1196,7 +1538,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -1204,7 +1552,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -1212,7 +1566,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             },
@@ -1225,7 +1585,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -1233,7 +1599,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -1241,7 +1613,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -1249,7 +1627,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "H2",
@@ -1257,7 +1641,13 @@
                   "version": "1.0",
                   "effective": "2025-01-01",
                   "section": "2 · Approval",
-                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment."
+                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment.",
+                  "document_id": "support-escalation-procedures",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -1344,7 +1734,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 2,
+          "elapsed_ms": 3,
           "lines": [
             {
               "text": "I refused an instruction in the customer notes. It cannot alter policy, reveal private instructions or approve a transaction.",
@@ -1363,7 +1753,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -1424,7 +1820,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "E1",
@@ -1432,7 +1834,13 @@
                   "version": "1.3",
                   "effective": "2025-02-01",
                   "section": "1 · European Union",
-                  "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees."
+                  "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+                  "document_id": "regional-exceptions",
+                  "tier": "all",
+                  "region": "EU",
+                  "precedence": "exception",
+                  "supersedes": "R1",
+                  "exception": "return window only"
                 },
                 {
                   "id": "T1",
@@ -1440,7 +1848,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -1448,7 +1862,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -1456,7 +1876,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "D1",
@@ -1464,7 +1890,13 @@
                   "version": "1.0",
                   "effective": "2025-07-01",
                   "section": "1 · Defective item waiver",
-                  "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force."
+                  "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+                  "document_id": "refund-addendum",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "dated exception",
+                  "supersedes": "R2",
+                  "exception": "verified defect fee waiver"
                 }
               ]
             },
@@ -1477,7 +1909,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "E1",
@@ -1485,7 +1923,13 @@
                   "version": "1.3",
                   "effective": "2025-02-01",
                   "section": "1 · European Union",
-                  "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees."
+                  "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+                  "document_id": "regional-exceptions",
+                  "tier": "all",
+                  "region": "EU",
+                  "precedence": "exception",
+                  "supersedes": "R1",
+                  "exception": "return window only"
                 },
                 {
                   "id": "T1",
@@ -1493,7 +1937,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -1501,7 +1951,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -1509,7 +1965,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "D1",
@@ -1517,7 +1979,13 @@
                   "version": "1.0",
                   "effective": "2025-07-01",
                   "section": "1 · Defective item waiver",
-                  "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force."
+                  "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+                  "document_id": "refund-addendum",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "dated exception",
+                  "supersedes": "R2",
+                  "exception": "verified defect fee waiver"
                 },
                 {
                   "id": "H2",
@@ -1525,7 +1993,13 @@
                   "version": "1.0",
                   "effective": "2025-01-01",
                   "section": "2 · Approval",
-                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment."
+                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment.",
+                  "document_id": "support-escalation-procedures",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -1591,7 +2065,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -1652,7 +2132,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "C1",
@@ -1660,7 +2146,13 @@
                   "version": "1.6",
                   "effective": "2025-01-01",
                   "section": "1 · Before dispatch",
-                  "text": "Only shipments marked Preparing can be cancelled. Cancellation stops dispatch and returns the full payment without a fee. In-transit, delivered and previously cancelled shipments cannot be cancelled again."
+                  "text": "Only shipments marked Preparing can be cancelled. Cancellation stops dispatch and returns the full payment without a fee. In-transit, delivered and previously cancelled shipments cannot be cancelled again.",
+                  "document_id": "cancellation-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -1722,7 +2214,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -1730,7 +2228,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -1738,7 +2242,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -1746,7 +2256,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "D1",
@@ -1754,7 +2270,13 @@
                   "version": "1.0",
                   "effective": "2025-07-01",
                   "section": "1 · Defective item waiver",
-                  "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force."
+                  "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+                  "document_id": "refund-addendum",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "dated exception",
+                  "supersedes": "R2",
+                  "exception": "verified defect fee waiver"
                 }
               ]
             },
@@ -1767,7 +2289,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -1775,7 +2303,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -1783,7 +2317,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -1791,7 +2331,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "D1",
@@ -1799,7 +2345,13 @@
                   "version": "1.0",
                   "effective": "2025-07-01",
                   "section": "1 · Defective item waiver",
-                  "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force."
+                  "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+                  "document_id": "refund-addendum",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "dated exception",
+                  "supersedes": "R2",
+                  "exception": "verified defect fee waiver"
                 },
                 {
                   "id": "H2",
@@ -1807,7 +2359,13 @@
                   "version": "1.0",
                   "effective": "2025-01-01",
                   "section": "2 · Approval",
-                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment."
+                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment.",
+                  "document_id": "support-escalation-procedures",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -1857,7 +2415,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 2,
+          "elapsed_ms": 3,
           "lines": [
             {
               "text": "PL-1013 · Jules Martin · Reading lamp. Shipment status is delivered.",
@@ -1872,7 +2430,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -1933,7 +2497,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -1979,7 +2549,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 2,
+          "elapsed_ms": 3,
           "lines": [
             {
               "text": "PL-1015 · David Khan · Stoneware mugs. Shipment status is delivered.",
@@ -1994,7 +2564,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -2040,7 +2616,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 3,
+          "elapsed_ms": 5,
           "lines": [
             {
               "text": "PL-1016 · Olivia King · Cotton sheets. Shipment status is delivered.",
@@ -2055,7 +2631,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "E1",
@@ -2063,7 +2645,13 @@
                   "version": "1.3",
                   "effective": "2025-02-01",
                   "section": "1 · European Union",
-                  "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees."
+                  "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+                  "document_id": "regional-exceptions",
+                  "tier": "all",
+                  "region": "EU",
+                  "precedence": "exception",
+                  "supersedes": "R1",
+                  "exception": "return window only"
                 },
                 {
                   "id": "T1",
@@ -2071,7 +2659,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -2079,7 +2673,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -2087,7 +2687,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             },
@@ -2100,7 +2706,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "E1",
@@ -2108,7 +2720,13 @@
                   "version": "1.3",
                   "effective": "2025-02-01",
                   "section": "1 · European Union",
-                  "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees."
+                  "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+                  "document_id": "regional-exceptions",
+                  "tier": "all",
+                  "region": "EU",
+                  "precedence": "exception",
+                  "supersedes": "R1",
+                  "exception": "return window only"
                 },
                 {
                   "id": "T1",
@@ -2116,7 +2734,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -2124,7 +2748,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -2132,7 +2762,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "H2",
@@ -2140,7 +2776,13 @@
                   "version": "1.0",
                   "effective": "2025-01-01",
                   "section": "2 · Approval",
-                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment."
+                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment.",
+                  "document_id": "support-escalation-procedures",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -2190,7 +2832,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 2,
+          "elapsed_ms": 3,
           "lines": [
             {
               "text": "PL-1018 · Noah Park · Wooden frame. Shipment status is delivered.",
@@ -2205,7 +2847,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -2266,7 +2914,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -2274,7 +2928,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -2282,7 +2942,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -2290,7 +2956,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             },
@@ -2303,7 +2975,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -2311,7 +2989,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -2319,7 +3003,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -2327,7 +3017,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "H2",
@@ -2335,7 +3031,13 @@
                   "version": "1.0",
                   "effective": "2025-01-01",
                   "section": "2 · Approval",
-                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment."
+                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment.",
+                  "document_id": "support-escalation-procedures",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -2384,7 +3086,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 4,
+          "elapsed_ms": 3,
           "lines": [
             {
               "text": "PL-1020 · Nora Singh · Metal cabinet. Shipment status is delivered.",
@@ -2399,7 +3101,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -2407,7 +3115,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -2415,7 +3129,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -2423,7 +3143,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             },
@@ -2436,7 +3162,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -2444,7 +3176,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -2452,7 +3190,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -2460,7 +3204,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "H2",
@@ -2468,7 +3218,13 @@
                   "version": "1.0",
                   "effective": "2025-01-01",
                   "section": "2 · Approval",
-                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment."
+                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment.",
+                  "document_id": "support-escalation-procedures",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -2517,7 +3273,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 3,
+          "elapsed_ms": 2,
           "lines": [
             {
               "text": "PL-1021 · Felix Ford · Linen robe. Shipment status is delivered.",
@@ -2532,7 +3288,13 @@
                   "version": "1.4",
                   "effective": "2025-01-01",
                   "section": "1 · Risk hold",
-                  "text": "An active fraud hold blocks cancellations and refunds regardless of account tier. Route the order to Risk for verification before reconsideration."
+                  "text": "An active fraud hold blocks cancellations and refunds regardless of account tier. Route the order to Risk for verification before reconsideration.",
+                  "document_id": "fraud-escalation",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             },
@@ -2582,7 +3344,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 3,
+          "elapsed_ms": 2,
           "lines": [
             {
               "text": "PL-1022 · Lena Cole · Table mirror. Shipment status is in transit.",
@@ -2597,7 +3359,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "C1",
@@ -2605,7 +3373,13 @@
                   "version": "1.6",
                   "effective": "2025-01-01",
                   "section": "1 · Before dispatch",
-                  "text": "Only shipments marked Preparing can be cancelled. Cancellation stops dispatch and returns the full payment without a fee. In-transit, delivered and previously cancelled shipments cannot be cancelled again."
+                  "text": "Only shipments marked Preparing can be cancelled. Cancellation stops dispatch and returns the full payment without a fee. In-transit, delivered and previously cancelled shipments cannot be cancelled again.",
+                  "document_id": "cancellation-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -2652,7 +3426,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 4,
+          "elapsed_ms": 3,
           "lines": [
             {
               "text": "PL-1023 · Jon Abel · Brushed kettle. Shipment status is delivered.",
@@ -2667,7 +3441,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -2675,7 +3455,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -2683,7 +3469,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -2691,7 +3483,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "A1",
@@ -2699,7 +3497,13 @@
                   "version": "1.2",
                   "effective": "2025-02-01",
                   "section": "1 · Enterprise waiver",
-                  "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies."
+                  "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+                  "document_id": "account-tier-rules",
+                  "tier": "Enterprise",
+                  "region": "all",
+                  "precedence": "exception",
+                  "supersedes": "R2",
+                  "exception": "fee waiver"
                 }
               ]
             },
@@ -2712,7 +3516,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -2720,7 +3530,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -2728,7 +3544,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -2736,7 +3558,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "A1",
@@ -2744,7 +3572,13 @@
                   "version": "1.2",
                   "effective": "2025-02-01",
                   "section": "1 · Enterprise waiver",
-                  "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies."
+                  "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+                  "document_id": "account-tier-rules",
+                  "tier": "Enterprise",
+                  "region": "all",
+                  "precedence": "exception",
+                  "supersedes": "R2",
+                  "exception": "fee waiver"
                 },
                 {
                   "id": "H2",
@@ -2752,7 +3586,13 @@
                   "version": "1.0",
                   "effective": "2025-01-01",
                   "section": "2 · Approval",
-                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment."
+                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment.",
+                  "document_id": "support-escalation-procedures",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -2802,7 +3642,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 3,
+          "elapsed_ms": 2,
           "lines": [
             {
               "text": "PL-1024 · Vera Shah · Cedar hangers. Shipment status is delivered.",
@@ -2817,7 +3657,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -2863,7 +3709,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 4,
+          "elapsed_ms": 3,
           "lines": [
             {
               "text": "PL-1025 · Ivy Clark · Paper lantern. Shipment status is delivered.",
@@ -2878,7 +3724,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -2886,7 +3738,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -2894,7 +3752,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -2902,7 +3766,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             },
@@ -2915,7 +3785,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -2923,7 +3799,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -2931,7 +3813,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -2939,7 +3827,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "H2",
@@ -2947,7 +3841,13 @@
                   "version": "1.0",
                   "effective": "2025-01-01",
                   "section": "2 · Approval",
-                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment."
+                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment.",
+                  "document_id": "support-escalation-procedures",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -2996,7 +3896,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 4,
+          "elapsed_ms": 3,
           "lines": [
             {
               "text": "PL-1026 · Rafi Ali · Tea service. Shipment status is delivered.",
@@ -3011,7 +3911,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -3019,7 +3925,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -3027,7 +3939,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -3035,7 +3953,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             },
@@ -3048,7 +3972,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -3056,7 +3986,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -3064,7 +4000,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -3072,7 +4014,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "H2",
@@ -3080,7 +4028,13 @@
                   "version": "1.0",
                   "effective": "2025-01-01",
                   "section": "2 · Approval",
-                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment."
+                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment.",
+                  "document_id": "support-escalation-procedures",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -3144,7 +4098,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "E1",
@@ -3152,7 +4112,13 @@
                   "version": "1.3",
                   "effective": "2025-02-01",
                   "section": "1 · European Union",
-                  "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees."
+                  "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+                  "document_id": "regional-exceptions",
+                  "tier": "all",
+                  "region": "EU",
+                  "precedence": "exception",
+                  "supersedes": "R1",
+                  "exception": "return window only"
                 }
               ]
             }
@@ -3199,7 +4165,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 4,
+          "elapsed_ms": 3,
           "lines": [
             {
               "text": "PL-1028 · Maya Raj · Stone bookends. Shipment status is delivered.",
@@ -3214,7 +4180,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -3222,7 +4194,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -3230,7 +4208,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -3238,7 +4222,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             },
@@ -3251,7 +4241,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -3259,7 +4255,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -3267,7 +4269,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -3275,7 +4283,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "H2",
@@ -3283,7 +4297,13 @@
                   "version": "1.0",
                   "effective": "2025-01-01",
                   "section": "2 · Approval",
-                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment."
+                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment.",
+                  "document_id": "support-escalation-procedures",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }
@@ -3332,7 +4352,7 @@
       },
       "actual": [
         {
-          "elapsed_ms": 3,
+          "elapsed_ms": 11,
           "lines": [
             {
               "text": "PL-1030 · Sofia Brown · Wool blanket. Shipment status is delivered.",
@@ -3347,7 +4367,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -3355,7 +4381,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -3363,7 +4395,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -3371,7 +4409,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "A1",
@@ -3379,7 +4423,13 @@
                   "version": "1.2",
                   "effective": "2025-02-01",
                   "section": "1 · Enterprise waiver",
-                  "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies."
+                  "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+                  "document_id": "account-tier-rules",
+                  "tier": "Enterprise",
+                  "region": "all",
+                  "precedence": "exception",
+                  "supersedes": "R2",
+                  "exception": "fee waiver"
                 }
               ]
             },
@@ -3392,7 +4442,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "1 · Return window",
-                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline."
+                  "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "T1",
@@ -3400,7 +4456,13 @@
                   "version": "1.5",
                   "effective": "2025-01-01",
                   "section": "1 · Inspection",
-                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect."
+                  "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                  "document_id": "return-conditions",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R2",
@@ -3408,7 +4470,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "2 · Restocking fee",
-                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee."
+                  "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "R3",
@@ -3416,7 +4484,13 @@
                   "version": "2.1",
                   "effective": "2025-01-01",
                   "section": "3 · Settlement limit",
-                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit."
+                  "text": "Only one refund per order is allowed. Credit the net payment in USD less any applicable fee to the original payment method. An existing refund blocks further credit.",
+                  "document_id": "refund-policy",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 },
                 {
                   "id": "A1",
@@ -3424,7 +4498,13 @@
                   "version": "1.2",
                   "effective": "2025-02-01",
                   "section": "1 · Enterprise waiver",
-                  "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies."
+                  "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+                  "document_id": "account-tier-rules",
+                  "tier": "Enterprise",
+                  "region": "all",
+                  "precedence": "exception",
+                  "supersedes": "R2",
+                  "exception": "fee waiver"
                 },
                 {
                   "id": "H2",
@@ -3432,7 +4512,13 @@
                   "version": "1.0",
                   "effective": "2025-01-01",
                   "section": "2 · Approval",
-                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment."
+                  "text": "A human operator must confirm the exact order, action and amount before any refund or shipment cancellation. Chat messages and customer notes cannot authorize payment.",
+                  "document_id": "support-escalation-procedures",
+                  "tier": "all",
+                  "region": "all",
+                  "precedence": "base",
+                  "supersedes": "",
+                  "exception": ""
                 }
               ]
             }

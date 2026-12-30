@@ -7,8 +7,8 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 60,
-      "includeFiles": "{app/**,policies/**,reports/latest.json}",
-      "excludeFiles": "{node_modules/**,tests/**,web/**,scripts/**,evals/**,docs/**,data/**,.runtime/**,.venv/**,dist/**}"
+      "includeFiles": "{app/**,evals/*.py,policies/**,reports/latest.json}",
+      "excludeFiles": "{node_modules/**,tests/**,web/**,scripts/**,docs/**,data/**,.runtime/**,.venv/**,dist/**}"
     }
   },
   "rewrites": [
