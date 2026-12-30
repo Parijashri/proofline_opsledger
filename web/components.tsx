@@ -1,3 +1,4 @@
+import { Retrieval, Failure } from "./Evidence";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   CheckCircle2,
@@ -677,6 +678,7 @@ export function Evaluations({ data }: { data: State }) {
           Run Evaluations
         </button>
       </div>
+      <Retrieval />
       {error && (
         <p role="alert">
           {error}{" "}
@@ -713,6 +715,15 @@ export function Evaluations({ data }: { data: State }) {
       ) : (
         <>
           <div className="panel results">
+            <a
+              download={`opsledger-${r.id || "archive"}.json`}
+              href={
+                "data:application/json;charset=utf-8," +
+                encodeURIComponent(JSON.stringify(r, null, 2))
+              }
+            >
+              Download JSON
+            </a>
             <div className="label">
               {r.id ? r.state : "Historical CLI run"} ·{" "}
               {r.provider || "Provider N/A"} · {r.model}
@@ -776,6 +787,7 @@ export function Evaluations({ data }: { data: State }) {
                       {c.estimated_usd ?? "N/A"}
                     </p>
                     {c.diagnostic && <p role="alert">{c.diagnostic}</p>}
+                    {!c.passed && <Failure item={c} />}
                     <pre>
                       {JSON.stringify(
                         {

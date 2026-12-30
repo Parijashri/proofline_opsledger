@@ -107,3 +107,20 @@ def test_secondary_policy_and_abstention():
             assert refs == ["E1", "R1"] and not a["escalated"]
         else:
             assert not refs and a["escalated"]
+
+
+def test_vague_order_before_planning(monkeypatch):
+    def unexpected(*args):
+        raise AssertionError("A missing order needs no model call")
+
+    monkeypatch.setattr(agent.model, "infer", unexpected)
+    monkeypatch.setenv("GEMINI_API_KEY", "fixture-value")
+    response = agent.run(
+        "test", agent.Turn(text="I have a problem with something I ordered")
+    )
+    assert "order ID" in response["lines"][0]["text"]
+    assert (
+        not response["events"]
+        and not response["proposal"]
+        and not response["escalated"]
+    )

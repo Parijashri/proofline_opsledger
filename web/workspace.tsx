@@ -1,3 +1,4 @@
+import { Library, Calculation } from "./Evidence";
 import { Trace } from "./Trace";
 import { useState, useRef, useEffect } from "react";
 import {
@@ -463,6 +464,7 @@ export function Workspace() {
             <span>{page}</span>
           </div>
           <div className="row toolsbar">
+            <Library />
             <button
               className="row find"
               aria-label={
@@ -651,6 +653,12 @@ export function Workspace() {
                                   </b>
                                   <strong>{money(m.decision.amount)}</strong>
                                 </div>
+                                <Calculation
+                                  order={data.orders.find(
+                                    (o) => o.id === m.order_id,
+                                  )}
+                                  decision={m.decision}
+                                />
                                 {op && (
                                   <>
                                     <div className="between">

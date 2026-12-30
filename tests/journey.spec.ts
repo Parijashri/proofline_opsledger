@@ -79,13 +79,13 @@ test("three live cases, source, approval, persistence and ledger filters", async
   await page.getByRole("button", { name: "Evaluations", exact: true }).click();
   await expect(page.getByText("Not run in this workspace.")).toBeVisible();
   await page.getByRole("button", { name: "Run Evaluations" }).click();
-  await expect(page.locator("details").first()).toBeVisible();
+  await expect(page.locator(".group details").first()).toBeVisible();
   await page.reload();
-  await expect(page.locator("details")).toHaveCount(15);
+  await expect(page.locator(".group details")).toHaveCount(15);
   await expect(page.locator(".results")).toContainText("15 / 15 completed");
   await page.getByLabel("Evaluation history").selectOption("archive");
   await expect(page.locator(".results")).toContainText("Historical CLI run");
-  await page.locator("summary").first().click();
+  await page.locator(".group summary").first().click();
   await expect(page.locator("pre").first()).toBeVisible();
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByText("Turn on", { exact: true }).click();
@@ -227,4 +227,20 @@ test("chaos burst never sends a ticket and respects reduced motion", async ({
   await expect(page.locator(".chaos-burst")).toBeHidden();
   await page.getByRole("switch").click();
   expect(posts).toBe(0);
+});
+test("policy search and an incomplete order complaint", async ({ page }) => {
+  await enter(page);
+  await page.getByRole("button", { name: "View policies" }).click();
+  const library = page.getByRole("dialog");
+  await expect(library.locator("details")).toHaveCount(11);
+  await library.getByRole("searchbox").fill("D1");
+  await library.getByText("Refund Addendum", { exact: true }).click();
+  await expect(library.getByText(/D1 · Defective item waiver/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  const box = page.getByRole("textbox");
+  await box.fill("I have a problem with something I ordered");
+  await box.press("Enter");
+  await expect(page.getByText(/Could you share your order ID/)).toBeVisible({
+    timeout: 5000,
+  });
 });
