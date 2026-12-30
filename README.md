@@ -139,28 +139,104 @@ For each order, potential overpayment is `max(0, settled credits − authorized 
 
 ## Post-mortem
 
-**How did the agent find the right order and still miss the refund?**
+### How did the agent find the right order and still miss the refund?
 
-In the [first run](reports/initial.json), 13 of 15 tickets passed. The two failures both reported missing citations. The useful clue was the last tool call. In both conversations, the agent stopped after `order_lookup`. It never checked eligibility, so it had no refund decision to explain.
+My first evaluation run passed 13 out of 15 cases. Both failures showed up as missing citations, which initially made the problem look like a retrieval issue. The execution traces told a different story.
 
-### Case 5 — “Actually refund PL-1009 instead.”
+In both cases, the agent had stopped after looking up the order. It never reached the eligibility engine, which meant there was no refund decision to support with a citation.
 
-The first message was “Look up PL-1001.” On the next turn, the agent switched to PL-1009 but kept the old action. It looked up the new order and stopped there.
+The interesting part was that both failures involved conversational memory, but fixing them required handling memory differently.
 
-The fix in [app/agent.py](app/agent.py) clears the previous question and action when a new instruction includes an order ID. There’s one important exception. If someone asks for a refund and then sends just “PL-1009”, that ID completes the request.
+### 01. Remembering a little too much
 
-On the rerun, the agent checked eligibility. The order was 41 days past delivery, within the EU’s 45-day window under E1. The 10% fee under R2 still applied. That left **$54.00 − $5.40 = $48.60** for approval.
+The first conversation went something like this.
 
-### Case 6 — “Cancel that shipment and refund it.”
+> Look up PL-1001.
+>
+> Actually refund PL-1009 instead.
 
-This time the first question was about the shipping status of PL-1003. The agent repeated the lookup. Clearing the whole conversation would have created another problem. Which shipment did “that” refer to?
+The agent successfully switched to PL-1009. However, it carried forward the previous action and performed another lookup.
 
-For a new action without a new ID, the router now gets just the active order ID from the previous turn. The [patch](reports/context-fix.patch) also clears old policy search results for references like “that” and “it”.
+The fix was to clear the previous intent and question in `app/agent.py` whenever a customer explicitly introduced a new order along with a new instruction.
 
-The [rerun](reports/baseline.json) passed all 15 cases. In case 6, the agent checked the dispatch cutoff under C1 and proposed **$219.99** for approval. Case 8 separately checked what happened after approval when the refund confirmation timed out.
+There was a small detail to take care of here. If a customer asks for a refund and the agent requests their order ID, replying with just “PL-1009” should still complete the original request.
 
-### What changed after the next test?
+After the change, the agent correctly identified that the order qualified under the EU's 45-day return window. The standard restocking fee still applied.
 
-“Refund it” is clear when there’s one order in the conversation. After a comparison, it could refer to either order. An earlier hosted run returned request mode instead of asking for clarification. In the next run, the agent asked which order to use, but a different message failed.
+| Calculation | Amount |
+|---|---:|
+| Original payment | $54.00 |
+| Restocking fee (10%) | $5.40 |
+| Proposed refund | $48.60 |
 
-“Please compare PL-1007 and PL-1001, just estimates.” included both IDs and the action. The planner still returned request mode once. On a retry, it returned a comparison. For this wording, the backend now takes the two IDs directly to the read-only comparison path. The regression test checks for **$89.95** and **$125.00**, in that order, with no approval proposal. It also fails if the planner is called.
+### 02. Forgetting the right things
+
+The second failure involved the same order throughout the conversation.
+
+> Check the shipping status for PL-1003.
+>
+> Cancel that shipment and refund it.
+
+The agent repeated the lookup instead of checking whether the shipment could be cancelled.
+
+This was slightly different from the previous case. Clearing the entire context would have left the agent wondering which shipment the customer was referring to.
+
+The solution was to retain the active order ID while clearing the previous action and irrelevant policy results before processing the follow-up.
+
+The agent then correctly checked the dispatch conditions under C1 and prepared a refund proposal of $219.99 for human approval.
+
+The next evaluation run passed all 15 required cases.
+
+### Something the evaluation score didn't tell me
+
+While testing Proofline, I typed a very simple message.
+
+“I have a problem with something I ordered.”
+
+I expected the agent to ask me for my order details. When it didn't respond as expected, I realised how easy it was to overlook something so basic while working on comparatively complicated features.
+
+I had been looking at policy conflicts, refund calculations, duplicate transactions and failure recovery. Meanwhile, a customer could struggle to get past the very first message.
+
+That interaction made me look at the application a little differently. I wanted someone to be able to open Proofline and describe their problem without having to figure out how to talk to the system first.
+
+### Why the financial side mattered to me
+
+At one point, I also started wondering how much money a business could actually lose if the same refund went through twice.
+
+Taking PL-1003 as an example, the original payment was $219.99. Processing it twice would credit $439.98, resulting in a potential excess payment of $219.99 from a single ticket.
+
+Although the transactions in Proofline are simulated, putting an actual figure against the failure made the purpose of idempotency and reconciliation much clearer.
+
+A timeout doesn't necessarily mean a payment failed. Sometimes the payment succeeded and only the confirmation was lost. That distinction is particularly important when money is involved.
+
+### What I would improve next
+
+Getting 15/15 on the required evaluation suite didn't mean every conversation worked perfectly.
+
+During further testing with Gemini, an explicit request to compare two refund estimates behaved inconsistently across runs. The backend now handles clearly specified two-order comparisons through a read-only path, with regression tests checking both calculated amounts and the absence of an approval proposal.
+
+The fix has been tested locally. A fresh hosted evaluation is still pending.
+
+Given another week, I would spend more time testing conversations that don't follow the expected sequence, especially incomplete requests, mixed-language conversations and customers changing their minds multiple times.
+
+I would also explore how the system behaves with a larger policy library and more simultaneous requests.
+
+### What I'm taking away from Proofline
+
+One thing I would want to preserve as this project grows is the ability to question every decision the agent makes.
+
+If a customer asks why they received $48.60 instead of $54.00, I want to be able to show them exactly where the difference came from.
+
+If a refund times out, I want to know whether the money was actually credited before attempting anything else.
+
+And if the agent doesn't have enough information, I would much rather have it ask one more question than confidently make the wrong decision.
+
+That's the kind of support system I wanted Proofline to become.
+
+### Evaluation evidence
+
+- [Initial evaluation — 13/15](reports/initial.json)
+- [Conversation context fix](reports/context-fix.patch)
+- [Evaluation after the fix — 15/15](reports/baseline.json)
+- [Extended rules evaluation — 35/35](reports/rules/extended.json)
+- [Detailed verification results](docs/VERIFICATION.md)
