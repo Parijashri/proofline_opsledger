@@ -307,12 +307,24 @@ def run(desk, turn: Turn):
             r"(?i)(?:yes[, ]+)?(?:approve[d]?|confirmed?|go ahead)[.! ]*", text
         )
     )
-    try:
-        plan = (
-            model.Plan(call="unsupported", evidence="none")
-            if refused
-            else model.infer(text, context, hits)
+    vague_order = (
+        not oid
+        and not known
+        and re.fullmatch(
+            r"(?:i have|i['’]ve got|i am having|i['’]m having) "
+            r"(?:a problem|an issue|trouble) with "
+            r"(?:something i ordered|my order|an order|my purchase)[.!? ]*",
+            text,
+            re.I,
         )
+    )
+    try:
+        if refused:
+            plan = model.Plan(call="unsupported", evidence="none")
+        elif vague_order:
+            plan = model.Plan(call="order_lookup", evidence="none")
+        else:
+            plan = model.infer(text, context, hits)
     except model.Unavailable as exc:
         failure = exc.reason
         unavailable = True
@@ -393,6 +405,8 @@ def run(desk, turn: Turn):
         trace,
         "Safety filter"
         if refused
+        else "Order clarification"
+        if vague_order
         else "Planner failure"
         if unavailable
         else "Rules routing"

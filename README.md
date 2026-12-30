@@ -121,6 +121,40 @@ Deploy from the repository root using the Vite preset, npm ci, npm run build and
 
 This is a synthetic demo. The browser cookie isolates a desk but cannot prove a human clicked the review button. Staff authentication, authorization, rate limiting across workers, audit retention and a real payment provider are production prerequisites. Escalations stay in Overview. Recovery runs on startup and state reads. Rule routing has limited language coverage. Model routing and optional paraphrase review can misinterpret questions. Only synthetic customer information belongs in the workspace.
 
+## Reviewing a decision
+
+Open **View policies** in the workspace and search for `E1`, `Enterprise` or `verified defect`. Expand a document to inspect the version, effective date, scope and original sections. On an eligible order, open **Refund calculation** to check the arithmetic. In **Evaluations**, expand a failed ticket to compare its final turn with the expected tools, refund and sources. **Download JSON** saves the selected run, including its completed turns. The retrieval comparison uses the separate [recorded ranking benchmark](reports/retrieval.json).
+
+### What would a duplicate refund cost?
+
+PL-1003 has one authorized credit of $219.99. Two successful credits would total $439.98, leaving **$219.99 in excess payments**. The simulated timeout tests whether the ledger ends with one receipt. A timeout alone tells me nothing about whether the credit settled.
+
+For each order, potential overpayment is `max(0, settled credits − authorized amount)`. A pending proposal contributes no settled credit. A waived fee is part of the authorized refund. All orders are synthetic, so this example establishes neither real losses nor savings. Inference cost is reported separately.
+
 ## Post-mortem
 
-[Evidence draft for the candidate](docs/POST_MORTEM_EVIDENCE.md). The candidate must write and approve both accounts before submission.
+> **AI-assisted draft for personal revision before submission.**
+
+**How did my agent find the right order and still miss the entire request?**
+
+The [first evaluation](reports/initial.json) passed 13 of 15 tickets. Both failures showed up as missing citations. The clue that mattered to me was one step earlier in the trace. In both tickets, the last tool call was an order lookup. The agent had never checked eligibility, so there was no decision to cite.
+
+### Case 5 — The customer changed orders
+
+I asked “Look up PL-1001” and then “Actually refund PL-1009 instead.” The trace showed PL-1009. That ruled out my first debugging question, which was whether the agent had picked up the new ID. It had carried over the old action.
+
+I changed the planner input in [app/agent.py](app/agent.py). When a message names an order as part of a new instruction, I clear the previous question and intent before routing. I kept one exception for a bare ID. If I ask for a refund and the agent asks for my order number, typing “PL-1009” should finish that request.
+
+On the [rerun](reports/baseline.json), the lookup led to an eligibility check. Day 41 qualified under the EU’s 45-day window (E1). R2 still applied, so the fee was $5.40 on $54.00 paid. The proposed refund was **$48.60**. I like this case because I can check every step with a calculator and two short policy sections.
+
+### Case 6 — The customer changed their mind about the same shipment
+
+I started with “Check the shipping status for PL-1003” and followed up with “Cancel that shipment and refund it.” Again, the agent looked up the order and stopped. This time, clearing all the history would have left “that shipment” without an order.
+
+For an explicit follow-up action without a new ID, I passed only the active order ID to the router. For references like “that” and “it”, I also cleared stale search results. The [recorded patch](reports/context-fix.patch) shows both changes. The rerun selected cancellation, checked C1 and proposed **$219.99**. Case 6 ends at approval. Case 8 separately tests what happens when the operator approves and the payment confirmation gets lost.
+
+### What I would test next
+
+The [later run](reports/latest.json) passed all 15 tickets. The question I still care about is when the agent should stop guessing. After comparing two orders, “Refund it” gives me too little information to choose either one. A separate hosted dialogue check caught exactly that ambiguity. I added a local regression for five possible planner references. I still need a live Gemini rerun to verify the deployed behaviour.
+
+The simplest ticket has become one of my favourite checks. When someone says “I have a problem with something I ordered”, the most useful response is to ask for the order ID and what went wrong. I want that small interaction to be as dependable as the refund calculation.
