@@ -84,12 +84,14 @@ export function Approval({
   busy,
   close,
   decide,
+  check,
   error,
 }: {
   op: Operation;
   busy: boolean;
   close: () => void;
   decide: (v: boolean) => void;
+  check: () => void;
   error: string;
 }) {
   const pending = op.state === "Pending";
@@ -106,6 +108,25 @@ export function Approval({
         {money(op.amount)} <small>USD</small>
       </div>
       <p>{action(op)}</p>
+      <dl className="amounts">
+        <div className="between">
+          <dt>Original payment</dt>
+          <dd>{money(op.paid)}</dd>
+        </div>
+        <div className="between">
+          <dt>Restocking fee</dt>
+          <dd>{money(op.paid - op.amount)}</dd>
+        </div>
+        <div className="between">
+          <dt>Refund</dt>
+          <dd>{money(op.amount)}</dd>
+        </div>
+      </dl>
+      {op.chaos && (
+        <p className="quiet">
+          Chaos Mode was on when this request was created.
+        </p>
+      )}
       {pending ? (
         <>
           <div className="callout">
@@ -128,6 +149,12 @@ export function Approval({
         </ol>
       )}
       {error && <p role="alert">{error}</p>}
+      {(error ||
+        ["Approved", "Shipment cancelled", "Timed out"].includes(op.state)) && (
+        <button disabled={busy} className="secondary" onClick={check}>
+          Check transaction status
+        </button>
+      )}
       <div className="actions">
         {pending ? (
           <>
@@ -169,11 +196,7 @@ export function Overview({
     ["Total orders", data.orders.length, "Orders"],
     ["Refund records", data.orders.filter((o) => o.refunded).length, "Refunds"],
     ["Pending approvals", pending.length, "Support Agent"],
-    [
-      "Evaluation pass rate",
-      data.report ? data.report.overall.rate + "%" : "—",
-      "Evaluations",
-    ],
+    ["Review flags", data.reviews.length, "Review flags"],
   ] as const;
   return (
     <>
@@ -189,7 +212,9 @@ export function Overview({
           <button
             key={k}
             onClick={() =>
-              open(t, t === "Support Agent" ? pending[0]?.chat : undefined)
+              t === "Review flags"
+                ? document.getElementById("flags")?.scrollIntoView()
+                : open(t, t === "Support Agent" ? pending[0]?.chat : undefined)
             }
           >
             <span>
@@ -247,9 +272,27 @@ export function Overview({
             )}
           </section>
           <section className="panel system">
+            <h2 id="flags">Review flags</h2>
+            {data.reviews.length ? (
+              data.reviews.map((r, i) => (
+                <button
+                  className="entry"
+                  key={i}
+                  onClick={() => open("Support Agent", r.chat)}
+                >
+                  {r.label} · {stamp(r.at)}
+                  <br />
+                  {data.chats.find((c) => c.chat === r.chat)?.title}
+                </button>
+              ))
+            ) : (
+              <p className="empty">No tickets flagged for review.</p>
+            )}
+          </section>
+          <section className="panel system">
             <h2>System status</h2>
             <div className="between">
-              Support agent <b>{data.status}</b>
+              Model credentials <b>{data.status}</b>
             </div>
             <div className="between">
               Ledger <b>{data.database}</b>
@@ -415,14 +458,14 @@ export function Evaluations({ report: r }: { report: State["report"] }) {
       </div>
       <div className="panel results">
         <div className="label">
-          Last run · {stamp(r.at)} · {r.model}
+          Saved run · {stamp(r.at)} · {r.model}
         </div>
         <h2>
           {r.overall.rate}% <em>passed</em>
         </h2>
         <p>
-          {r.overall.passed} of {r.overall.total} live model checks · Isolated
-          test ledger
+          {r.overall.passed} of {r.overall.total} model checks · Isolated test
+          ledger
         </p>
       </div>
       {Object.entries(r.groups).map(([name, stats]) => (

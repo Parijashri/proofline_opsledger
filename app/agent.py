@@ -89,7 +89,7 @@ def reply(c, desk, turn, plan, oid, prior, query, trace):
         return result
     if plan.call in ("unsupported", "policy"):
         escalate(
-            "The available policy evidence is insufficient to answer that question."
+            "The policy information I have is insufficient to answer that question."
         )
         return result
     action = plan.call
@@ -101,7 +101,7 @@ def reply(c, desk, turn, plan, oid, prior, query, trace):
         action = prior
         result["intent"] = prior
     if not oid:
-        add("Which order should I check? Please send its order ID, such as PL-1001.")
+        add("Which order should I check? Send the order ID, for example PL-1001.")
         return result
     steps = ["order_lookup"] + (
         [] if action == "order_lookup" else ["eligibility_engine"]
@@ -172,6 +172,8 @@ def run(desk, turn: Turn):
             if not x.startswith("20") or "PL-" + x in text.upper()
         )
     )
+    # A malformed replacement must never fall back to the last valid order.
+    malformed = not ids and re.search(r"\bPL[- ]\w+|\b\d{5,}\b", text, re.I)
     if len(ids) > 1:
         raise HTTPException(422, "Please request one order at a time.")
     chat = turn.chat or str(uuid4())
@@ -251,8 +253,12 @@ def run(desk, turn: Turn):
     if ids and ID.fullmatch(text) and prior in ("refund", "cancel", "order_lookup"):
         plan = model.Plan(call=prior, evidence="none")
     # Never carry an old ID through an explicit but malformed replacement.
-    if not ids and re.search(r"\bPL[- ]?\d|\b\d{5,}\b", text, re.I):
+    if malformed or (not ids and re.search(r"\bPL\d", text, re.I)):
         oid = None
+        plan = model.Plan(
+            call=plan.call if plan.call in ("refund", "cancel") else "order_lookup",
+            evidence="none",
+        )
     with db() as c:
         answer = reply(c, desk, turn, plan, oid, prior, query, trace)
         started = perf_counter()

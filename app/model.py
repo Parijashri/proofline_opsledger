@@ -97,7 +97,7 @@ def infer(text, context, hits):
             url + "/chat/completions",
             headers={"Authorization": "Bearer " + key},
             json=payload,
-            timeout=55,
+            timeout=httpx.Timeout(55 if local else 32, connect=5),
         )
         r.raise_for_status()
         message = r.json()["choices"][0]["message"]

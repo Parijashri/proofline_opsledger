@@ -39,6 +39,7 @@ export type Decision = {
   explanation: string;
 };
 export type Operation = {
+  paid: number;
   trace?: TraceStep[];
   key: string;
   chat: string;
@@ -81,6 +82,7 @@ type Report = {
   }[];
 };
 export type State = {
+  reviews: { chat: string; label: string; at: string }[];
   orders: Order[];
   operations: Operation[];
   activity: { at: string; label: string; chat: string | null }[];
@@ -97,13 +99,14 @@ export async function api<T>(path: string, body?: object): Promise<T> {
     headers: { "X-OpsLedger": "1", "Content-Type": "application/json" },
     body: body ? JSON.stringify(body) : undefined,
     cache: "no-store",
+    signal: AbortSignal.timeout(55000),
   });
   const data = await res.json().catch(() => null);
   if (!res.ok || !data)
     throw new Error(
       typeof data?.detail === "string"
         ? data.detail
-        : "The service could not complete this request. Please try again.",
+        : `The ${path.split("/")[0]} request failed (HTTP ${res.status}). Check the deployment logs if this continues.`,
     );
   return data;
 }

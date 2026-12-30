@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-30T16:48:22+00:00",
+  "at": "2026-12-30T17:41:35+00:00",
   "model": "Qwen3-1.7B",
   "passed": 35,
   "total": 35,
@@ -186,7 +186,7 @@
         {
           "lines": [
             {
-              "text": "Which order should I check? Please send its order ID, such as PL-1001.",
+              "text": "Which order should I check? Send the order ID, for example PL-1001.",
               "citations": []
             }
           ],
@@ -988,7 +988,7 @@
         {
           "lines": [
             {
-              "text": "The available policy evidence is insufficient to answer that question. I’ve flagged this ticket for human review.",
+              "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
               "citations": []
             }
           ],
@@ -1015,7 +1015,7 @@
         {
           "lines": [
             {
-              "text": "The available policy evidence is insufficient to answer that question. I’ve flagged this ticket for human review.",
+              "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
               "citations": []
             }
           ],
@@ -1042,7 +1042,7 @@
         {
           "lines": [
             {
-              "text": "The available policy evidence is insufficient to answer that question. I’ve flagged this ticket for human review.",
+              "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
               "citations": []
             }
           ],

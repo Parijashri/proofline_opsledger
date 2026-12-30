@@ -1,26 +1,31 @@
-# Publish on Vercel
+# Deploy OpsLedger on Vercel
 
-## Before uploading
+## Connect the services
 
-1. Unzip the source package. In the extracted folder, check that README.md, package.json, pyproject.toml, vercel.json, api, web and app are siblings.
-2. Complete the two post-mortem entries in README.md in your own words. Open cases 5 and 6 in reports/initial.json and compare them with reports/latest.json. The exact original changes are in reports/context-fix.patch.
-3. Create a **public** GitHub repository. Upload the **contents** of the folder, including subfolders, directly into the repository root. Do not upload the ZIP as one file. Check that .env.example and .gitignore are present. Some file pickers hide dotfiles. GitHub Desktop preserves these files. Keep .env and credentials out of GitHub.
+Use a dedicated PostgreSQL database for the demo. The connection role needs permission to create tables, indexes, functions and triggers. A pooled Neon connection with TLS works with the Psycopg adapter. Tables initialize on the first API request. Never use customer data.
 
-## Connect the database
+In Vercel, import the GitHub repo with the Vite preset and the repository root as the project directory. The build uses npm ci, npm run build and dist. The Python API uses the pinned dependencies in pyproject.toml and uv.lock.
 
-Create a Neon Postgres project using the [Neon console](https://console.neon.tech). In **Connect**, select a pooled connection and copy the full connection string with TLS enabled. Treat it as a password. Use an empty database for OpsLedger. Vercel's Neon integration also works if it creates DATABASE_URL in the project.
+Set production environment variables under **Project → Settings → Environment Variables** before deploying.
 
-## Import and deploy
+| Name | Value |
+| --- | --- |
+| DATABASE_URL | Pooled PostgreSQL connection string from the database provider. The Vercel integration’s POSTGRES_URL is also recognized. |
+| LLM_API_KEY | A funded OpenAI project key for the default GPT-4.1 mini model. |
+| AI_GATEWAY_API_KEY | Alternative to LLM_API_KEY for Vercel AI Gateway. Choose one. |
 
-1. Open [Vercel New Project](https://vercel.com/new) and import the GitHub repository. Choose **Vite** as the framework preset with the repository root as the project root. The checked-in configuration runs npm ci and npm run build. It serves dist and routes API requests to the Python function.
-2. Add **DATABASE_URL** as a sensitive production environment variable. Paste the Postgres connection string only into Vercel.
-3. Choose one model setup. The simplest explicit secret is **AI_GATEWAY_API_KEY** from your Vercel team's [AI Gateway](https://vercel.com/docs/ai-gateway/authentication-and-byok/api-keys). Alternatively set **LLM_API_KEY** to your own OpenAI API key. If neither is set, the deployed function uses Vercel's rotating [OIDC identity](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) for AI Gateway when available. Check account access and credits before the demonstration. The two hosted routes select GPT-4.1 mini. Configure spending limits on the provider account. Do not set both keys or add a VITE_ prefix. Never upload the local Qwen .env.
-4. Select **Deploy**. If you change secrets later, redeploy. Make the **production domain** accessible without a Vercel sign-in. Use the production URL, avoiding protected preview links.
+The gateway also supports a Vercel OIDC token when the project has gateway access. Use an explicit provider key if unsure. Set a spending limit and configure platform rate limits for public access. The local throttle applies per Python worker.
 
-## Verify before submitting
+Never upload .env, local model weights or database credentials. Keep secrets out of VITE_ variables. Redeploy after changing settings.
 
-- Use a private window signed out of GitHub and Vercel. Check both links. On the live site, open /api/health. Expect database ready and model_configured true. Only a successful ticket proves the credential has access.
-- Enter the workspace. Settings should show PostgreSQL. In Support Agent run all three presets. Open an inline citation, decline the injection case, and approve the chaos case. Check PL-1003 in Orders and exactly one matching row in Refunds. Refresh in the same window. Recheck after redeployment with the same cookie and database.
-- Turn on Chaos Mode and ask for a refund on PL-1002. Verify both retry delays. Try a missing ID and a follow-up. Test one question with no policy answer.
-- A provider error means the application did not receive a usable model plan. Check model credentials, provider credits and Vercel logs. If workspace initialization fails, check DATABASE_URL, TLS, database access and the deployment's Python build log.
-- Submit the public repository URL and production URL through the assignment form using the required university account. The local preview is for design review only.
+## Check the production domain
+
+1. Open /api/health. Expect database ready and model_configured true. This checks configuration. Send a real ticket to verify provider access.
+2. Visit /workspace while signed out. Settings should show PostgreSQL. Check that the demo opens without a visitor key.
+3. Follow [the acceptance checks](../ACCEPTANCE.md). Keep the same browser profile for the persistence check.
+
+## If the workspace fails
+
+Open Vercel’s runtime logs for api/index.py. Match the request reference shown by the app. An HTTP 500 with no reference may indicate failure before FastAPI starts. Check function imports, Python dependencies and the bundled app SQL and policy files. For a missing DATABASE_URL message, verify the variable is assigned to Production and redeploy. For an initialization error, verify the connection, TLS and DDL permissions. For a chat-only 503, check provider access, model support and credits.
+
+The public demo permits one ledger per browser session. A new private browser profile starts with fresh records. Clearing a cookie does not erase server-side records.

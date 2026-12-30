@@ -19,9 +19,16 @@ def today():
     return datetime.now(UTC).date()
 
 
+def database_url():
+    # Vercel integrations can expose the pooled URL under either name.
+    return os.getenv("DATABASE_URL") or (
+        os.getenv("POSTGRES_URL") if os.getenv("VERCEL") else None
+    )
+
+
 @contextmanager
 def db(write=False):
-    url = os.getenv("DATABASE_URL")
+    url = database_url()
     if url:
         from app.postgres import Postgres
 

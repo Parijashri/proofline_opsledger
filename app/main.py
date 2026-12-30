@@ -1,5 +1,6 @@
 import hashlib
 import json
+import logging
 import os
 import secrets
 import time
@@ -11,22 +12,41 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import agent, model, operations
-from app.db import ORDER_SQL, ROOT, db, init, seed
+from app.db import ORDER_SQL, ROOT, database_url, db, init, seed
 from app.domain import Order
 
 app = FastAPI(title="PROOFLINE OpsLedger", version="1.0")
 _lock = Lock()
 _ready = False
 _calls = defaultdict(deque)
-_status = "Ready for requests"
+logger = logging.getLogger("opsledger")
 
 
 def ensure_db():
     global _ready
     with _lock:
         if not _ready:
-            init()
-            operations.recover(120 if os.getenv("DATABASE_URL") else 0)
+            if os.getenv("VERCEL") and not database_url():
+                raise HTTPException(
+                    503,
+                    "Database setup is incomplete. Set DATABASE_URL in Vercel and redeploy.",
+                )
+            try:
+                init()
+                operations.recover(120 if database_url() else 0)
+            except Exception as exc:
+                ref = secrets.token_hex(5)
+                code = getattr(exc, "sqlstate", None)
+                logger.error(
+                    "Ledger startup %s failed (%s, SQLSTATE %s)",
+                    ref,
+                    type(exc).__name__,
+                    code,
+                )
+                raise HTTPException(
+                    503,
+                    f"Couldn’t initialize the ledger. Check the database connection and permissions. Reference {ref}.",
+                ) from None
             _ready = True
 
 
@@ -49,6 +69,19 @@ async def boundaries(request: Request, call_next):
     )
     try:
         response = await call_next(request)
+    except Exception as exc:
+        # Keep provider and database exception messages out of public responses.
+        incident = secrets.token_hex(5)
+        logger.error(
+            "Request %s failed on %s (%s)",
+            incident,
+            request.url.path,
+            type(exc).__name__,
+        )
+        response = JSONResponse(
+            {"detail": f"Request failed. Check server logs for reference {incident}."},
+            status_code=500,
+        )
     finally:
         model.oidc.reset(token)
     response.headers.update(
@@ -161,6 +194,15 @@ def state(desk=Depends(operator)):
                 (desk,),
             )
         ]
+        reviews = [
+            dict(row)
+            for row in c.execute(
+                """SELECT chat, label, at FROM activity
+                   WHERE desk=? AND (label LIKE ? OR label LIKE ?)
+                   ORDER BY seq DESC""",
+                (desk, "Human review requested%", "% · Escalated"),
+            )
+        ]
         chats = [
             dict(r)
             for r in c.execute(
@@ -173,10 +215,11 @@ def state(desk=Depends(operator)):
         operations=ops,
         activity=activity,
         chats=chats,
+        reviews=reviews,
         report=json.loads(report.read_text()) if report.exists() else None,
         model=model.config()[1],
-        status=_status if model.config()[2] else "Key missing",
-        database="PostgreSQL" if os.getenv("DATABASE_URL") else "SQLite",
+        status="Configured" if model.config()[2] else "Key missing",
+        database="PostgreSQL" if database_url() else "SQLite",
     )
 
 
@@ -189,21 +232,18 @@ def history(chat: str, desk=Depends(operator)):
 
 @app.post("/api/chat")
 def chat(request: Request, body: agent.Turn, desk=Depends(operator)):
-    global _status
     limit(request)
     try:
         result = agent.run(desk, body)
-        _status = "Connected"
         return result
     except model.Unavailable:
-        _status = "Unavailable"
         raise HTTPException(
             503,
             "The model is unavailable. No action was taken. Check the server credentials or retry later.",
         ) from None
 
 
-@app.post("/api/approval")
+@app.post("/api/approval", response_model=operations.Outcome)
 def approve(body: operations.Execute, desk=Depends(operator)):
     return operations.refund_executor(desk, body)
 

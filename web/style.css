@@ -243,15 +243,15 @@ a.primary:hover {
   color: var(--slate);
   stroke-width: 0.88;
   pointer-events: none;
-  animation: rise 1.2s both;
+  animation: rise 0.45s both;
 }
 .intro {
-  animation: rise 0.65s both;
+  animation: rise 0.25s both;
   z-index: 1;
 }
 @keyframes rise {
   from {
-    opacity: 0;
+    opacity: 0.65;
     transform: translateY(12px);
   }
   to {
@@ -1278,4 +1278,107 @@ dialog:has(.timeline) {
   max-height: 260px;
   margin: 5px 0;
   line-height: 1.6;
+}
+
+/* Keep the ticket and its ledger entry readable side by side. */
+.hero h1 {
+  font-size: clamp(45px, 5.65vw, 89px);
+  line-height: 1.02;
+}
+.scenario small,
+.orderpick small {
+  display: block;
+  font-weight: 400;
+  font-size: 12px;
+  color: #566776;
+  margin-top: 3px;
+}
+.orderpick {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+}
+.orderpick:hover {
+  color: #276453;
+}
+.orderpick:first-of-type {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.summary,
+.amounts,
+.orderpick,
+td,
+.decision,
+.amount {
+  font-variant-numeric: tabular-nums;
+}
+.summary {
+  margin: 14px 0;
+  padding: 10px 0;
+  border-block: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 2;
+}
+.summary div:last-child,
+.amounts div:last-child {
+  color: #22604e;
+}
+.side nav button[aria-current] {
+  box-shadow: inset 2px 0 #e4c39a;
+}
+.answer {
+  background: transparent;
+  padding: 10px 0;
+  margin-right: 0;
+}
+.decision {
+  background: #f3f6f3;
+  border-left: 3px solid #38715d;
+}
+.decision .plain {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.toggle[aria-checked="true"] span {
+  background: #88501d;
+}
+.startup {
+  max-width: 500px;
+  margin: 18vh auto;
+  gap: 18px;
+}
+.startup p {
+  text-align: center;
+}
+.startup [role="alert"] {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.welcome {
+  margin: clamp(0px, 2vh, 22px) auto;
+}
+.welcome h2 {
+  margin: 14px 0 10px;
+}
+.welcome .scenario {
+  padding: 12px 0;
+}
+@media (max-width: 720px) {
+  .hero h1 {
+    font-size: clamp(38px, 10.7vw, 70px);
+  }
+  .welcome .scenario {
+    gap: 8px;
+  }
+  .scenario small {
+    font-size: 11px;
+  }
 }

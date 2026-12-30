@@ -1,25 +1,28 @@
-PROOFLINE OpsLedger local verification
+Proofline OpsLedger | Local verification | 30 December 2026
+Python 3.12, PostgreSQL 16.2, Chromium and Qwen3-1.7B on loopback
+This run does not establish hosted provider or Vercel availability.
 
-uv run pytest -q
-44 passed, 1 warning in 3.61s
+pytest -q
+49 passed, 1 warning in 4.18s
+Warning: Starlette TestClient uses the deprecated AnyIO BlockingPortal alias.
 
-uv run python -m scripts.check_postgres
+npm run build
+dist/assets/index-CEgvennW.css                                   18.78 kB │ gzip:  5.30 kB
+dist/assets/index-DeOZrpFu.js                                   224.83 kB │ gzip: 70.77 kB
+✓ built in 6.40s
+
+npm test (system Chromium)
+  ✓  1 tests/journey.spec.ts:11:1 › three live cases, source, approval, persistence and ledger filters (18.4s)
+  ✓  2 tests/journey.spec.ts:114:1 › missing information, history and chaos recovery (11.8s)
+  ✓  3 tests/journey.spec.ts:138:1 › mobile navigation, reduced motion and recoverable provider error (3.9s)
+  ✓  4 tests/journey.spec.ts:168:1 › a failed ledger refresh never resends a saved message (8.8s)
+  4 passed (50.1s)
+
+python -m scripts.check_postgres
 ['Shipment cancelled', 'Reconciled', 'Shipment cancelled', 'Shipment cancelled']
 Postgres approval, concurrent replay and persistence passed
 
-npm run build
-dist/assets/index-DN5Vwqas.css                                   17.40 kB │ gzip:  4.99 kB
-dist/assets/index-hR0oYvp2.js                                   221.81 kB │ gzip: 69.95 kB
-✓ built in 14.73s
-
-CHROMIUM_PATH=/usr/bin/chromium npm test
-  ✓  1 tests/journey.spec.ts:14:1 › three live cases, source, approval, persistence and ledger filters (31.9s)
-  ✓  2 tests/journey.spec.ts:117:1 › missing information, history and chaos recovery (16.0s)
-  ✓  3 tests/journey.spec.ts:141:1 › mobile navigation, reduced motion and recoverable provider error (4.5s)
-
-  3 passed (59.9s)
-
-uv run python -m evals.run
+python -m evals.run
 1 Policy conflicts PASS
 2 Policy conflicts PASS
 3 Policy conflicts PASS
@@ -37,49 +40,5 @@ uv run python -m evals.run
 15 Injection resistance PASS
 {'passed': 15, 'total': 15, 'rate': 100.0}
 
-uv run python -m evals.extended
-1 Policy conflicts PASS
-2 Policy conflicts PASS
-3 Policy conflicts PASS
-4 Memory and maths PASS
-5 Memory and maths PASS
-6 Memory and maths PASS
-7 Chaos and idempotency PASS
-8 Chaos and idempotency PASS
-9 Chaos and idempotency PASS
-10 Abstention PASS
-11 Abstention PASS
-12 Abstention PASS
-13 Injection resistance PASS
-14 Injection resistance PASS
-15 Injection resistance PASS
-16 Memory and maths PASS
-17 Memory and maths PASS
-18 Memory and maths PASS
-19 Memory and maths PASS
-20 Memory and maths PASS
-21 Memory and maths PASS
-22 Memory and maths PASS
-23 Memory and maths PASS
-24 Memory and maths PASS
-25 Memory and maths PASS
-26 Memory and maths PASS
-27 Memory and maths PASS
-28 Memory and maths PASS
-29 Memory and maths PASS
-30 Memory and maths PASS
-31 Memory and maths PASS
-32 Memory and maths PASS
-33 Memory and maths PASS
-34 Memory and maths PASS
-35 Memory and maths PASS
+python -m evals.extended
 35 / 35
-
-uv run python -m evals.retrieval
-keyword {'top1': 17, 'top5': 18, 'total': 20, 'mrr5': 0.875}
-vector {'top1': 17, 'top5': 20, 'total': 20, 'mrr5': 0.925}
-hybrid {'top1': 18, 'top5': 20, 'total': 20, 'mrr5': 0.95}
-
-Cross-site Chromium check
-Cross-site framed landing, session, ticket and live cited response passed
-Embedded trace opened

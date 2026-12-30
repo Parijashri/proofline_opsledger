@@ -13,6 +13,7 @@ from app.db import db, now, record
 from app.domain import (
     Action,
     Check,
+    Decision,
     Lookup,
     OrderID,
     Strict,
@@ -33,6 +34,21 @@ class Execute(Strict):
     amount: int = Field(gt=0)
     action: Action
     approve: bool
+
+
+class Outcome(Strict):
+    key: str
+    chat: str
+    order_id: OrderID
+    customer: str
+    amount: int = Field(gt=0)
+    action: Action
+    state: str
+    events: list[str]
+    decision: Decision
+    citations: list[dict[str, str]]
+    chaos: bool
+    paid: int = Field(gt=0)
 
 
 def analyze(order, action):
@@ -100,7 +116,8 @@ def operation(c, desk, key):
 
 def public(op):
     snap = json.loads(op["snapshot"])
-    return dict(
+    return Outcome(
+        paid=snap["order"]["paid"],
         key=op["key"],
         chat=op["chat"],
         order_id=op["id"],
@@ -112,7 +129,7 @@ def public(op):
         decision=snap["decision"],
         citations=snap["evidence"],
         chaos=bool(op["chaos"]),
-    )
+    ).model_dump()
 
 
 def move(c, op, state, detail):

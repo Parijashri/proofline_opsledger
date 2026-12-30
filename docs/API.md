@@ -6,7 +6,7 @@ The browser and API share an origin. Set Content-Type to application/json and X-
 |---|---|---|
 | GET | /api/health | Checks schema initialization and whether a credential is configured. No model invocation. |
 | POST | /api/session | Send an empty object. Creates a seeded session or resumes the current one. |
-| GET | /api/state | Returns orders with joined receipts, proposals, activity, ticket list, model status, storage engine and the last evaluation report. |
+| GET | /api/state | Returns orders with joined receipts, proposals, activity, review flags, ticket list, model configuration status, storage engine and the last evaluation report. |
 | POST | /api/chat | Sends a turn. The returned chat identifier links subsequent turns. |
 | GET | /api/chats/{chat} | Reads this ledger's transcript with inline evidence, refusal flags, events and proposal references. |
 | POST | /api/approval | Confirms or declines a proposal. Matching retries return the stored state. |
@@ -32,7 +32,7 @@ A declined proposal cannot be reactivated. An expired or superseded one requires
 | 409 | Stale ticket or changed transaction |
 | 422 | Invalid types, identifiers, extra fields or multiple orders |
 | 429 | Request throttled |
-| 503 | Model unavailable or invalid provider response |
+| 503 | Database initialization failed, model unavailable or invalid provider response |
 
 An unknown order is a normal conversational result. A carrier 503 can be handled inside a successful chat request. Its attempts are shown in the event list.
 

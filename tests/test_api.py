@@ -125,3 +125,46 @@ def test_help_cannot_mask_unsupported_question(monkeypatch):
     assert a.post("/api/chat", json={"text": "Do you cover dental care?"}).json()[
         "escalated"
     ]
+
+
+def test_missing_production_database(monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.delenv("POSTGRES_URL", raising=False)
+    monkeypatch.setattr("app.main._ready", False)
+    response = TestClient(app).get("/api/health")
+    assert response.status_code == 503
+    assert "DATABASE_URL" in response.json()["detail"]
+
+
+def test_failed_db_does_not_leak_credentials(monkeypatch):
+    def fail():
+        raise RuntimeError("sensitive-connection-string")
+
+    monkeypatch.setattr("app.main._ready", False)
+    monkeypatch.setattr("app.main.init", fail)
+    response = TestClient(app).get("/api/health")
+    assert response.status_code == 503
+    assert "Reference" in response.text
+    assert "sensitive-connection-string" not in response.text
+
+
+def test_invalid_replacement_clears_context(monkeypatch):
+    monkeypatch.setattr(
+        model, "infer", lambda *a: model.Plan(call="refund", evidence="none")
+    )
+    client = desk()
+    old = client.post("/api/chat", json={"text": "Refund PL-1001"}).json()
+    changed = client.post(
+        "/api/chat", json={"text": "Refund PL-ABC instead", "chat": old["chat"]}
+    ).json()
+    assert changed["order_id"] is None and changed["proposal"] is None
+    assert client.get("/api/state").json()["operations"][0]["state"] == "Superseded"
+
+
+def test_review_flag_links_to_ticket(monkeypatch):
+    monkeypatch.setattr(
+        model, "infer", lambda *a: model.Plan(call="unsupported", evidence="none")
+    )
+    client = desk()
+    ticket = client.post("/api/chat", json={"text": "Can I insure my dog?"}).json()
+    assert client.get("/api/state").json()["reviews"][0]["chat"] == ticket["chat"]

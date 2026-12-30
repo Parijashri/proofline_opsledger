@@ -40,8 +40,8 @@ import {
 } from "./components";
 
 const nav = [
-  ["Overview", LayoutDashboard],
   ["Support Agent", MessageSquareText],
+  ["Overview", LayoutDashboard],
   ["Orders", Package],
   ["Refunds", ReceiptText],
   ["Evaluations", BarChart3],
@@ -75,7 +75,7 @@ export function Workspace() {
   const [page, setPage] = useState<string>(
     nav.find(
       ([n]) => location.hash === "#" + n.replace(" ", "-").toLowerCase(),
-    )?.[0] || "Overview",
+    )?.[0] || "Support Agent",
   );
   const [data, setData] = useState<State>(),
     [fail, setFail] = useState(""),
@@ -98,6 +98,21 @@ export function Workspace() {
   const blocked = !!waiting || loading || busy;
   async function refresh() {
     setData(await api<State>("state"));
+  }
+  async function syncLedger() {
+    setFail("");
+    remember(undefined);
+    load(true);
+    try {
+      await refresh();
+    } catch {
+      setFail(
+        "Your message was saved. Refresh the ledger to see the latest decision.",
+      );
+      remember(() => syncLedger);
+    } finally {
+      load(false);
+    }
   }
   async function boot() {
     setFail("");
@@ -169,7 +184,7 @@ export function Workspace() {
       });
       setChat(msg.chat);
       setHistory((old) => [...old, msg]);
-      await refresh();
+      await syncLedger();
     } catch (e) {
       setFail(error(e));
       edit(text);
@@ -202,6 +217,23 @@ export function Workspace() {
       pay(false);
     }
   }
+  async function checkApproval() {
+    if (!approval || busy) return;
+    pay(true);
+    try {
+      const latest = await api<State>("state");
+      setData(latest);
+      const match = latest.operations.find((op) => op.key === approval.key);
+      if (!match)
+        throw new Error("This request is unavailable in the current ledger.");
+      review(match);
+      setApprovalError("");
+    } catch (e) {
+      setApprovalError(error(e));
+    } finally {
+      pay(false);
+    }
+  }
   const failure = fail && (
     <div role="alert">
       <CircleAlert size={18} />
@@ -218,6 +250,12 @@ export function Workspace() {
     return (
       <main className="startup">
         <Wordmark />
+        {fail && (
+          <>
+            <h2>Couldn’t open the ledger</h2>
+            <p>Your ticket desk needs a working connection to the database.</p>
+          </>
+        )}
         {failure || <p role="status">Opening ledger…</p>}
       </main>
     );
@@ -234,7 +272,16 @@ export function Workspace() {
           }}
         >
           <Icon size={19} />
-          {title}
+          <span>
+            <span>{title}</span>
+            <small>
+              {mode
+                ? "Cancel PL-1003 and recover a lost reply"
+                : title === "Prompt injection"
+                  ? "Check a suspicious note on PL-1004"
+                  : "Does the Enterprise fee waiver apply?"}
+            </small>
+          </span>
           <ArrowUpRight size={15} />
         </button>
       ))}
@@ -269,7 +316,7 @@ export function Workspace() {
         </nav>
         <div className="sidefoot">
           <em>OpsLedger.</em>
-          <span>Intelligence that knows its limits.</span>
+          <span>Demo ledger · No real payments</span>
         </div>
       </aside>
       {menu && (
@@ -360,11 +407,11 @@ export function Workspace() {
                       <div className="welcome">
                         <div className="eyebrow">New ticket</div>
                         <h2>
-                          What needs <em>review?</em>
+                          How can I <em>help?</em>
                         </h2>
                         <p>
-                          Look up an order, check a refund or ask about a
-                          policy. Try a case from the ledger.
+                          Paste a support request below or try one of these
+                          cases.
                         </p>
                         {presets}
                       </div>
@@ -499,6 +546,33 @@ export function Workspace() {
                         <p>
                           {money(context.paid)} · {context.status}
                         </p>
+                        <p>
+                          {context.region} · {context.condition}
+                        </p>
+                        {context.delivered && (
+                          <p>Delivered {context.delivered}</p>
+                        )}
+                        {history.at(-1)?.decision?.eligible &&
+                          !context.refunded && (
+                            <div className="summary">
+                              <div className="between">
+                                Paid <b>{money(context.paid)}</b>
+                              </div>
+                              <div className="between">
+                                Fee{" "}
+                                <b>
+                                  {money(
+                                    context.paid -
+                                      history.at(-1)!.decision!.amount,
+                                  )}
+                                </b>
+                              </div>
+                              <div className="between">
+                                Proposed refund{" "}
+                                <b>{money(history.at(-1)!.decision!.amount)}</b>
+                              </div>
+                            </div>
+                          )}
                         {context.refunded && (
                           <p>Refunded {money(context.refunded)}</p>
                         )}
@@ -510,10 +584,33 @@ export function Workspace() {
                         </button>
                       </>
                     ) : (
-                      <p>
-                        Enter an order ID to see the customer, shipment and
-                        payment here.
-                      </p>
+                      <>
+                        <h3>Find an order</h3>
+                        <p>
+                          Choose a record to inspect it before starting a
+                          ticket.
+                        </p>
+                        {data.orders.slice(0, 3).map((o) => (
+                          <button
+                            disabled={blocked}
+                            className="orderpick"
+                            key={o.id}
+                            onClick={() => inspect(o)}
+                          >
+                            <span>
+                              {o.id}
+                              <small>{o.item}</small>
+                            </span>
+                            {money(o.paid)}
+                          </button>
+                        ))}
+                        <button
+                          className="plain"
+                          onClick={() => open("Orders")}
+                        >
+                          All orders <ArrowRight size={14} />
+                        </button>
+                      </>
                     )}
                   </section>
                   {chaos && (
@@ -604,6 +701,7 @@ export function Workspace() {
             review(undefined);
             setApprovalError("");
           }}
+          check={checkApproval}
           decide={decide}
         />
       )}

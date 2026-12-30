@@ -122,3 +122,23 @@ def test_two_proposals_one_order():
             )
         )
     assert sorted(states) == ["Completed", "Expired"]
+
+
+def test_expired_request_cannot_post():
+    req = propose()
+    with db(True) as c:
+        c.execute(
+            "UPDATE operations SET created=? WHERE key=?",
+            ("2000-01-01T00:00:00+00:00", req.key),
+        )
+    assert op.refund_executor("test", req)["state"] == "Expired"
+    with db() as c:
+        assert not c.execute(
+            "SELECT * FROM refunds WHERE receipt=?", (req.key,)
+        ).fetchone()
+        assert (
+            c.execute(
+                "SELECT status FROM shipments WHERE id=?", (req.order_id,)
+            ).fetchone()[0]
+            == "Preparing"
+        )

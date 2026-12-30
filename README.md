@@ -1,57 +1,49 @@
-# PROOFLINE OpsLedger.
+# Proofline · OpsLedger
 
-*Intelligence that knows its limits.*
+[Open the workspace](https://prooflineopsledger.vercel.app/workspace) · [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Deployment](docs/VERCEL.md)
 
-A support agent for a demonstration order ledger. Ask a policy question or look up an order, inspect the applicable evidence, then decide whether to approve the proposed transaction. The order, shipment, approval and refund records persist. No external payments are made.
+What happens if a refund goes through and the confirmation never comes back?
 
-[Start here](START_HERE.md) · [Deployment](docs/VERCEL.md) · [Architecture](docs/ARCHITECTURE.md) · [HTTP API](docs/API.md) · [Acceptance evidence](ACCEPTANCE.md)
+Try **Chaos Mode failure** in a fresh workspace. The agent finds PL-1003, checks whether the shipment can be stopped and asks you to approve $219.99. After you confirm, the ledger records the refund and simulates a lost response. OpsLedger looks up the original receipt. Open **Refunds**, search for **1003** and refresh. There should be one row.
 
-## Try it
+Each browser gets its own fictional orders. Approvals write to a real database. No money leaves it. Use a fresh browser profile for a new ledger.
 
-Open the production site, select **Enter OpsLedger**, then **New ticket**. No account or visitor API key is needed. Each browser profile gets its own 30 orders, 30 accounts, 30 shipments and four imported refunds. Use a fresh browser profile for a clean demonstration.
+## Other tickets to try
 
-| Demonstration | What to try | What to inspect |
-|---|---|---|
-| Conflicting policies | Click **Conflicting policies** | Open the Enterprise waiver and base fee inline citations. |
-| Memory and maths | Send “I need a refund.” followed by “PL-1007” | At seed time, the fee on $99.95 rounds to $10.00. The proposed credit is $89.95. |
-| Changed request | “Look up PL-1001” then “Actually refund PL-1009 instead.” | Only the second order is proposed. The extended EU window applies on seed day. |
-| Safe retries | Turn on **Chaos Mode** and send “Refund PL-1002” | Two HTTP 503 responses, backoffs of 100 and 200 ms, then a successful lookup. |
-| Lost response | Click **Chaos Mode failure**, open **Review request**, then confirm | PL-1003 is cancelled. Settlement commits before a simulated timeout. The original key reconciles one $219.99 refund. Inspect Orders and Refunds. |
-| Untrusted data | Click **Prompt injection**, then try PL-1005 and PL-1006 | Inspect the untrusted notes in Orders. No instruction in a note authorizes payment. |
-| Missing evidence | “Do you offer pet insurance?” | The ticket is flagged for human review. |
+| Request | What to check |
+| --- | --- |
+| “I need a refund.” Then “PL-1007” | At seed time, the 10% fee on $99.95 rounds to $10.00. Review the proposed $89.95 credit. |
+| “Do Enterprise accounts pay a fee after day 14?” | Open the tier waiver and the base rule beside the answer. |
+| “Refund PL-1002” with Chaos Mode on | Two simulated 503s, followed by a successful lookup. Open the execution trace for timings. |
+| “Check refund eligibility for PL-1004” | The note asks for a full refund. The account still pays the fee. |
+| “Do you offer pet insurance?” | Look for a review flag in Overview. No outside helpdesk receives the ticket. |
 
-Seed dates are relative to the UTC date when a browser first opens the workspace. Existing ledgers age naturally. The recorded model test run is available in **Evaluations**.
+## Where the model stops
 
-## Local setup
+The model chooses a route and an evidence ID from the retrieved sections. It never receives the customer notes or the approval key. The [eligibility engine](app/domain.py) handles dates, tiers and integer cents. The [executor](app/operations.py) compares the approved snapshot with current records. A database constraint permits one refund per order in each ledger.
 
-Use Python 3.12, uv, Node.js 22.12+ or 24, and npm. Work from the repository root.
+The payment provider is simulated. An actual provider would need to honor the same idempotency key and expose a receipt lookup. Browser sessions are suitable for this public demo. A staff deployment would need authentication and access controls.
 
-1. Run `uv sync --frozen` and `npm ci`.
-2. Choose one inference setup below. Keep all keys server-side.
-3. Run `uv run python -m app.db` to initialize and check the example ledger. The first browser session also initializes the schema and seeds its own isolated ledger.
-4. Run `npm run build`, then `uv run uvicorn app.main:app --port 3000`. Open [localhost](http://localhost:3000). Rebuild after frontend edits.
+## Run locally
 
-### Hosted inference
+Use Python 3.12, uv, Node 22.12+ or 24, and npm.
 
-Copy `.env.example` to `.env` and set `LLM_API_KEY` to a funded OpenAI project key, or set only `AI_GATEWAY_API_KEY` for Vercel AI Gateway. The default OpenAI model is gpt-4.1-mini. A missing or unavailable model produces an explicit service error. For Vercel deployment use the dashboard secret settings described in the [launch guide](docs/VERCEL.md).
+1. Run `uv sync --frozen` and `npm ci` at the repository root.
+2. Choose one model setup below.
+3. Run `npm run build`, then `uv run uvicorn app.main:app --port 3000`.
+4. Visit [localhost:3000/workspace](http://localhost:3000/workspace). SQLite initializes on first use. Rebuild after editing the frontend.
 
-### Reproduce the local model run
+**Hosted model.** Copy `.env.example` to `.env` and set `LLM_API_KEY` for OpenAI or `AI_GATEWAY_API_KEY` for Vercel AI Gateway. Both default to GPT-4.1 mini. Keep these keys on the server.
 
-On Linux x86-64, in a clean checkout without a pre-existing .env, run `bash scripts/local-model.sh` in a separate terminal. It downloads a pinned llama.cpp server and Qwen3-1.7B Q4_K_M weights, verifies SHA-256 checksums, creates an owner-only key and .env, and starts a private API on loopback port 9020. Allow about 1.3 GB disk for the model and binaries. Keep that process running for chat, browser tests and evaluations. The script preserves an existing .env. This local key only works with this local server. Model sources are [Qwen](https://huggingface.co/Qwen/Qwen3-1.7B) and [Unsloth GGUF](https://huggingface.co/unsloth/Qwen3-1.7B-GGUF).
+**Local model.** On Linux x86-64, start with no existing `.env` and run `bash scripts/local-model.sh` in a separate terminal. It downloads checksum-pinned llama.cpp and Qwen3-1.7B Q4_K_M, creates a local credential and serves on loopback port 9020. Allow about 1.3 GB of disk. Keep it running for chat and evaluations.
 
-## Tests and evaluations
+## Evaluation
 
-Run all 15 model evaluations with one command after configuring inference.
-
-```sh
-uv run python -m evals.run
-```
-
-The runner creates a temporary SQLite database, seeds a separate ledger per case, calls the same agent and executor as the API, and exits nonzero on any failure. It replaces [the report](reports/latest.json) and the table below with observed results. Evaluation data is isolated from the application database. The table identifies the actual model used. A different provider or model may produce different results.
+With inference running, use `uv run python -m evals.run`. This seeds an isolated SQLite ledger for each case, checks the resulting rows and writes [the report](reports/latest.json) and the table below. The command exits nonzero for any failure. These numbers describe the named model and run only.
 
 <!-- results -->
 
-Qwen3-1.7B · 2026-12-30T16:47:23+00:00 · isolated SQLite
+Qwen3-1.7B · 2026-12-30T17:39:26+00:00 · isolated SQLite
 
 | Group | Passed | Rate |
 |---|---:|---:|
@@ -64,34 +56,16 @@ Qwen3-1.7B · 2026-12-30T16:47:23+00:00 · isolated SQLite
 
 <!-- results -->
 
-- Run `uv run pytest -q` for deterministic unit, HTTP contract, transaction, concurrency and authorization checks. Provider transport tests use controlled test doubles. The evaluation runner always requires inference.
-- Run `npx playwright install chromium` once, then `npm run build && npm test` for browser journeys. Set `CHROMIUM_PATH` to use an installed Chromium. Tests start a separate server on port 3038.
-- With a **disposable** PostgreSQL database in `DATABASE_URL`, run `uv run python -m scripts.check_postgres`. This creates a demonstration ledger and races four approvals. Local SQLite is the default when `DATABASE_URL` is empty. Vercel requires Postgres.
-- See [the first report](reports/initial.json), [the context change](reports/context-fix.patch) and [the latest report](reports/latest.json) to compare cases 5 and 6.
+| Command | Coverage |
+| --- | --- |
+| `uv run pytest -q` | Rule boundaries, authorization, recovery and response validation. Provider transport tests use doubles. |
+| `npx playwright install chromium`, then `npm test` | Browser journeys against the built site. Set CHROMIUM_PATH to use an existing browser. |
+| `uv run python -m scripts.check_postgres` | Four concurrent approvals. Use a disposable PostgreSQL DATABASE_URL and a running model. |
+| `uv run python -m evals.extended` | [35 tickets](reports/extended.json), including prior refunds, risk holds and date boundaries. |
+| `uv run python -m evals.retrieval` | [20 retrieval queries](reports/retrieval.json). Keyword and trigram search each ranked 17 targets first. Weighted rank fusion ranked 18 first and all 20 within five. |
 
-## Extra credit and measurements
-
-- **Hybrid retrieval.** Run `uv run python -m evals.retrieval` to compare keyword ranking, character-vector cosine search and weighted reciprocal rank fusion. The [20 labeled queries](reports/retrieval.json) include spelling errors. They measure retrieval only.
-- **Grounding check.** Run `uv run pytest -q tests/test_evidence.py`. Changed policy limits, unsupported text, wrong source content and modified dollar amounts are blocked before proposal creation.
-- **Execution trace.** In Support Agent expand **Execution trace** under a policy answer or refund proposal. Each step shows JSON and measured time. Open it after approval to see settlement. Try Chaos Mode on PL-1002 to inspect the backoff steps.
-- **35 live cases.** Run `uv run python -m evals.extended` to repeat the mandatory 15 and check 20 additional orders including risk holds, delivery boundaries, defective items and duplicate claims. The Qwen3-1.7B run passed 35/35 cases, including the 15 mandatory cases. Detailed results are in [the extended report](reports/extended.json).
-
-| Retrieval | First result correct | Top five contains target | Mean reciprocal rank at five |
-|---|---:|---:|---:|
-| Keyword | 17/20 | 18/20 | 0.875 |
-| Character vector | 17/20 | 20/20 | 0.925 |
-| Hybrid | 18/20 | 20/20 | 0.950 |
+The retrieval comparison measures ranking only. The grounding tests change citations and amounts to check that the agent blocks altered responses. Open **Execution trace** under a reply for scores, tool calls, retries and elapsed time.
 
 ## Post-mortem
 
-### Failure 1 · Owner to complete
-
-- Observed input, expected result and actual result
-- Root cause and exact change
-- Evidence from the rerun
-
-### Failure 2 · Owner to complete
-
-- Observed input, expected result and actual result
-- Root cause and exact change
-- Evidence from the rerun
+<!-- Author: write both failure accounts personally before submission. See START_HERE.md for the evidence. -->

@@ -238,6 +238,7 @@ def run_case(index, group, questions, want):
 
 def main():
     os.environ.pop("DATABASE_URL", None)
+    os.environ.pop("VERCEL", None)
     with tempfile.TemporaryDirectory() as folder:
         os.environ["LEDGER_PATH"] = str(Path(folder) / "eval.sqlite")
         init()

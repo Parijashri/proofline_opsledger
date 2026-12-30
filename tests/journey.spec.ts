@@ -2,8 +2,9 @@ import { test, expect, type Page } from "@playwright/test";
 const enter = async (page: Page) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Enter OpsLedger" }).click();
-  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
-  await page.getByRole("button", { name: "New ticket" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Support Agent" }),
+  ).toBeVisible();
 };
 test("three live cases, source, approval, persistence and ledger filters", async ({
   page,
@@ -122,4 +123,26 @@ test("mobile navigation, reduced motion and recoverable provider error", async (
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(360);
   }
+});
+
+test("a failed ledger refresh never resends a saved message", async ({
+  page,
+}) => {
+  await enter(page);
+  let posts = 0;
+  await page.route("**/api/chat", async (route) => {
+    posts++;
+    await route.continue();
+  });
+  await page.route("**/api/state", (route) => route.fulfill({ status: 503 }), {
+    times: 1,
+  });
+  await page.getByRole("textbox").fill("Refund PL-1007");
+  await page.getByRole("textbox").press("Enter");
+  await expect(page.getByRole("alert")).toContainText("message was saved");
+  await page.getByText("Retry").click();
+  await page.getByRole("button", { name: "Review request" }).click();
+  await expect(page.getByRole("dialog")).toContainText("$89.95");
+  await expect(page.getByRole("dialog")).toContainText("$10.00");
+  expect(posts).toBe(1);
 });

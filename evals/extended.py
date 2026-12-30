@@ -40,6 +40,7 @@ EXTRA = [
 
 def main():
     os.environ.pop("DATABASE_URL", None)
+    os.environ.pop("VERCEL", None)
     with tempfile.TemporaryDirectory() as tmp:
         os.environ["LEDGER_PATH"] = str(Path(tmp) / "extended.sqlite")
         init()

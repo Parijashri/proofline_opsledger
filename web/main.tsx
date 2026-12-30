@@ -52,24 +52,25 @@ function Landing() {
       <header className="wrap mast">
         <Wordmark />
         <nav>
-          <a href="#about">About</a>
-          <a href="#capabilities">Capabilities</a>
+          <a href="#about">How it works</a>
+          <a href="#capabilities">Examples</a>
           <a href="/workspace">
-            Access <ArrowUpRight size={16} />
+            Workspace <ArrowUpRight size={16} />
           </a>
         </nav>
       </header>
       <section className="wrap hero">
         <div className="intro">
-          <div className="eyebrow">Introducing OpsLedger · 001</div>
+          <div className="eyebrow">OpsLedger · Support operations</div>
           <h1>
-            Clarity in
+            Intelligence that
             <br />
-            every <em>decision.</em>
+            <em>knows its limits.</em>
           </h1>
           <p>
-            Intelligent support operations, grounded in evidence and designed
-            for accountable execution.
+            Review an order, check the policy and approve a refund. If the
+            payment reply goes missing, OpsLedger checks the receipt before
+            taking another step.
           </p>
           <a className="primary enter" href="/workspace">
             Enter OpsLedger <ArrowRight size={19} />
@@ -80,21 +81,22 @@ function Landing() {
       <section id="about">
         <div className="wrap fold">
           <div>
-            <h2>OpsLedger.</h2>
-            <em>Intelligence that knows its limits.</em>
+            <h2>Inside the ledger</h2>
+            <em>A private demo for each browser.</em>
           </div>
           <p>
-            An AI-assisted support operations platform transforming customer
-            requests into evidence-backed decisions and safely executed actions.
+            The agent reads the ticket. Python checks the dates and calculates
+            the amount. You decide whether to proceed. Orders are fictional and
+            all changes stay in the demo database.
           </p>
         </div>
       </section>
       <section id="capabilities" className="wrap principles">
         {(
           [
-            [BookOpen, "Evidence", "Decisions grounded in policy."],
-            [ScanLine, "Precision", "Deterministic business rules."],
-            [ShieldCheck, "Accountability", "Human-approved execution."],
+            [BookOpen, "Policy", "Check an Enterprise fee waiver."],
+            [ScanLine, "Recovery", "Trace a lost refund reply."],
+            [ShieldCheck, "Safety", "Inspect a hostile order note."],
           ] as const
         ).map(([Icon, k, v]) => (
           <div key={k}>
@@ -107,8 +109,10 @@ function Landing() {
         ))}
       </section>
       <footer className="wrap">
-        <span>Proofline Technologies</span>
-        <span>Evidence-led · Human-approved · Traceable</span>
+        <span>Proofline · OpsLedger</span>
+        <a href="https://github.com/Parijashri/proofline_opsledger">
+          Source on GitHub ↗
+        </a>
       </footer>
     </main>
   );
