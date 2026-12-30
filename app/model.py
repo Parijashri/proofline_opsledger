@@ -2,6 +2,7 @@
 
 import json
 import logging
+from decimal import Decimal, InvalidOperation
 import os
 import re
 from contextvars import ContextVar
@@ -68,7 +69,33 @@ oidc = ContextVar("vercel_oidc", default="")
 GOOGLE = "https://generativelanguage.googleapis.com/v1beta/models"
 
 
+def metering(data, google=False):
+    """Apply operator-supplied blended rates only to measured usage."""
+    total = data.get("totalTokenCount" if google else "total_tokens")
+    prompt = data.get("promptTokenCount" if google else "prompt_tokens")
+    if type(total) is not int or total < 0:
+        return {}
+    result = {"total_tokens": total}
+    if type(prompt) is not int or not 0 <= prompt <= total:
+        return result
+    result.update(input_tokens=prompt, output_tokens=total - prompt)
+    try:
+        rates = [
+            Decimal(os.getenv(k, ""))
+            for k in ("INPUT_USD_PER_MILLION", "OUTPUT_USD_PER_MILLION")
+        ]
+        if all(x.is_finite() and 0 <= x <= 100000 for x in rates):
+            result["estimated_usd"] = float(
+                (prompt * rates[0] + (total - prompt) * rates[1]) / 1000000
+            )
+    except InvalidOperation:
+        pass
+    return result
+
+
 def config():
+    if os.getenv("RULES_ONLY") == "1":
+        return "rules", "Local rules", ""
     google_key = os.getenv("GEMINI_API_KEY", "").strip()
     if google_key:
         return GOOGLE, os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite"), google_key
@@ -76,6 +103,8 @@ def config():
     if not os.getenv("LLM_API_KEY") and gateway:
         return "https://ai-gateway.vercel.sh/v1", "openai/gpt-4.1-mini", gateway
 
+    if not os.getenv("LLM_API_KEY"):
+        return "rules", "Local rules", ""
     return (
         os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/"),
         os.getenv("MODEL", "gpt-4.1-mini"),
@@ -85,6 +114,10 @@ def config():
 
 def infer(text, context, hits):
     url, model, key = config()
+    if url == "rules":
+        from app.offline import route
+
+        return route(text, context, hits)
     if not key or not (
         url.startswith("https://") or url.startswith("http://127.0.0.1:")
     ):
@@ -142,7 +175,7 @@ def infer(text, context, hits):
             response.raise_for_status()
             metrics = response.json().get("usageMetadata") or {}
             if "totalTokenCount" in metrics:
-                usage.set({"total_tokens": metrics["totalTokenCount"]})
+                usage.set(metering(metrics, True))
             parts = response.json()["candidates"][0]["content"]["parts"]
             raw = "".join(part["text"] for part in parts if not part.get("thought"))
             plan = DialoguePlan.model_validate_json(raw)
@@ -200,7 +233,7 @@ def infer(text, context, hits):
         r.raise_for_status()
         metrics = r.json().get("usage") or {}
         if "total_tokens" in metrics:
-            usage.set({"total_tokens": metrics["total_tokens"]})
+            usage.set(metering(metrics))
         message = r.json()["choices"][0]["message"]
         if local:
             raw = message["content"]

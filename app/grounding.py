@@ -57,7 +57,9 @@ def verify(c, desk, answer, plan, query, hits):
             )
         )
     return cited == allowed and all(
-        ln in cited or not re.search(r"[$%]|\d+[- ]day", ln["text"]) for ln in lines
+        ln in cited
+        or not re.search(r"[$%]|\b\d+[- ](?:day|month|year|hour|week)", ln["text"])
+        for ln in lines
     )
 
 

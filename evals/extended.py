@@ -7,7 +7,7 @@ from pathlib import Path
 
 from app import model
 from app.db import ROOT, init, now
-from evals.run import CASES, run_case
+from evals.run import CASES, GROUPS, metrics, run_case
 
 # Expected net cents and controlling section hand-checked against the seed.
 ORDERS = [
@@ -49,6 +49,20 @@ def main():
     result = dict(
         at=now(),
         model=model.config()[1],
+        ticket_turn_latency=metrics(cases),
+        groups={
+            g: {
+                "passed": sum(row["passed"] for row in cases if row["group"] == g),
+                "total": sum(row["group"] == g for row in cases),
+                "rate": round(
+                    100
+                    * sum(row["passed"] for row in cases if row["group"] == g)
+                    / sum(row["group"] == g for row in cases),
+                    1,
+                ),
+            }
+            for g in GROUPS
+        },
         passed=n,
         total=len(cases),
         rate=round(100 * n / len(cases), 2),

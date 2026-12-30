@@ -74,7 +74,7 @@ function error(e: unknown) {
   return e instanceof Error ? e.message : "Connection interrupted.";
 }
 
-function TurnStatus() {
+function TurnStatus({ simulating }: { simulating: boolean }) {
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     const timer = window.setTimeout(() => setSlow(true), 8000);
@@ -84,7 +84,9 @@ function TurnStatus() {
     <p role="status" className="working">
       {slow
         ? "I’m still waiting for the answer. You don’t need to send this again."
-        : "Reviewing ticket and policy evidence…"}
+        : simulating
+          ? "Simulating a temporary outage · Checking recovery…"
+          : "Reviewing ticket and policy evidence…"}
     </p>
   );
 }
@@ -486,7 +488,16 @@ export function Workspace() {
               onClick={() => setChaos(!chaos)}
               disabled={blocked}
             >
-              Chaos Mode <span />
+              Chaos Mode {chaos ? "ON" : "OFF"} <span />
+              {chaos && (
+                <i className="chaos-burst" aria-hidden="true">
+                  {Array.from({ length: 14 }, (_, i) => (
+                    <b key={i} style={{ rotate: i * 23 - 52 + "deg" }}>
+                      {["✳", "✦", "ϟ", "✕"][i % 4]}
+                    </b>
+                  ))}
+                </i>
+              )}
             </button>
           </div>
         </header>
@@ -563,15 +574,16 @@ export function Workspace() {
                     {!history.length && !waiting && !loading && (
                       <div className="welcome">
                         <Parcel />
-                        <div className="micro">Ticket desk</div>
+                        <div className="micro">Ticket desk · {data.model}</div>
                         <h2>
-                          What needs <em>review?</em>
+                          How can I <em>help?</em>
                         </h2>
                         <p>
-                          Paste a customer message, compare two orders or ask
-                          about a policy. You approve every refund.
+                          Tell me what happened in your own words. You can add
+                          an order ID later, ask why a fee applies, or change
+                          your request.
                         </p>
-                        <div className="label">Run a sample ticket</div>
+                        <div className="label">Or try a sample ticket</div>
                         {presets}
                       </div>
                     )}
@@ -623,7 +635,7 @@ export function Workspace() {
                                 {op && (
                                   <>
                                     <div className="between">
-                                      <span>
+                                      <span aria-live="polite">
                                         {op.state === "Pending"
                                           ? "Pending approval"
                                           : op.state}
@@ -669,10 +681,12 @@ export function Workspace() {
                           {(context.refunded != null
                             ? ["Check refund status"]
                             : last.decision?.eligible
-                              ? [
-                                  "Explain the refund amount",
-                                  "Prepare a refund",
-                                ]
+                              ? context.status === "Preparing"
+                                ? ["Explain cancellation", "Cancel shipment"]
+                                : [
+                                    "Explain the refund amount",
+                                    "Prepare a refund",
+                                  ]
                               : [
                                   "Check refund eligibility",
                                   "Show shipment status",
@@ -695,7 +709,11 @@ export function Workspace() {
                     {waiting && (
                       <>
                         <div className="question">{waiting}</div>
-                        <TurnStatus />
+                        <TurnStatus
+                          simulating={
+                            chaos && /\b(?:PL[- ]?)?1002\b/i.test(waiting)
+                          }
+                        />
                       </>
                     )}
                     {failure}
@@ -711,7 +729,11 @@ export function Workspace() {
                     <textarea
                       ref={composer}
                       rows={2}
-                      placeholder="Paste a ticket or ask a follow-up…"
+                      placeholder={
+                        history.length
+                          ? "Ask a follow-up or change your request…"
+                          : "Describe the issue in your own words…"
+                      }
                       value={input}
                       maxLength={1200}
                       aria-label="Message"

@@ -29,7 +29,9 @@ IN_FLIGHT = ("Approved", "Shipment cancelled", "Timed out")
 
 
 class Execute(Strict):
-    key: str = Field(pattern=r"^[0-9a-f-]{36}$")
+    key: str = Field(
+        pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    )
     order_id: OrderID
     amount: int = Field(gt=0)
     action: Action
@@ -105,9 +107,10 @@ def propose(c, desk, chat, o, d, action, chaos):
     return key
 
 
-def operation(c, desk, key):
+def operation(c, desk, key, *, lock=False):
+    suffix = " FOR UPDATE" if lock and hasattr(c, "conn") else ""
     op = c.execute(
-        "SELECT * FROM operations WHERE desk=? AND key=?", (desk, key)
+        "SELECT * FROM operations WHERE desk=? AND key=?" + suffix, (desk, key)
     ).fetchone()
     if not op:
         raise HTTPException(404, "Proposal not found in this ledger.")
@@ -178,6 +181,11 @@ def recover_one(c, op, declined=False):
 
 def recover(grace_seconds=0):
     with db(True) as c:
+        expiry = (datetime.now(UTC) - timedelta(minutes=30)).isoformat()
+        c.execute(
+            "UPDATE operations SET state='Expired', events=? WHERE state='Pending' AND created<?",
+            (json.dumps(["Review window expired. Request a fresh check."]), expiry),
+        )
         cutoff = (datetime.now(UTC) - timedelta(seconds=grace_seconds)).isoformat()
         lock = " FOR UPDATE" if hasattr(c, "conn") else ""
         for op in c.execute(
@@ -222,8 +230,10 @@ def _settle(desk: str, req: Execute) -> dict:
     # cancellation survives failure of the independent settlement transaction.
     with db(True) as c:
         if hasattr(c, "conn"):
+            # Serialize competing approvals without blocking FK KEY SHARE
+            # acquired by the receipt insert in the settlement transaction.
             c.execute(
-                "SELECT id FROM orders WHERE desk=? AND id=? FOR UPDATE",
+                "SELECT id FROM orders WHERE desk=? AND id=? FOR NO KEY UPDATE",
                 (desk, req.order_id),
             )
             c.execute(
@@ -275,7 +285,7 @@ def _settle(desk: str, req: Execute) -> dict:
             )
     try:
         with db(True) as c:
-            op = operation(c, desk, req.key)
+            op = operation(c, desk, req.key, lock=True)
             if op["state"] not in IN_FLIGHT:
                 return public(op)
             # Rehydrate the pre-cancellation state for this exact authorized operation.
@@ -292,7 +302,9 @@ def _settle(desk: str, req: Execute) -> dict:
         raise TimeoutError()
     except (TimeoutError, Declined) as failure:
         with db(True) as c:
-            op = operation(c, desk, req.key)
+            op = operation(c, desk, req.key, lock=True)
+            if op["state"] not in IN_FLIGHT:
+                return public(op)
             if isinstance(failure, TimeoutError):
                 op = move(
                     c,

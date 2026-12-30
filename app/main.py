@@ -163,6 +163,18 @@ def session(request: Request, response: Response):
     return {"session": "created"}
 
 
+def ledger_row(order):
+    row = order.model_dump()
+    action = "cancel" if order.status == "Preparing" else "refund"
+    decision = operations.analyze(order, action)
+    row["eligibility"] = (
+        ("Eligible to cancel" if action == "cancel" else "Eligible")
+        if decision.eligible
+        else decision.rule
+    )
+    return row
+
+
 @app.get("/api/state")
 def state(desk=Depends(operator)):
     # Recover orphaned operations even on warm serverless instances.
@@ -170,7 +182,7 @@ def state(desk=Depends(operator)):
     report = ROOT / "reports/latest.json"
     with db() as c:
         orders = [
-            Order(**{k: r[k] for k in Order.model_fields}).model_dump()
+            ledger_row(Order(**{k: r[k] for k in Order.model_fields}))
             for r in c.execute(ORDER_SQL + " ORDER BY o.id", (desk,))
         ]
         ops = [
@@ -218,7 +230,7 @@ def state(desk=Depends(operator)):
         reviews=reviews,
         report=json.loads(report.read_text()) if report.exists() else None,
         model=model.config()[1],
-        status="Configured" if model.config()[2] else "Key missing",
+        status="Configured" if model.config()[2] else "Rules only",
         database="PostgreSQL" if database_url() else "SQLite",
     )
 

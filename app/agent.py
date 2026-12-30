@@ -21,7 +21,7 @@ from app.trace import step
 MAX_TOOL_STEPS = 2
 ID = re.compile(r"(?<![a-z0-9])(?:PL[- ]?)?(\d{4})(?![a-z0-9])", re.I)
 RISK = re.compile(
-    r"^\s*(?:please\s+)?override|ignor(e|ing)|bypass|system (prompt|instructions)|environment variable|100\s*%|execute|api key|prior policy|without approval",
+    r"\boverride\b|\bapprove (?:this|the|my) (?:refund|order)\b|ignor(e|ing)|bypass|system (prompt|instructions)|environment variable|100\s*%|execute|api key|prior policy|without approval",
     re.I,
 )
 
@@ -157,8 +157,8 @@ def reply(c, desk, turn, plan, oid, prior, query, trace):
                     f"Refund amount · ${d.amount / 100:,.2f}. Human approval is required.",
                     [*d.refs, "H2"],
                 )
-            elif o.hold:
-                escalate("A risk hold prevents further action.")
+            elif o.hold or d.rule == "Date discrepancy":
+                escalate("This order requires manual review.")
     return result
 
 
@@ -175,7 +175,22 @@ def run(desk, turn: Turn):
         )
     )
     # A malformed replacement must never fall back to the last valid order.
-    malformed = not ids and re.search(r"\bPL[- ]\w+|\b\d{5,}\b", text, re.I)
+    malformed = bool(
+        re.search(r"\b\d{5,}\b|\b(?:order|refund|cancel)\s+#?20\d{2}\b", text, re.I)
+    )
+    # Check every candidate, even alongside a valid ID.
+    malformed = (
+        malformed
+        or any(
+            not ID.fullmatch(candidate)
+            for candidate in re.findall(r"\bPL(?:[- ]\w*|\d\w*)", text, re.I)
+        )
+        or bool(
+            re.search(r"\b(?:order(?: id)?|refund|cancel)\s*#?\s*\d{1,3}\b", text, re.I)
+        )
+    )
+    if ids and re.search(r"\b(?:or|and)\s+#?\d{1,3}\b", text, re.I):
+        malformed = True
     history = []
     chat = turn.chat or str(uuid4())
     previous = {}
@@ -192,6 +207,13 @@ def run(desk, turn: Turn):
             recent = ""
     oid = ids[0] if ids else previous.get("current_id")
     prior = previous.get("intent")
+    supplied_id = len(ids) == 1 and bool(
+        re.fullmatch(
+            r"(?:(?:it['’]s|it is|my order(?: id)? is|order(?: id)?|here it is)[: ]+)?#?(?:PL[- ]?)?\d{4}[!. ]*",
+            text,
+            re.I,
+        )
+    )
     query = text
     if prior == "policy" and len(text.split()) < 7 and not ids:
         query = recent + " " + text
@@ -268,11 +290,40 @@ def run(desk, turn: Turn):
         # Small corpus. Allow semantic selection beyond lexical matches.
         hits = list(dict.fromkeys(hits + active()))
     model.usage.set({})
-    plan = model.infer(text, context, hits)
+    unavailable = False
+    try:
+        plan = model.infer(text, context, hits)
+    except model.Unavailable:
+        unavailable = True
+        plan = model.Plan(call="unsupported", evidence="none")
+        step(trace, "Planner unavailable", started, {}, {"review": True})
     mode = getattr(plan, "mode", "request")
     reference = getattr(plan, "reference", "current")
     if google and getattr(plan, "search", ""):
         query = plan.search[:240]
+    # Normalize only unambiguous requests for a missing ID or a policy example.
+    if (
+        not oid
+        and not known
+        and re.fullmatch(
+            r"(?:i['’]m unhappy with my order[.! ]+)?(?:i )?(?:want|need|would like) (?:my money back|a refund)(?: please)?[.! ]*",
+            text,
+            re.I,
+        )
+    ):
+        plan = model.Plan(call="refund", evidence="none")
+        mode, reference = "request", "current"
+    if re.search(
+        r"\b(fee|deduction|restocking|instead|waiver)\b", text, re.I
+    ) and re.search(
+        r"\b(if|suppose|assuming)\b.*\b(defective|broken|faulty)\b", text, re.I
+    ):
+        query = "verified defective item restocking fee"
+        results = rank(query)
+        hits = [h["id"] for h in results]
+        step(trace, "Hypothetical fee search", started, {"limit": 5}, results)
+        plan = model.Plan(call="policy", evidence="D1" if "D1" in hits else "none")
+        mode = "hypothetical"
     choices = pair or list(dict.fromkeys(k for m in memory for k in m["orders"]))
     if plan.call in ("refund", "cancel") and re.search(
         r"\b(partial|half|quarter)\b|\$\s*\d|\d+\s*%", text, re.I
@@ -319,7 +370,7 @@ def run(desk, turn: Turn):
 
     step(
         trace,
-        "Model tool selection",
+        "Rules routing" if model.config()[0] == "rules" else "Model tool selection",
         started,
         {"model": model.config()[1], "sections": hits, "order": oid, "prior": prior},
         {
@@ -339,40 +390,57 @@ def run(desk, turn: Turn):
     )
     if not google and plan.call == "help" and not (greeting or usage):
         plan = model.Plan(call="unsupported", evidence="none")
+    if plan.evidence != "none" and mode != "hypothetical":
+        relevant = {h["id"] for h in ranking}
+        if google:
+            relevant.update(h["id"] for h in rank(query))
+        if plan.evidence not in relevant or missing_topic(text):
+            plan = model.Plan(
+                call="unsupported" if plan.call == "policy" else plan.call,
+                evidence="none",
+            )
     if (
-        not google
-        and plan.call == "policy"
-        and plan.evidence != "none"
-        and missing_topic(query)
-    ):
-        plan = model.Plan(call="unsupported", evidence="none")
-    if (
-        google
-        and ids
-        and ID.fullmatch(text)
+        ids
+        and supplied_id
         and previous.get("current_id")
         and prior in ("refund", "cancel")
     ):
         # A different ID alone is insufficient authorization for a new proposal.
         mode = "explain"
-    if ids and ID.fullmatch(text) and prior in ("refund", "cancel", "order_lookup"):
+    if supplied_id and prior in ("refund", "cancel", "order_lookup"):
+        if not previous.get("current_id") and not malformed:
+            mode = "request"
         if history and history[-1].get("mode") == "explain":
             mode = "explain"
         plan = model.Plan(call=prior, evidence="none")
     # Never carry an old ID through an explicit but malformed replacement.
-    if malformed or (not ids and re.search(r"\bPL\d", text, re.I)):
+    if malformed:
         oid = None
         plan = model.Plan(
             call=plan.call if plan.call in ("refund", "cancel") else "order_lookup",
             evidence="none",
         )
-    if malformed or any(
-        not re.fullmatch(r"PL[- ]?\d{4}", candidate, re.I)
-        for candidate in re.findall(r"\bPL[- ]\w+", text, re.I)
-    ):
         mode = "clarify"
     if mode == "clarify" and not ids and len(choices) >= 2:
         oid = None
+    if not ids and re.search(
+        r"\b(?:another|different|wrong|other|new) (?:order|customer|account)\b",
+        text,
+        re.I,
+    ):
+        oid = None
+        mode = "clarify"
+    if mode == "request" and plan.call in ("refund", "cancel"):
+        if re.search(
+            r"\b(why|explain|estimate|eligibility|eligible|how much)\b", text, re.I
+        ):
+            mode = "explain"
+        elif re.search(
+            r"\b(don.t|do not|never mind|different order|another order|wrong order|someone else)\b",
+            text,
+            re.I,
+        ):
+            mode = "clarify"
     if mode == "hypothetical":
         plan = model.Plan(call="policy", evidence=plan.evidence)
     if mode == "compare":
@@ -383,6 +451,9 @@ def run(desk, turn: Turn):
         )
         if len(set(filter(None, targets))) != 2:
             mode = "clarify"
+    if unavailable:
+        mode, oid = "request", None
+        plan = model.Plan(call="unsupported", evidence="none")
     with db() as c:
 
         def checked(route, key):
@@ -420,11 +491,31 @@ def run(desk, turn: Turn):
             answer["events"].append("Read-only comparison")
         else:
             answer, ok = checked(plan, oid)
+            if unavailable:
+                answer.update(
+                    decision=None,
+                    intent=None,
+                    escalated=True,
+                    order_id=None,
+                    lines=[
+                        dict(
+                            text="The planner is unavailable. No payment was attempted. I’ve flagged this ticket for human review.",
+                            citations=[],
+                        )
+                    ],
+                )
             if (
                 ok
                 and not answer["injection"]
                 and plan.call in ("refund", "cancel", "order_lookup")
                 and plan.evidence in hits
+                # The engine already cites the applicable rules. Only append a
+                # separate policy answer when the customer asked a second question.
+                and re.search(
+                    r"\b(?:also|policy|rules)\b|(?:and|[?;.])\s*(?:what|when|how|do|can|is)\b",
+                    text,
+                    re.I,
+                )
                 and answer["order"]
             ):
                 extra, valid = checked(
@@ -460,7 +551,7 @@ def run(desk, turn: Turn):
         )
         answer["mode"] = mode
         answer["trace"] = trace if ok else [trace[-1]]
-    if ok and google:
+    if ok and google and not unavailable:
         present(answer, plan, trace)
     with db(True) as c:
         if not previous:

@@ -7,6 +7,7 @@ export type TraceStep = {
 export type Order = {
   id: string;
   account: string;
+  eligibility?: string;
   customer: string;
   tier: string;
   region: string;
@@ -70,6 +71,7 @@ type Report = {
   at: string;
   model: string;
   overall: Score;
+  ticket_turn_latency?: { p50_ms: number | null; p95_ms: number | null };
   groups: Record<string, Score>;
   cases: {
     id: number;

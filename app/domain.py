@@ -79,6 +79,18 @@ def eligibility_engine(req: Check, as_of: date | None = None) -> Decision:
         return decide("A refund already exists for this order.", "Prior refund", "R3")
     if o.hold:
         return decide("Risk review is required before any credit.", "Risk hold", "F1")
+    try:
+        purchased = date.fromisoformat(o.purchased)
+        delivered = date.fromisoformat(o.delivered) if o.delivered else None
+        invalid = (
+            purchased > day
+            or (o.status == "Delivered") != bool(delivered)
+            or (delivered and not purchased <= delivered <= day)
+        )
+    except ValueError:
+        invalid = True
+    if invalid:
+        return decide("Shipment dates need manual review.", "Date discrepancy", "S2")
     if o.status == "Preparing" and req.action == "cancel":
         return decide(
             "Shipment can be cancelled and the full payment returned.",
@@ -100,9 +112,7 @@ def eligibility_engine(req: Check, as_of: date | None = None) -> Decision:
             "R1",
             "C1",
         )
-    age = (day - date.fromisoformat(o.delivered)).days
-    if age < 0 or date.fromisoformat(o.purchased) > date.fromisoformat(o.delivered):
-        return decide("Shipment dates need manual review.", "Date discrepancy", "S2")
+    age = (day - delivered).days
     if o.condition == "Used":
         return decide(
             "A used, non-defective item cannot be returned.", "Condition", "T1"

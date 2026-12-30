@@ -3,15 +3,33 @@ import { useState } from "react";
 export function Wordmark() {
   return (
     <a href="/" className="mark">
-      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden>
-        <path d="M3 10L16 3 29 10 16 17Z" fill="var(--red)" />
+      <svg
+        width="36"
+        height="38"
+        viewBox="0 0 36 38"
+        fill="none"
+        aria-hidden="true"
+      >
         <path
-          d="M3 16L16 23 29 16M3 22L16 29 29 22"
+          d="M4 5L26 2l4 29-5-2-3 5-5-3-3 4-5-3-3 3Z"
+          fill="var(--ivory)"
           stroke="currentColor"
-          style={{ strokeWidth: 3 }}
+          strokeWidth="2.6"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M9 10l12-2M10 15l6-1"
+          stroke="currentColor"
+          strokeWidth="2.4"
+        />
+        <path
+          d="M10 21l7 6Q26 12 34 8"
+          stroke="var(--red)"
+          strokeWidth="4.6"
+          strokeLinejoin="round"
         />
       </svg>
-      Proofline
+      PROOFLINE
     </a>
   );
 }

@@ -31,3 +31,5 @@ Never upload .env, local model weights or database credentials. Keep secrets out
 Open Vercel’s runtime logs for api/index.py. Match the request reference shown by the app. An HTTP 500 with no reference may indicate failure before FastAPI starts. Check function imports, Python dependencies and the bundled app SQL and policy files. For a missing DATABASE_URL message, verify the variable is assigned to Production and redeploy. For an initialization error, verify the connection, TLS and DDL permissions. For a chat-only 503, check provider access, model support and credits.
 
 The public demo permits one ledger per browser session. A new private browser profile starts with fresh records. Clearing a cookie does not erase server-side records.
+
+For a deterministic demo with no external inference, set RULES_ONLY=1 on the server. Health then reports model_configured false by design. Keep DATABASE_URL configured. After deploying, compare a known demo receipt in the same browser before and after another deployment on the same domain. Changing databases, hosts or cookies can make previous records invisible. Avoid testing with real payments.

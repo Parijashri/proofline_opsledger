@@ -1,14 +1,16 @@
 import { createRoot } from "react-dom/client";
 import { useState } from "react";
-import { ArrowUpRight, ArrowRight, Check, Menu, X } from "lucide-react";
+import { ArrowUpRight, ArrowRight, Menu, X } from "lucide-react";
 import "@fontsource-variable/geist/index.css";
 import "@fontsource-variable/geist-mono/index.css";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 import "./style.css";
 import "./paper.css";
+import "./edition.css";
+import { CaseFiles } from "./CaseFiles";
 import { Workspace } from "./workspace";
-import { Wordmark, Theme, Parcel } from "./brand";
+import { Wordmark, Theme } from "./brand";
 const steps = [
   [
     "Order lookup",
@@ -36,99 +38,61 @@ function Landing() {
   const [stage, pick] = useState(0),
     [menu, toggle] = useState(false);
   return (
-    <main className="paper">
-      <header className="top">
-        <Wordmark />
-        <nav className={menu ? "expanded" : ""} onClick={() => toggle(false)}>
-          <a href="#tour">Walkthrough</a>
-          <a href="#controls">Safeguards</a>
-          <a href="#faq">FAQ</a>
-        </nav>
-        <div className="row">
-          <Theme />
-          <a className="pill" href={href}>
-            Workspace <ArrowUpRight size={16} />
-          </a>
-          <button
-            className="burger"
-            aria-label="Menu"
-            aria-expanded={menu}
-            onClick={() => toggle(!menu)}
-          >
-            {menu ? <X /> : <Menu />}
-          </button>
-        </div>
-      </header>
-      <section className="spread">
-        <div className="copy">
-          <div className="micro">
-            <i /> OpsLedger &nbsp; / &nbsp; Support operations
-          </div>
-          <h1>
-            Every refund.
-            <br />
-            <em>
-              Accounted for<span>.</span>
-            </em>
-          </h1>
-          <p>
-            Investigate a ticket, check the policy and approve a refund.
-            Proofline keeps the evidence beside every decision.
-          </p>
-          <div className="ctas">
+    <main className="paper edition">
+      <div className="sky">
+        <header className="top">
+          <Wordmark />
+          <nav className={menu ? "expanded" : ""} onClick={() => toggle(false)}>
+            <a href="#tour">Walkthrough</a>
+            <a href="#controls">Safeguards</a>
+            <a href="#faq">FAQ</a>
+          </nav>
+          <div className="row">
+            <Theme />
             <a className="pill" href={href}>
-              Enter OpsLedger <ArrowRight size={18} />
+              Workspace <ArrowUpRight size={16} />
             </a>
-            <a href="#tour">Explore a case ↓</a>
+            <button
+              className="burger"
+              aria-label="Menu"
+              aria-expanded={menu}
+              onClick={() => toggle(!menu)}
+            >
+              {menu ? <X /> : <Menu />}
+            </button>
           </div>
+        </header>
+        <section className="spread">
+          <div className="copy">
+            <div className="micro">
+              <i /> OpsLedger &nbsp; / &nbsp; Support operations
+            </div>
+            <h1>
+              Every refund.
+              <br />
+              <em>
+                Accounted for<span>.</span>
+              </em>
+            </h1>
+            <p>
+              Investigate a ticket, check the policy and approve a refund.
+              Proofline keeps the evidence beside every decision.
+            </p>
+            <div className="ctas">
+              <a className="pill" href={href}>
+                Enter OpsLedger <ArrowRight size={18} />
+              </a>
+              <a href="#tour">Explore a case ↓</a>
+            </div>
+          </div>
+          <CaseFiles pick={pick} />
+        </section>
+        <div className="skyline">
+          <span>OPSLEDGER / 01</span>
+          <a href="#tour">↓　Scroll for walkthrough</a>
+          <span>PL–1003 / CASE FILE</span>
         </div>
-        <div
-          className="art"
-          onPointerMove={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            e.currentTarget.style.setProperty(
-              "--tilt",
-              ((e.clientX - r.left) / r.width - 0.5) * 12 + "deg",
-            );
-          }}
-          onPointerLeave={(e) => e.currentTarget.style.removeProperty("--tilt")}
-        >
-          <div className="orbital" />
-          <div className="folder" />
-          <div className="sheet back">
-            <b>01 / Shipment</b>
-            <div className="barcode" />
-          </div>
-          <div className="sheet front">
-            <div className="between">
-              <b>OpsLedger.</b> PL-1003
-            </div>
-            <hr />
-            <Parcel />
-            <div className="between">
-              Porcelain lamp <b>$219.99</b>
-            </div>
-            <hr />
-            <div className="between">
-              <div className="barcode" />
-              Sample order
-            </div>
-          </div>
-          <a className="tag" href="#tour" onClick={() => pick(2)}>
-            <Check size={19} /> Review request ↗
-          </a>
-          <a
-            href="#tour"
-            className="seal"
-            title="Explore recovery"
-            onClick={() => pick(3)}
-          >
-            PROOF
-            <br />✳<br />
-            LINE<span className="sr">Explore recovery</span>
-          </a>
-        </div>
-      </section>
+      </div>
       <section id="tour" className="tour">
         <div>
           <div className="micro">01 / Interactive case guide</div>

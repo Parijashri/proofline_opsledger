@@ -139,7 +139,9 @@ export function Approval({
       )}
       {op.chaos && (
         <p className="quiet">
-          Chaos Mode was on when this request was created.
+          {op.order_id === "PL-1003" && pending
+            ? "Chaos Mode · Approval simulates a lost refund response. The ledger will check the original receipt."
+            : "Chaos Mode was on when this request was created."}
         </p>
       )}
       {pending ? (
@@ -342,6 +344,20 @@ export function Ledger({
     .sort((a, b) =>
       refunds ? (b.refunded_at || "").localeCompare(a.refunded_at || "") : 0,
     );
+  function outcome(o: Order) {
+    if (o.refunded != null)
+      return o.source === "Imported" ? "Already refunded" : "Refunded";
+    const ops = data.operations.filter((op) => op.order_id === o.id);
+    const active = ops.find((op) =>
+      ["Escalated", "Approved", "Shipment cancelled", "Timed out"].includes(
+        op.state,
+      ),
+    );
+    if (active) return active.state;
+    if (ops.some((op) => op.state === "Pending")) return "Pending approval";
+    if (ops[0]?.state === "Compensated") return "Failed · restored";
+    return o.eligibility || "Check required";
+  }
   const prop = refunds ? "source" : "status";
   if (sort === "customer")
     rows.sort((a, b) => a.customer.localeCompare(b.customer));
@@ -456,6 +472,7 @@ export function Ledger({
                 "Customer",
                 refunds ? "Refunded" : "Item",
                 refunds ? "Source" : "Shipment",
+                "Review",
                 refunds ? "Refund" : "Paid",
                 "",
               ].map((k) => (
@@ -473,6 +490,9 @@ export function Ledger({
                 <td>{refunds ? o.refunded_at?.slice(0, 10) : o.item}</td>
                 <td>
                   <span className="badge">{o[prop]}</span>
+                </td>
+                <td>
+                  <span className="badge">{outcome(o)}</span>
                 </td>
                 <td>{money(refunds ? o.refunded! : o.paid)}</td>
                 <td>
@@ -586,9 +606,15 @@ export function Evaluations({ report: r }: { report: State["report"] }) {
           {r.overall.rate}% <em>passed</em>
         </h2>
         <p>
-          {r.overall.passed} of {r.overall.total} model checks · Isolated test
+          {r.overall.passed} of {r.overall.total} ticket checks · Isolated test
           ledger
         </p>
+        {r.ticket_turn_latency?.p50_ms != null && (
+          <p className="quiet">
+            Agent time per ticket · p50 {r.ticket_turn_latency.p50_ms} ms · p95{" "}
+            {r.ticket_turn_latency.p95_ms} ms
+          </p>
+        )}
       </div>
       {Object.entries(r.groups).map(([name, stats]) => (
         <section className="panel group" key={name}>

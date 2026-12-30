@@ -15,10 +15,24 @@ test("three live cases, source, approval, persistence and ledger filters", async
     if (msg.type() === "error") errors.push(msg.text());
   });
   await enter(page);
+  // Hold the real request until the pending UI is observed, even on fast local runs.
+  let resume!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  await page.route(
+    "**/api/chat",
+    async (route) => {
+      await gate;
+      await route.continue();
+    },
+    { times: 1 },
+  );
   await page.getByText("Conflicting policies", { exact: true }).click();
   await expect(
     page.getByText("Reviewing ticket", { exact: false }),
   ).toBeVisible();
+  resume();
   await page.getByRole("button", { name: /Account Tier Rules/ }).click();
   await expect(page.getByRole("dialog")).toContainText("Enterprise accounts");
   await page.keyboard.press("Escape");
@@ -50,6 +64,9 @@ test("three live cases, source, approval, persistence and ledger filters", async
   await expect(page.getByRole("dialog")).toContainText("Reconciled");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Refunds", exact: true }).click();
+  await expect(
+    page.locator("tbody tr").filter({ hasText: "PL-1003" }),
+  ).toContainText("Refunded");
   await page.reload();
   await page.getByLabel("Search ledger").fill("1003");
   await expect(page.locator("tbody tr")).toHaveCount(1);
@@ -145,4 +162,62 @@ test("a failed ledger refresh never resends a saved message", async ({
   await expect(page.getByRole("dialog")).toContainText("$89.95");
   await expect(page.getByRole("dialog")).toContainText("$10.00");
   expect(posts).toBe(1);
+});
+
+test("cover links, mobile menu, theme and paper proof", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator("h1")).toHaveText("Every refund.Accounted for.");
+    await expect(
+      page.getByRole("link", { name: "Enter OpsLedger" }),
+    ).toHaveAttribute("href", "/workspace#support-agent");
+    expect(
+      await page.evaluate(() =>
+        [...document.querySelectorAll(".top,.ctas,.copy h1,.proofprint")].every(
+          (e) => {
+            const r = e.getBoundingClientRect();
+            return (
+              r.left >= 0 &&
+              r.right <= innerWidth + 1 &&
+              e.scrollWidth <= e.clientWidth + 1
+            );
+          },
+        ),
+      ),
+    ).toBeTruthy();
+    if (width <= 768) await page.getByLabel("Menu", { exact: true }).click();
+    await page.getByRole("link", { name: "FAQ", exact: true }).click();
+    await expect(page).toHaveURL(/#faq$/);
+    await page.goto("/");
+    await page.getByRole("link", { name: "Review request" }).click();
+    await expect(page.locator("#tour h3")).toHaveText("Review the request");
+    await page.getByRole("link", { name: "Explore recovery" }).click();
+    await expect(page.locator("#tour h3")).toHaveText("Find the receipt");
+  }
+  await page.getByLabel("Use dark mode").click();
+  await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
+  await page.reload();
+  await expect(page.getByLabel("Use light mode")).toBeVisible();
+});
+
+test("chaos burst never sends a ticket and respects reduced motion", async ({
+  page,
+}) => {
+  let posts = 0;
+  page.on("request", (r) => {
+    if (/api\/(chat|approval)$/.test(r.url())) posts++;
+  });
+  await enter(page);
+  await page.getByRole("switch").click();
+  await expect(page.locator(".chaos-burst b").first()).toHaveCSS(
+    "animation-name",
+    "scatter",
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".chaos-burst")).toBeHidden();
+  await page.getByRole("switch").click();
+  expect(posts).toBe(0);
 });

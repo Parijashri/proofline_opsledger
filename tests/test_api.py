@@ -40,8 +40,15 @@ def test_security(monkeypatch):
 
 def test_key_failure(monkeypatch):
     a = desk()
-    monkeypatch.setenv("LLM_API_KEY", "")
-    assert a.post("/api/chat", json={"text": "Refund PL-1001"}).status_code == 503
+
+    def offline(*args):
+        raise model.Unavailable()
+
+    monkeypatch.setattr(model, "infer", offline)
+    result = a.post("/api/chat", json={"text": "Refund PL-1001"}).json()
+    assert result["escalated"] and not result["proposal"]
+    assert "unavailable" in str(result["lines"])
+    assert a.get("/api/state").json()["reviews"]
     assert not a.get("/api/state").json()["operations"]
 
 

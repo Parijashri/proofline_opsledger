@@ -52,6 +52,7 @@ def supported(draft, facts):
                 },
             )
             r.raise_for_status()
+            model.usage.set(model.metering(r.json().get("usageMetadata") or {}, True))
             parts = r.json()["candidates"][0]["content"]["parts"]
             verdict = json.loads(parts[-1]["text"])
             return isinstance(verdict, dict) and verdict.get("supported") is True
@@ -96,13 +97,14 @@ def present(answer, plan, trace):
     if not sources:
         return
     started = perf_counter()
+    model.usage.set({})
     accepted = supported(draft, [line["text"] for line in sources])
     step(
         trace,
         "Conversational wording check",
         started,
         {"sections": [c["id"] for line in sources for c in line["citations"]]},
-        {"accepted": accepted},
+        {"accepted": accepted, **model.usage.get()},
     )
     if accepted:
         citations = {c["id"]: c for line in sources for c in line["citations"]}

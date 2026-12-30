@@ -30,10 +30,12 @@ A declined proposal cannot be reactivated. An expired or superseded one requires
 | 401 / 403 | Missing session or failed same-origin checks |
 | 404 | No matching ticket or proposal in this ledger |
 | 409 | Stale ticket or changed transaction |
-| 422 | Invalid types, identifiers, extra fields or multiple orders |
+| 422 | Invalid types, structured identifiers or extra fields |
 | 429 | Request throttled |
-| 503 | Database initialization failed, model unavailable or invalid provider response |
+| 503 | Database initialization failed |
 
 An unknown order is a normal conversational result. A carrier 503 can be handled inside a successful chat request. Its attempts are shown in the event list.
 
 A successful chat response includes trace steps with name, ms, input and output. The state endpoint attaches completed executor steps to the corresponding operation. No trace field can be sent back as an authorization. The input schemas reject additional fields.
+
+A provider outage after session startup now returns a saved, escalated chat turn without a proposal. Ambiguous order text requests clarification. A proposal expires after 30 minutes. Already-used keys return their existing state for reconciliation. A matching replay never posts again. A state response includes each order’s current eligibility label. Preparing shipments are evaluated for cancellation. See docs/ARCHITECTURE.md for the settlement sequence.
