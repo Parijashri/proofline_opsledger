@@ -1,6 +1,7 @@
-"""OpenAI-compatible inference. Both transports require a structured tool plan."""
+"""Gemini and OpenAI-compatible inference. Both transports require a structured tool plan."""
 
 import json
+import logging
 import os
 import re
 from contextvars import ContextVar
@@ -32,7 +33,13 @@ Use evidence "none" except for policy. An order ID by itself continues the previ
 oidc = ContextVar("vercel_oidc", default="")
 
 
+GOOGLE = "https://generativelanguage.googleapis.com/v1beta/models"
+
+
 def config():
+    google_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if google_key:
+        return GOOGLE, os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite"), google_key
     gateway = os.getenv("AI_GATEWAY_API_KEY") or oidc.get()
     if not os.getenv("LLM_API_KEY") and gateway:
         return "https://ai-gateway.vercel.sh/v1", "openai/gpt-4.1-mini", gateway
@@ -65,6 +72,47 @@ def infer(text, context, hits):
         "sections": {k: DOCS[k].text for k in hits},
         "latest": text,
     }
+    if url == GOOGLE:
+        if not re.fullmatch(r"gemini-[a-z0-9.-]+", model):
+            raise Unavailable()
+        try:
+            response = httpx.post(
+                f"{GOOGLE}/{model}:generateContent",
+                headers={"x-goog-api-key": key},
+                json={
+                    "systemInstruction": {"parts": [{"text": SYSTEM}]},
+                    "contents": [
+                        {"role": "user", "parts": [{"text": json.dumps(prompt)}]}
+                    ],
+                    "generationConfig": {
+                        "responseMimeType": "application/json",
+                        "responseJsonSchema": schema,
+                        "maxOutputTokens": 1024,
+                    },
+                },
+                timeout=httpx.Timeout(32, connect=5),
+            )
+            response.raise_for_status()
+            parts = response.json()["candidates"][0]["content"]["parts"]
+            raw = "".join(part["text"] for part in parts if not part.get("thought"))
+            plan = Plan.model_validate_json(raw)
+            if plan.call not in calls or plan.evidence not in ["none", *hits]:
+                raise ValueError("Unexpected plan")
+            return plan
+        except (
+            httpx.HTTPError,
+            ValueError,
+            IndexError,
+            TypeError,
+            KeyError,
+            AttributeError,
+        ) as exc:
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            logging.getLogger("opsledger").warning(
+                "Gemini request failed (%s, HTTP %s)", type(exc).__name__, status
+            )
+            raise Unavailable() from None
+
     payload = dict(
         model=model,
         temperature=0,
