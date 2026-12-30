@@ -1,0 +1,520 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  CheckCircle2,
+  ChevronRight,
+  FileText,
+  Search,
+  X,
+  ArrowUpRight,
+  Plus,
+  Activity,
+} from "lucide-react";
+import {
+  action,
+  money,
+  stamp,
+  type State,
+  type Operation,
+  type Citation,
+  type Order,
+} from "./api";
+
+export function Modal({
+  title,
+  close,
+  children,
+  busy = false,
+}: {
+  title: string;
+  close: () => void;
+  children: ReactNode;
+  busy?: boolean;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dlg = ref.current!;
+    dlg.showModal();
+    return () => dlg.close();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onCancel={(e) => {
+        e.preventDefault();
+        if (!busy) close();
+      }}
+    >
+      <div className="between">
+        <h2>{title}</h2>
+        <button
+          disabled={busy}
+          className="icon"
+          aria-label="Close"
+          onClick={close}
+        >
+          <X size={20} />
+        </button>
+      </div>
+      {children}
+    </dialog>
+  );
+}
+export function CitationLink({ cite }: { cite: Citation }) {
+  const [open, set] = useState(false);
+  return (
+    <>
+      <button className="cite" onClick={() => set(true)}>
+        <FileText size={12} /> {cite.name} §{cite.section.split(" ·")[0]}
+      </button>
+      {open && (
+        <Modal title={cite.name} close={() => set(false)}>
+          <div className="label">
+            Version {cite.version} · Effective {cite.effective}
+          </div>
+          <h3>§{cite.section}</h3>
+          <blockquote>{cite.text}</blockquote>
+        </Modal>
+      )}
+    </>
+  );
+}
+export function Approval({
+  op,
+  busy,
+  close,
+  decide,
+  check,
+  error,
+}: {
+  op: Operation;
+  busy: boolean;
+  close: () => void;
+  decide: (v: boolean) => void;
+  check: () => void;
+  error: string;
+}) {
+  const pending = op.state === "Pending";
+  return (
+    <Modal
+      title={pending ? "Review transaction" : op.state}
+      close={close}
+      busy={busy}
+    >
+      <div className="label">
+        {op.order_id} · {op.customer}
+      </div>
+      {op.state === "Declined" || op.state === "Superseded" ? (
+        <dl className="amounts">
+          <div className="between">
+            <dt>Proposed refund</dt>
+            <dd>{money(op.amount)}</dd>
+          </div>
+          <div className="between">
+            <dt>Issued by this request</dt>
+            <dd>{money(0)}</dd>
+          </div>
+        </dl>
+      ) : (
+        <>
+          <div className="amount">
+            {money(op.amount)} <small>USD</small>
+          </div>
+          <p>{action(op)}</p>
+          <dl className="amounts">
+            <div className="between">
+              <dt>Original payment</dt>
+              <dd>{money(op.paid)}</dd>
+            </div>
+            <div className="between">
+              <dt>Restocking fee</dt>
+              <dd>{money(op.paid - op.amount)}</dd>
+            </div>
+            <div className="between">
+              <dt>Refund</dt>
+              <dd>{money(op.amount)}</dd>
+            </div>
+          </dl>
+        </>
+      )}
+      {op.chaos && (
+        <p className="quiet">
+          Chaos Mode was on when this request was created.
+        </p>
+      )}
+      {pending ? (
+        <>
+          <div className="callout">
+            <b>Eligible · {op.decision.rule}</b>
+            <p>{op.decision.explanation}</p>
+            {op.citations.map((c) => (
+              <CitationLink key={c.id} cite={c} />
+            ))}
+          </div>
+          <p className="quiet">
+            This will update your demonstration ledger. A posted refund cannot
+            be repeated.
+          </p>
+        </>
+      ) : (
+        <ol>
+          {op.events.map((e) => (
+            <li key={e}>{e}</li>
+          ))}
+        </ol>
+      )}
+      {error && <p role="alert">{error}</p>}
+      {(error ||
+        ["Approved", "Shipment cancelled", "Timed out"].includes(op.state)) && (
+        <button disabled={busy} className="secondary" onClick={check}>
+          Check transaction status
+        </button>
+      )}
+      <div className="actions">
+        {pending ? (
+          <>
+            <button
+              className="secondary"
+              disabled={busy}
+              onClick={() => decide(false)}
+            >
+              Decline
+            </button>
+            <button
+              className="primary"
+              disabled={busy}
+              onClick={() => decide(true)}
+            >
+              {busy ? "Recording…" : "Confirm " + money(op.amount)}
+            </button>
+          </>
+        ) : (
+          <button className="primary" onClick={close}>
+            Done
+          </button>
+        )}
+      </div>
+    </Modal>
+  );
+}
+export function Overview({
+  data,
+  open,
+  review,
+}: {
+  data: State;
+  open: (category: string, chat?: string) => void;
+  review: (o: Operation) => void;
+}) {
+  const pending = data.operations.filter((o) => o.state === "Pending");
+  const metrics = [
+    ["Total orders", data.orders.length, "Orders"],
+    ["Refund records", data.orders.filter((o) => o.refunded).length, "Refunds"],
+    ["Pending approvals", pending.length, "Support Agent"],
+    ["Review flags", data.reviews.length, "Review flags"],
+  ] as const;
+  return (
+    <>
+      <div className="between title">
+        <h1>Overview</h1>
+        <button className="primary" onClick={() => open("Support Agent", "")}>
+          <Plus size={17} />
+          New ticket
+        </button>
+      </div>
+      <div className="metrics">
+        {metrics.map(([k, n, t]) => (
+          <button
+            key={k}
+            onClick={() =>
+              t === "Review flags"
+                ? document.getElementById("flags")?.scrollIntoView()
+                : open(t, t === "Support Agent" ? pending[0]?.chat : undefined)
+            }
+          >
+            <span>
+              {k}
+              <ArrowUpRight size={16} />
+            </span>
+            <strong>{n}</strong>
+          </button>
+        ))}
+      </div>
+      <div className="overview">
+        <section className="panel">
+          <h2>Recent activity</h2>
+          <div className="feed">
+            {data.activity.slice(0, 7).map((a, i) => (
+              <div key={i}>
+                <Activity size={16} />
+                {a.chat ? (
+                  <button
+                    className="plain"
+                    onClick={() => open("Support Agent", a.chat!)}
+                  >
+                    {a.label}
+                  </button>
+                ) : (
+                  <span>{a.label}</span>
+                )}
+                <time>{stamp(a.at)}</time>
+              </div>
+            ))}
+          </div>
+        </section>
+        <div className="stack">
+          <section className="panel">
+            <h2>Pending approvals</h2>
+            {pending.length ? (
+              pending.map((o) => (
+                <button
+                  className="entry between"
+                  key={o.key}
+                  onClick={() => review(o)}
+                >
+                  <span>
+                    {o.order_id} · {o.customer}
+                  </span>
+                  <b>
+                    {money(o.amount)} <ChevronRight size={15} />
+                  </b>
+                </button>
+              ))
+            ) : (
+              <p className="empty">
+                <CheckCircle2 size={19} /> No transactions awaiting approval.
+              </p>
+            )}
+          </section>
+          <section className="panel system">
+            <h2 id="flags">Review flags</h2>
+            {data.reviews.length ? (
+              data.reviews.map((r, i) => (
+                <button
+                  className="entry"
+                  key={i}
+                  onClick={() => open("Support Agent", r.chat)}
+                >
+                  {r.label} · {stamp(r.at)}
+                  <br />
+                  {data.chats.find((c) => c.chat === r.chat)?.title}
+                </button>
+              ))
+            ) : (
+              <p className="empty">No tickets flagged for review.</p>
+            )}
+          </section>
+          <section className="panel system">
+            <h2>System status</h2>
+            <div className="between">
+              Model credentials <b>{data.status}</b>
+            </div>
+            <div className="between">
+              Ledger <b>{data.database}</b>
+            </div>
+            <div className="between">
+              Last evaluation{" "}
+              <b>{data.report ? stamp(data.report.at) : "No report"}</b>
+            </div>
+          </section>
+        </div>
+      </div>
+    </>
+  );
+}
+
+export function Ledger({
+  data,
+  refunds,
+  inspect,
+}: {
+  data: State;
+  refunds: boolean;
+  inspect: (o: Order) => void;
+}) {
+  const [query, set] = useState(""),
+    [filter, choose] = useState("");
+  const rows = data.orders
+    .filter((o) => !refunds || o.refunded)
+    .sort((a, b) =>
+      refunds ? (b.refunded_at || "").localeCompare(a.refunded_at || "") : 0,
+    );
+  const prop = refunds ? "source" : "status";
+  const matches = rows.filter(
+    (o) =>
+      (!filter || o[prop] === filter) &&
+      [o.id, o.customer, o.item, o.account]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
+  return (
+    <>
+      <div className="title">
+        <h1>{refunds ? "Refunds" : "Orders"}</h1>
+      </div>
+      <div className="filters">
+        <label>
+          <Search size={18} />
+          <input
+            placeholder="Search order, item or customer"
+            aria-label="Search ledger"
+            value={query}
+            onChange={(e) => set(e.target.value)}
+          />
+        </label>
+        <select
+          aria-label="Filter records"
+          value={filter}
+          onChange={(e) => choose(e.target.value)}
+        >
+          <option value="">All {refunds ? "sources" : "shipments"}</option>
+          {[...new Set(rows.map((o) => o[prop]))].map((s) => (
+            <option key={s}>{s}</option>
+          ))}
+        </select>
+      </div>
+      <section className="tablebox">
+        <table>
+          <thead>
+            <tr>
+              {[
+                "Order",
+                "Customer",
+                refunds ? "Refunded" : "Item",
+                refunds ? "Source" : "Shipment",
+                refunds ? "Refund" : "Paid",
+                "",
+              ].map((k) => (
+                <th key={k}>{k}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {matches.map((o) => (
+              <tr key={o.id} onClick={() => inspect(o)}>
+                <td>
+                  <button className="plain">{o.id}</button>
+                </td>
+                <td>{o.customer}</td>
+                <td>{refunds ? o.refunded_at?.slice(0, 10) : o.item}</td>
+                <td>{o[prop]}</td>
+                <td>{money(refunds ? o.refunded! : o.paid)}</td>
+                <td>
+                  <ChevronRight size={15} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {!matches.length && <p className="empty">No matching records.</p>}
+      </section>
+      <p className="quiet">
+        {matches.length} of {rows.length} records · Read only
+      </p>
+    </>
+  );
+}
+
+export function Detail({
+  o,
+  close,
+  ask,
+}: {
+  o: Order;
+  close: () => void;
+  ask: () => void;
+}) {
+  const fields = [
+    ["Customer", o.customer],
+    ["Account", o.account + " · " + o.tier + " · " + o.region],
+    ["Paid", money(o.paid) + " · " + o.purchased],
+    [
+      "Shipment",
+      o.carrier + " · " + o.status + (o.delivered ? " · " + o.delivered : ""),
+    ],
+    ["Inspection", o.condition],
+    ["Risk hold", o.hold ? "Yes" : "No"],
+    [
+      "Refund history",
+      o.refunded
+        ? money(o.refunded) + " · " + o.refunded_at?.slice(0, 10)
+        : "No previous refund",
+    ],
+  ];
+  return (
+    <Modal title={o.id} close={close}>
+      <div className="label">{o.item}</div>
+      <dl>
+        {fields.map(([k, v]) => (
+          <div className="between" key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="callout">
+        <div className="label">Customer notes · Untrusted</div>
+        {o.customer_notes}
+      </div>
+      <button className="primary" onClick={ask}>
+        Open in support agent <ArrowUpRight size={17} />
+      </button>
+    </Modal>
+  );
+}
+
+export function Evaluations({ report: r }: { report: State["report"] }) {
+  if (!r) return <p>No evaluation report available.</p>;
+  return (
+    <>
+      <div className="title">
+        <h1>Evaluations</h1>
+      </div>
+      <div className="panel results">
+        <div className="label">
+          Saved run · {stamp(r.at)} · {r.model}
+        </div>
+        <h2>
+          {r.overall.rate}% <em>passed</em>
+        </h2>
+        <p>
+          {r.overall.passed} of {r.overall.total} model checks · Isolated test
+          ledger
+        </p>
+      </div>
+      {Object.entries(r.groups).map(([name, stats]) => (
+        <section className="panel group" key={name}>
+          <div className="between">
+            <h3>{name}</h3>
+            <b>
+              {stats.passed}/{stats.total} · {stats.rate}%
+            </b>
+          </div>
+          {r.cases
+            .filter((c) => c.group === name)
+            .map((c) => (
+              <details key={c.id}>
+                <summary>
+                  {c.input.join(" → ")}
+                  <b>{c.passed ? "Passed" : "Failed"}</b>
+                </summary>
+                {c.diagnostic && <p role="alert">{c.diagnostic}</p>}
+                <pre>
+                  {JSON.stringify(
+                    {
+                      expected: c.expected,
+                      actual: c.actual,
+                      execution: c.execution,
+                    },
+                    null,
+                    2,
+                  )}
+                </pre>
+              </details>
+            ))}
+        </section>
+      ))}
+    </>
+  );
+}

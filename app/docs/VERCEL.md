@@ -1,0 +1,33 @@
+# Deploy OpsLedger on Vercel
+
+## Connect the services
+
+Use a dedicated PostgreSQL database for the demo. The connection role needs permission to create tables, indexes, functions and triggers. A pooled Neon connection with TLS works with the Psycopg adapter. Tables initialize on the first API request. Never use customer data.
+
+In Vercel, import the GitHub repo with the Vite preset and the repository root as the project directory. The build uses npm ci, npm run build and dist. The Python API uses the pinned dependencies in pyproject.toml and uv.lock.
+
+Set production environment variables under **Project → Settings → Environment Variables** before deploying.
+
+| Name | Value |
+| --- | --- |
+| DATABASE_URL | Pooled PostgreSQL connection string from the database provider. The Vercel integration’s POSTGRES_URL is also recognized. |
+| GEMINI_API_KEY | Google AI Studio server secret. Takes priority over the alternatives below. |
+| GEMINI_MODEL | Optional model override. Defaults to gemini-3.1-flash-lite. |
+| LLM_API_KEY | A funded OpenAI project key for the default GPT-4.1 mini model. |
+| AI_GATEWAY_API_KEY | Alternative to LLM_API_KEY for Vercel AI Gateway. Choose one. |
+
+The gateway also supports a Vercel OIDC token when the project has gateway access. Use an explicit provider key if unsure. Set a spending limit and configure platform rate limits for public access. The local throttle applies per Python worker.
+
+Never upload .env, local model weights or database credentials. Keep secrets out of VITE_ variables. Redeploy after changing settings.
+
+## Check the production domain
+
+1. Open /api/health. Expect database ready and model_configured true. This checks configuration. Send a real ticket to verify provider access.
+2. Visit /workspace while signed out. Settings should show PostgreSQL. Check that the demo opens without a visitor key.
+3. Follow [the acceptance checks](../ACCEPTANCE.md). Keep the same browser profile for the persistence check.
+
+## If the workspace fails
+
+Open Vercel’s runtime logs for api/index.py. Match the request reference shown by the app. An HTTP 500 with no reference may indicate failure before FastAPI starts. Check function imports, Python dependencies and the bundled app SQL and policy files. For a missing DATABASE_URL message, verify the variable is assigned to Production and redeploy. For an initialization error, verify the connection, TLS and DDL permissions. For a chat-only 503, check provider access, model support and credits.
+
+The public demo permits one ledger per browser session. A new private browser profile starts with fresh records. Clearing a cookie does not erase server-side records.
