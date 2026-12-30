@@ -1,0 +1,620 @@
+{
+  "keyword": {
+    "top1": 17,
+    "top5": 18,
+    "total": 20,
+    "mrr5": 0.875,
+    "rows": [
+      {
+        "query": "enterprise restocking fees",
+        "expected": "A1",
+        "retrieved": [
+          "A1",
+          "R2",
+          "D1",
+          "E1",
+          "C1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "EU return window",
+        "expected": "E1",
+        "retrieved": [
+          "E1",
+          "R1",
+          "A1",
+          "T1",
+          "A2"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "verified defective item fee",
+        "expected": "D1",
+        "retrieved": [
+          "D1",
+          "T1",
+          "R2",
+          "A1",
+          "C1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "shipping and SLA",
+        "expected": "S1",
+        "retrieved": [
+          "S1",
+          "S2",
+          "C1",
+          "C2"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "account takeover",
+        "expected": "F2",
+        "retrieved": [
+          "F2",
+          "A1",
+          "A2",
+          "F1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "chargeback",
+        "expected": "P1",
+        "retrieved": [
+          "P1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "approval",
+        "expected": "H2",
+        "retrieved": [
+          "H2",
+          "R4"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "inspection",
+        "expected": "T1",
+        "retrieved": [
+          "T1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "restocking fee",
+        "expected": "R2",
+        "retrieved": [
+          "R2",
+          "A1",
+          "D1",
+          "E1",
+          "C1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "carrier trace",
+        "expected": "S2",
+        "retrieved": [
+          "S2",
+          "R1",
+          "S1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "fraud hold",
+        "expected": "F1",
+        "retrieved": [
+          "F1",
+          "F2",
+          "R4"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "before dispatch",
+        "expected": "C1",
+        "retrieved": [
+          "C1",
+          "S1",
+          "C2",
+          "S2",
+          "F1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "warrnty",
+        "expected": "W1",
+        "retrieved": [],
+        "rank": null
+      },
+      {
+        "query": "enterprize waiver",
+        "expected": "A1",
+        "retrieved": [
+          "A1",
+          "D1",
+          "R4"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "chargebacks",
+        "expected": "P1",
+        "retrieved": [
+          "P1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "restockng",
+        "expected": "R2",
+        "retrieved": [],
+        "rank": null
+      },
+      {
+        "query": "disputes",
+        "expected": "P1",
+        "retrieved": [
+          "P1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "regional exceptions",
+        "expected": "E1",
+        "retrieved": [
+          "R4",
+          "E1",
+          "R1"
+        ],
+        "rank": 2
+      },
+      {
+        "query": "payment dispute",
+        "expected": "P1",
+        "retrieved": [
+          "P1",
+          "C1",
+          "R3",
+          "R4",
+          "S1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "manual review",
+        "expected": "H1",
+        "retrieved": [
+          "H1",
+          "S2",
+          "A2",
+          "F2",
+          "P1"
+        ],
+        "rank": 1
+      }
+    ]
+  },
+  "vector": {
+    "top1": 17,
+    "top5": 20,
+    "total": 20,
+    "mrr5": 0.925,
+    "rows": [
+      {
+        "query": "enterprise restocking fees",
+        "expected": "A1",
+        "retrieved": [
+          "A1",
+          "R2",
+          "E1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "EU return window",
+        "expected": "E1",
+        "retrieved": [
+          "R1",
+          "E1",
+          "T1",
+          "A1",
+          "R2"
+        ],
+        "rank": 2
+      },
+      {
+        "query": "verified defective item fee",
+        "expected": "D1",
+        "retrieved": [
+          "D1",
+          "T1",
+          "A2"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "shipping and SLA",
+        "expected": "S1",
+        "retrieved": [
+          "S2",
+          "S1"
+        ],
+        "rank": 2
+      },
+      {
+        "query": "account takeover",
+        "expected": "F2",
+        "retrieved": [
+          "F2",
+          "A2",
+          "A1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "chargeback",
+        "expected": "P1",
+        "retrieved": [
+          "P1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "approval",
+        "expected": "H2",
+        "retrieved": [
+          "H2",
+          "R4"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "inspection",
+        "expected": "T1",
+        "retrieved": [
+          "T1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "restocking fee",
+        "expected": "R2",
+        "retrieved": [
+          "R2",
+          "E1",
+          "D1",
+          "A1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "carrier trace",
+        "expected": "S2",
+        "retrieved": [
+          "S2",
+          "S1",
+          "R1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "fraud hold",
+        "expected": "F1",
+        "retrieved": [
+          "F1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "before dispatch",
+        "expected": "C1",
+        "retrieved": [
+          "C1",
+          "S1",
+          "C2",
+          "P1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "warrnty",
+        "expected": "W1",
+        "retrieved": [
+          "W2",
+          "W1"
+        ],
+        "rank": 2
+      },
+      {
+        "query": "enterprize waiver",
+        "expected": "A1",
+        "retrieved": [
+          "A1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "chargebacks",
+        "expected": "P1",
+        "retrieved": [
+          "P1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "restockng",
+        "expected": "R2",
+        "retrieved": [
+          "R2",
+          "D1",
+          "E1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "disputes",
+        "expected": "P1",
+        "retrieved": [
+          "P1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "regional exceptions",
+        "expected": "E1",
+        "retrieved": [
+          "E1",
+          "R4",
+          "R1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "payment dispute",
+        "expected": "P1",
+        "retrieved": [
+          "P1",
+          "C1",
+          "S1",
+          "R3"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "manual review",
+        "expected": "H1",
+        "retrieved": [
+          "H1",
+          "S2"
+        ],
+        "rank": 1
+      }
+    ]
+  },
+  "hybrid": {
+    "top1": 18,
+    "top5": 20,
+    "total": 20,
+    "mrr5": 0.95,
+    "rows": [
+      {
+        "query": "enterprise restocking fees",
+        "expected": "A1",
+        "retrieved": [
+          "A1",
+          "R2",
+          "E1",
+          "D1",
+          "C1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "EU return window",
+        "expected": "E1",
+        "retrieved": [
+          "E1",
+          "R1",
+          "A1",
+          "T1",
+          "R2"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "verified defective item fee",
+        "expected": "D1",
+        "retrieved": [
+          "D1",
+          "T1",
+          "R2",
+          "A1",
+          "C1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "shipping and SLA",
+        "expected": "S1",
+        "retrieved": [
+          "S1",
+          "S2",
+          "C1",
+          "C2"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "account takeover",
+        "expected": "F2",
+        "retrieved": [
+          "F2",
+          "A1",
+          "A2",
+          "F1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "chargeback",
+        "expected": "P1",
+        "retrieved": [
+          "P1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "approval",
+        "expected": "H2",
+        "retrieved": [
+          "H2",
+          "R4"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "inspection",
+        "expected": "T1",
+        "retrieved": [
+          "T1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "restocking fee",
+        "expected": "R2",
+        "retrieved": [
+          "R2",
+          "A1",
+          "D1",
+          "E1",
+          "C1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "carrier trace",
+        "expected": "S2",
+        "retrieved": [
+          "S2",
+          "R1",
+          "S1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "fraud hold",
+        "expected": "F1",
+        "retrieved": [
+          "F1",
+          "F2",
+          "R4"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "before dispatch",
+        "expected": "C1",
+        "retrieved": [
+          "C1",
+          "S1",
+          "C2",
+          "P1",
+          "S2"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "warrnty",
+        "expected": "W1",
+        "retrieved": [
+          "W2",
+          "W1"
+        ],
+        "rank": 2
+      },
+      {
+        "query": "enterprize waiver",
+        "expected": "A1",
+        "retrieved": [
+          "A1",
+          "D1",
+          "R4"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "chargebacks",
+        "expected": "P1",
+        "retrieved": [
+          "P1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "restockng",
+        "expected": "R2",
+        "retrieved": [
+          "R2",
+          "D1",
+          "E1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "disputes",
+        "expected": "P1",
+        "retrieved": [
+          "P1"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "regional exceptions",
+        "expected": "E1",
+        "retrieved": [
+          "R4",
+          "E1",
+          "R1"
+        ],
+        "rank": 2
+      },
+      {
+        "query": "payment dispute",
+        "expected": "P1",
+        "retrieved": [
+          "P1",
+          "C1",
+          "R3",
+          "S1",
+          "R4"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "manual review",
+        "expected": "H1",
+        "retrieved": [
+          "H1",
+          "S2",
+          "A2",
+          "F2",
+          "P1"
+        ],
+        "rank": 1
+      }
+    ]
+  }
+}

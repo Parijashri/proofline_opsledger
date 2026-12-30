@@ -1,0 +1,20 @@
+diff --git a/app/agent.py b/app/agent.py
+index ad79b91..2b962b3 100644
+--- a/app/agent.py
++++ b/app/agent.py
+@@ -111,6 +111,15 @@ def run(desk,turn:Turn):
+         query=recent+" "+text
+     hits=search(query) if not ids else []
+     context={"intent":prior,"order":oid,"question":recent[:240]} if previous else {}
++    # A newly named order replaces the old lookup, including its intent.
++    if ids and not ID.fullmatch(text):
++        context={}
++    # For an explicit follow-up action keep the ID but remove the stale
++    # action and unrelated policy excerpts from the tool router.
++    if not ids and oid and re.search(r"\b(cancel|refund|return|stop|track|look up)\b",text,re.I):
++        context={"active_order":oid}
++        if re.search(r"\b(it|that|this|instead|my)\b",text,re.I):
++            hits=[]
+     plan=model.infer(text,context,hits)
+     if ids and ID.fullmatch(text) and prior in ("refund","cancel","order_lookup"):
+         plan=model.Plan(call=prior,evidence="none")

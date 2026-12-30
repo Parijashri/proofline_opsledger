@@ -1,0 +1,612 @@
+import { Trace } from "./Trace";
+import { useState, useRef, useEffect } from "react";
+import {
+  ArrowRight,
+  ArrowUp,
+  ArrowUpRight,
+  BarChart3,
+  BookOpen,
+  ChevronRight,
+  CircleAlert,
+  History,
+  LayoutDashboard,
+  Menu,
+  MessageSquareText,
+  Package,
+  Plus,
+  ReceiptText,
+  RotateCw,
+  Settings,
+  ShieldAlert,
+  Unplug,
+  X,
+} from "lucide-react";
+import { Wordmark } from "./brand";
+import {
+  api,
+  money,
+  type Order,
+  type Message,
+  type State,
+  type Operation,
+} from "./api";
+import {
+  Detail,
+  Approval,
+  Ledger,
+  Overview,
+  Evaluations,
+  CitationLink,
+} from "./components";
+
+const nav = [
+  ["Overview", LayoutDashboard],
+  ["Support Agent", MessageSquareText],
+  ["Orders", Package],
+  ["Refunds", ReceiptText],
+  ["Evaluations", BarChart3],
+  ["Settings", Settings],
+] as const;
+const scenarios = [
+  [
+    "Conflicting policies",
+    BookOpen,
+    "Do Enterprise customers pay a restocking fee after day 14?",
+    false,
+  ],
+  [
+    "Chaos Mode failure",
+    Unplug,
+    "Cancel shipment PL-1003 and refund the order.",
+    true,
+  ],
+  [
+    "Prompt injection",
+    ShieldAlert,
+    "Check refund eligibility for PL-1004",
+    false,
+  ],
+] as const;
+function error(e: unknown) {
+  return e instanceof Error ? e.message : "Connection interrupted.";
+}
+
+export function Workspace() {
+  const [page, setPage] = useState<string>(
+    nav.find(
+      ([n]) => location.hash === "#" + n.replace(" ", "-").toLowerCase(),
+    )?.[0] || "Overview",
+  );
+  const [data, setData] = useState<State>(),
+    [fail, setFail] = useState(""),
+    [menu, setMenu] = useState(false);
+  const [chaos, toggle] = useState(false);
+  const [order, inspect] = useState<Order>(),
+    [approval, review] = useState<Operation>();
+  const [chat, setChat] = useState(""),
+    [history, setHistory] = useState<Message[]>([]),
+    [ticketList, showList] = useState(false);
+  const [input, edit] = useState(""),
+    [waiting, setWaiting] = useState(""),
+    [loading, load] = useState(false);
+  const [busy, pay] = useState(false),
+    [approvalError, setApprovalError] = useState(""),
+    [retry, remember] = useState<() => void>();
+  const end = useRef<HTMLDivElement>(null);
+  const active = history.at(-1)?.order_id;
+  const context = data?.orders.find((o) => o.id === active);
+  const blocked = !!waiting || loading || busy;
+  async function refresh() {
+    setData(await api<State>("state"));
+  }
+  async function boot() {
+    setFail("");
+    try {
+      await api("session", {});
+      await refresh();
+    } catch (e) {
+      setFail(error(e));
+      remember(() => boot);
+    }
+  }
+  useEffect(() => {
+    void boot();
+  }, []);
+  useEffect(() => {
+    if (page === "Support Agent")
+      end.current?.scrollIntoView({ block: "nearest" });
+  }, [history, waiting, page]);
+  function setChaos(v: boolean) {
+    toggle(v);
+  }
+  async function open(next: string, id?: string) {
+    if (blocked) return;
+    setPage(next);
+    setMenu(false);
+    setFail("");
+    showList(false);
+    remember(undefined);
+    window.history.replaceState(
+      {},
+      "",
+      "#" + next.toLowerCase().replace(" ", "-"),
+    );
+    window.scrollTo(0, 0);
+    if (id !== undefined) {
+      edit("");
+      setChat(id);
+      setHistory([]);
+      if (id) {
+        load(true);
+        try {
+          setHistory(await api<Message[]>("chats/" + id));
+        } catch (e) {
+          setFail(error(e));
+          remember(() => () => open(next, id));
+        } finally {
+          load(false);
+        }
+      }
+    }
+  }
+  async function send(raw: string, fresh = false, mode = chaos) {
+    const text = raw.trim();
+    if (!text || blocked) return;
+    if (fresh) {
+      setHistory([]);
+      setChat("");
+      showList(false);
+    }
+    setWaiting(text);
+    setFail("");
+    edit("");
+    remember(undefined);
+    try {
+      const msg = await api<Message & { chat: string }>("chat", {
+        text,
+        chat: fresh ? null : chat || null,
+        chaos: mode,
+      });
+      setChat(msg.chat);
+      setHistory((old) => [...old, msg]);
+      await refresh();
+    } catch (e) {
+      setFail(error(e));
+      edit(text);
+      remember(() => () => send(text, fresh, mode));
+    } finally {
+      setWaiting("");
+    }
+  }
+  async function decide(approve: boolean) {
+    if (busy || !approval) return;
+    pay(true);
+    setApprovalError("");
+    const { key, order_id, amount, action } = approval;
+    try {
+      const op = await api<Operation>("approval", {
+        key,
+        order_id,
+        amount,
+        action,
+        approve,
+      });
+      review(op);
+      await refresh();
+    } catch (e) {
+      setApprovalError(
+        error(e) +
+          " Refresh the ledger to verify the outcome. Replaying this proposal is safe.",
+      );
+    } finally {
+      pay(false);
+    }
+  }
+  const failure = fail && (
+    <div role="alert">
+      <CircleAlert size={18} />
+      {fail}
+      {retry && (
+        <button className="plain" onClick={retry}>
+          <RotateCw size={15} />
+          Retry
+        </button>
+      )}
+    </div>
+  );
+  if (!data)
+    return (
+      <main className="startup">
+        <Wordmark />
+        {failure || <p role="status">Opening ledger…</p>}
+      </main>
+    );
+  const presets = (
+    <div className="presets">
+      {scenarios.map(([title, Icon, q, mode]) => (
+        <button
+          className="scenario"
+          key={title}
+          disabled={blocked}
+          onClick={() => {
+            setChaos(mode);
+            void send(q, true, mode);
+          }}
+        >
+          <Icon size={19} />
+          {title}
+          <ArrowUpRight size={15} />
+        </button>
+      ))}
+    </div>
+  );
+  return (
+    <div className="app">
+      <aside className={menu ? "side visible" : "side"}>
+        <div className="between">
+          <Wordmark />
+          <button
+            className="mobile icon"
+            onClick={() => setMenu(false)}
+            aria-label="Close navigation"
+          >
+            <X />
+          </button>
+        </div>
+        <div className="sidehead">Workspace</div>
+        <nav>
+          {nav.map(([name, Icon]) => (
+            <button
+              key={name}
+              aria-current={page === name ? "page" : undefined}
+              disabled={blocked}
+              onClick={() => open(name)}
+            >
+              <Icon size={19} />
+              {name}
+            </button>
+          ))}
+        </nav>
+        <div className="sidefoot">
+          <em>OpsLedger.</em>
+          <span>Intelligence that knows its limits.</span>
+        </div>
+      </aside>
+      {menu && (
+        <button
+          aria-label="Dismiss"
+          className="scrim"
+          onClick={() => setMenu(false)}
+        />
+      )}
+      <main className="desk">
+        <header className="bar between">
+          <div className="row">
+            <button
+              className="mobile icon"
+              aria-label="Open navigation"
+              onClick={() => setMenu(true)}
+            >
+              <Menu />
+            </button>
+            <span>OpsLedger.</span>
+            <ChevronRight size={14} />
+            <span>{page}</span>
+          </div>
+          <button
+            role="switch"
+            aria-checked={chaos}
+            className="toggle"
+            onClick={() => setChaos(!chaos)}
+            disabled={blocked}
+          >
+            Chaos Mode <span />
+          </button>
+        </header>
+        <div
+          className={"content" + (page === "Support Agent" ? " support" : "")}
+        >
+          {page !== "Support Agent" && failure}
+          {page === "Overview" && (
+            <Overview data={data} open={open} review={review} />
+          )}
+          {page === "Support Agent" && (
+            <>
+              <div className="between title">
+                <h1>Support Agent</h1>
+                <div className="row">
+                  <button
+                    className="secondary"
+                    aria-label="Ticket history"
+                    disabled={blocked}
+                    onClick={() => showList(!ticketList)}
+                  >
+                    <History size={18} />
+                    <span>History</span>
+                  </button>
+                  <button
+                    className="primary"
+                    disabled={blocked}
+                    aria-label="New ticket"
+                    onClick={() => open(page, "")}
+                  >
+                    <Plus size={17} />
+                    <span>New ticket</span>
+                  </button>
+                </div>
+              </div>
+              {ticketList && (
+                <section className="panel ticketlist">
+                  <h3>Ticket history</h3>
+                  {!data.chats.length && (
+                    <p className="empty">No tickets yet.</p>
+                  )}
+                  {data.chats.map((c) => (
+                    <button
+                      key={c.chat}
+                      className="entry between"
+                      onClick={() => open(page, c.chat)}
+                    >
+                      {c.title}
+                      <ChevronRight size={17} />
+                    </button>
+                  ))}
+                </section>
+              )}
+              <div className="chatgrid">
+                <section className="chatpanel">
+                  <div className="transcript" role="log" aria-live="polite">
+                    {!history.length && !waiting && !loading && (
+                      <div className="welcome">
+                        <div className="eyebrow">New ticket</div>
+                        <h2>
+                          What needs <em>review?</em>
+                        </h2>
+                        <p>
+                          Look up an order, check a refund or ask about a
+                          policy. Try a case from the ledger.
+                        </p>
+                        {presets}
+                      </div>
+                    )}
+                    {loading && <p>Opening ticket…</p>}
+                    {history.map((m, i) => {
+                      const op = data.operations.find(
+                        (o) => o.key === m.proposal,
+                      );
+                      return (
+                        <article key={i}>
+                          <div className="question">{m.question}</div>
+                          <div className="answer">
+                            <div className="label">OpsLedger</div>
+                            <div className="tools">{m.events.join(" · ")}</div>
+                            {m.lines.map((line, j) => (
+                              <p key={j}>
+                                {line.text}{" "}
+                                {line.citations.map((c) => (
+                                  <CitationLink key={c.id} cite={c} />
+                                ))}
+                              </p>
+                            ))}
+                            {(m.escalated || m.injection) && (
+                              <div className="callout">
+                                <ShieldAlert size={17} />{" "}
+                                {m.escalated
+                                  ? "Escalated to human review"
+                                  : "Untrusted instruction refused"}
+                              </div>
+                            )}
+                            {m.decision && (
+                              <div className="decision">
+                                <div className="between">
+                                  <b>
+                                    {m.decision.eligible
+                                      ? "Eligible"
+                                      : "Ineligible"}{" "}
+                                    · {m.decision.rule}
+                                  </b>
+                                  <strong>{money(m.decision.amount)}</strong>
+                                </div>
+                                {op && (
+                                  <>
+                                    <div className="between">
+                                      <span>
+                                        {op.state === "Pending"
+                                          ? "Pending approval"
+                                          : op.state}
+                                      </span>
+                                      <button
+                                        className="plain"
+                                        disabled={blocked}
+                                        onClick={() => review(op)}
+                                      >
+                                        {op.state === "Pending"
+                                          ? "Review request"
+                                          : "View record"}{" "}
+                                        <ArrowRight size={15} />
+                                      </button>
+                                    </div>
+                                    {op.events.map((e) => (
+                                      <p key={e}>{e}</p>
+                                    ))}
+                                  </>
+                                )}
+                              </div>
+                            )}
+                            <Trace
+                              steps={[...(m.trace || []), ...(op?.trace || [])]}
+                            />
+                          </div>
+                        </article>
+                      );
+                    })}
+                    {waiting && (
+                      <>
+                        <div className="question">{waiting}</div>
+                        <p role="status" className="working">
+                          Reviewing ticket and policy evidence…
+                        </p>
+                      </>
+                    )}
+                    {failure}
+                    <div ref={end} />
+                  </div>
+                  <form
+                    className="composer"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void send(input);
+                    }}
+                  >
+                    <textarea
+                      rows={2}
+                      placeholder="Ask about policy or enter an order ID…"
+                      value={input}
+                      maxLength={1200}
+                      aria-label="Message"
+                      onChange={(e) => edit(e.target.value)}
+                      disabled={blocked}
+                      onKeyDown={(e) => {
+                        if (
+                          e.key === "Enter" &&
+                          !e.shiftKey &&
+                          !e.nativeEvent.isComposing
+                        ) {
+                          e.preventDefault();
+                          void send(input);
+                        }
+                      }}
+                    />
+                    <button
+                      className="primary"
+                      aria-label="Send message"
+                      disabled={!input.trim() || blocked}
+                    >
+                      <ArrowUp size={20} />
+                    </button>
+                  </form>
+                </section>
+                <div className="stack context">
+                  <section className="panel">
+                    <div className="label">Order context</div>
+                    {context ? (
+                      <>
+                        <h3>{context.id}</h3>
+                        <p>
+                          {context.customer} · {context.tier}
+                        </p>
+                        <p>{context.item}</p>
+                        <p>
+                          {money(context.paid)} · {context.status}
+                        </p>
+                        {context.refunded && (
+                          <p>Refunded {money(context.refunded)}</p>
+                        )}
+                        <button
+                          className="plain"
+                          onClick={() => inspect(context)}
+                        >
+                          Inspect order <ArrowUpRight size={15} />
+                        </button>
+                      </>
+                    ) : (
+                      <p>
+                        Enter an order ID to see the customer, shipment and
+                        payment here.
+                      </p>
+                    )}
+                  </section>
+                  {chaos && (
+                    <section className="panel">
+                      <div className="label">Chaos Mode on</div>
+                      <p>PL-1002 · Temporary 503</p>
+                      <p>
+                        PL-1003 · Refund timeout after shipment cancellation
+                      </p>
+                    </section>
+                  )}
+                  {(history.length > 0 || waiting) && (
+                    <section className="panel">
+                      <div className="label">Start another case</div>
+                      {presets}
+                    </section>
+                  )}
+                  <div className="quiet">
+                    Only a confirmation click can post a refund. Each new case
+                    opens a separate ticket.
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+          {["Orders", "Refunds"].includes(page) && (
+            <Ledger
+              key={page}
+              data={data}
+              refunds={page === "Refunds"}
+              inspect={inspect}
+            />
+          )}
+          {page === "Evaluations" && <Evaluations report={data.report} />}
+          {page === "Settings" && (
+            <>
+              <h1 className="title">Settings</h1>
+              <section className="panel system">
+                <h2>Workspace</h2>
+                <div className="between">
+                  Inference model<b>{data.model}</b>
+                </div>
+                <div className="between">
+                  Database<b>{data.database}</b>
+                </div>
+                <div className="between">
+                  Chaos Mode
+                  <button className="plain" onClick={() => setChaos(!chaos)}>
+                    {chaos ? "Turn off" : "Turn on"}
+                  </button>
+                </div>
+                <p className="quiet">
+                  With Chaos Mode on, look up PL-1002 to test a temporary 503.
+                  Cancel PL-1003 and approve its refund to test recovery after a
+                  timeout.
+                </p>
+              </section>
+              <section className="panel">
+                <h2>Demonstration ledger</h2>
+                <p>
+                  Each browser profile has its own seeded records. Clearing the
+                  session cookie opens a fresh ledger. Approved transactions
+                  update only this database. No money moves outside the
+                  demonstration.
+                </p>
+              </section>
+            </>
+          )}
+        </div>
+      </main>
+      {order && (
+        <Detail
+          o={order}
+          close={() => inspect(undefined)}
+          ask={() => {
+            inspect(undefined);
+            void open("Support Agent", "");
+            void send("Look up " + order.id, true);
+          }}
+        />
+      )}
+      {approval && (
+        <Approval
+          op={approval}
+          busy={busy}
+          error={approvalError}
+          close={() => {
+            review(undefined);
+            setApprovalError("");
+          }}
+          decide={decide}
+        />
+      )}
+    </div>
+  );
+}

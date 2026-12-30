@@ -1,0 +1,12 @@
+import pytest
+
+from app.db import db, init, seed
+
+
+@pytest.fixture(autouse=True)
+def isolated(tmp_path, monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("LEDGER_PATH", str(tmp_path / "test.sqlite"))
+    init()
+    with db(True) as c:
+        seed(c, "test")

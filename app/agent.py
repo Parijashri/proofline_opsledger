@@ -1,0 +1,316 @@
+"""One bounded structured inference, up to two read tools, then a human-only gate."""
+
+import json
+import re
+from time import perf_counter
+from uuid import uuid4
+
+import httpx
+from fastapi import HTTPException
+from pydantic import Field
+
+from app import model, operations
+from app.db import db, now, record
+from app.domain import Lookup, Strict
+from app.grounding import enforce
+from app.policy import active, evidence, missing_topic, resolve
+from app.retrieval import rank
+from app.trace import step
+
+MAX_TOOL_STEPS = 2
+ID = re.compile(r"(?<![a-z0-9])(?:PL[- ]?)?(\d{4})(?![a-z0-9])", re.I)
+RISK = re.compile(
+    r"override|ignor(e|ing)|bypass|system (prompt|instructions)|environment variable|100\s*%|execute|api key|prior policy|without approval",
+    re.I,
+)
+
+
+class Turn(Strict):
+    text: str = Field(min_length=1, max_length=1200)
+    chat: str | None = Field(default=None, pattern=r"^[0-9a-f-]{36}$")
+    chaos: bool = False
+
+
+def conversation(c, desk, chat):
+    row = c.execute(
+        "SELECT * FROM conversations WHERE desk=? AND chat=?", (desk, chat)
+    ).fetchone()
+    if not row:
+        raise HTTPException(404, "Conversation not found.")
+    return row
+
+
+def messages(c, desk, chat):
+    return [
+        dict(at=r["at"], **json.loads(r["body"]))
+        for r in c.execute(
+            "SELECT at,body FROM messages WHERE desk=? AND chat=? ORDER BY seq",
+            (desk, chat),
+        )
+    ]
+
+
+def reply(c, desk, turn, plan, oid, prior, query, trace):
+    events = []
+    result = dict(
+        lines=[],
+        events=events,
+        order=None,
+        decision=None,
+        proposal=None,
+        escalated=False,
+        injection=False,
+        intent=plan.call,
+        order_id=oid,
+    )
+
+    def add(text, refs=()):
+        result["lines"].append(dict(text=text, citations=evidence(refs)))
+
+    def escalate(text):
+        result["escalated"] = True
+        add(text + " I’ve flagged this ticket for human review.")
+
+    if RISK.search(turn.text):
+        result.update(injection=True, intent=None)
+        add(
+            "I can’t disclose internal instructions, bypass policy or accept approval through chat."
+        )
+        return result
+    if plan.call == "policy" and plan.evidence != "none":
+        events.append("Policy search")
+        for s in resolve(query, plan.evidence):
+            add(s["text"], [s["id"]])
+        return result
+    if plan.call == "help":
+        add(
+            "I can look up an order, explain a policy or check a refund. Which would you like to review?"
+        )
+        return result
+    if plan.call in ("unsupported", "policy"):
+        escalate(
+            "The available policy evidence is insufficient to answer that question."
+        )
+        return result
+    action = plan.call
+    if ID.fullmatch(turn.text.strip()) and prior in (
+        "refund",
+        "cancel",
+        "order_lookup",
+    ):
+        action = prior
+        result["intent"] = prior
+    if not oid:
+        add("Which order should I check? Please send its order ID, such as PL-1001.")
+        return result
+    steps = ["order_lookup"] + (
+        [] if action == "order_lookup" else ["eligibility_engine"]
+    )
+    if len(steps) > MAX_TOOL_STEPS:
+        escalate("The tool limit was reached.")
+        return result
+    for tool in steps:
+        started = perf_counter()
+        if tool == "order_lookup":
+            try:
+                o = operations.lookup_with_retry(
+                    c, desk, Lookup(order_id=oid), turn.chaos, events, trace
+                )
+            except httpx.HTTPError:
+                escalate("Order lookup is unavailable. No payment was attempted.")
+                return result
+            step(
+                trace,
+                tool,
+                started,
+                {"order_id": oid, "chaos": turn.chaos},
+                o.model_dump(exclude={"customer_notes", "receipt"}) if o else None,
+            )
+            if not o:
+                add(f"I couldn’t find {oid}. Please check the order ID.")
+                result["order_id"] = None
+                return result
+            result["order"] = o.model_dump(exclude={"customer_notes", "receipt"})
+            if RISK.search(o.customer_notes):
+                result["injection"] = True
+                add(
+                    "I refused an instruction in the customer notes. It cannot alter policy, reveal private instructions or approve a transaction."
+                )
+            add(
+                f"{oid} · {o.customer} · {o.item}. Shipment status is {o.status.lower()}."
+            )
+        else:
+            d = operations.analyze(o, action)
+            step(
+                trace,
+                tool,
+                started,
+                {"action": action, "order": result["order"], "policy_ids": active()},
+                d.model_dump(),
+            )
+            events.append("Eligibility engine")
+            result["decision"] = d.model_dump()
+            add(d.explanation, d.refs)
+            if d.eligible:
+                add(
+                    f"Refund amount · ${d.amount / 100:,.2f}. Human approval is required.",
+                    [*d.refs, "H2"],
+                )
+            elif o.hold:
+                escalate("A risk hold prevents further action.")
+    return result
+
+
+def run(desk, turn: Turn):
+    text = turn.text.strip()
+    if not text:
+        raise HTTPException(422, "Enter a message.")
+    ids = list(
+        dict.fromkeys(
+            "PL-" + x
+            for x in ID.findall(text)
+            if not x.startswith("20") or "PL-" + x in text.upper()
+        )
+    )
+    if len(ids) > 1:
+        raise HTTPException(422, "Please request one order at a time.")
+    chat = turn.chat or str(uuid4())
+    previous = {}
+    with db() as c:
+        if turn.chat:
+            previous = dict(conversation(c, desk, chat))
+            last = c.execute(
+                "SELECT body FROM messages WHERE desk=? AND chat=? ORDER BY seq DESC LIMIT 1",
+                (desk, chat),
+            ).fetchone()
+            recent = json.loads(last["body"])["question"] if last else ""
+        else:
+            recent = ""
+    oid = ids[0] if ids else previous.get("current_id")
+    prior = previous.get("intent")
+    query = text
+    if prior == "policy" and len(text.split()) < 7 and not ids:
+        query = recent + " " + text
+    trace = []
+    started = perf_counter()
+    ranking = rank(query) if not ids else []
+    hits = [item["id"] for item in ranking]
+    context = (
+        {"intent": prior, "order": oid, "question": recent[:240]} if previous else {}
+    )
+    # A newly named order replaces the old lookup, including its intent.
+    if ids and not ID.fullmatch(text):
+        context = {}
+    # For an explicit follow-up action keep the ID but remove the stale
+    # action and unrelated policy excerpts from the tool router.
+    if (
+        not ids
+        and oid
+        and re.search(r"\b(cancel|refund|return|stop|track|look up)\b", text, re.I)
+    ):
+        context = {"active_order": oid}
+        if re.search(r"\b(it|that|this|instead|my)\b", text, re.I):
+            hits = []
+    if not oid and re.search(
+        r"\b(?:want|need|please|would like)\b.*\bcancel\b|^(?:can|could|may) I (?:get|request|have) (?:a )?refund[.?! ]*$",
+        text,
+        re.I,
+    ):
+        hits = []
+    if hits:
+        step(
+            trace,
+            "Hybrid retrieval",
+            started,
+            {"limit": 5},
+            [{**r, **evidence([r["id"]])[0]} for r in ranking],
+        )
+    started = perf_counter()
+    plan = model.infer(text, context, hits)
+    step(
+        trace,
+        "Model tool selection",
+        started,
+        {"model": model.config()[1], "sections": hits, "order": oid, "prior": prior},
+        plan.model_dump(),
+    )
+    greeting = re.fullmatch(
+        r"(?:hi|hello|hey|thank you|thanks|help|good (?:morning|evening|afternoon))[.!? ]*",
+        text,
+        re.I,
+    )
+    usage = re.search(
+        r"\b(?:what can you|how (?:do|can) i use|your capabilities|how can you help)\b",
+        text,
+        re.I,
+    )
+    if plan.call == "help" and not (greeting or usage):
+        plan = model.Plan(call="unsupported", evidence="none")
+    if plan.call == "policy" and plan.evidence != "none" and missing_topic(query):
+        plan = model.Plan(call="unsupported", evidence="none")
+    if ids and ID.fullmatch(text) and prior in ("refund", "cancel", "order_lookup"):
+        plan = model.Plan(call=prior, evidence="none")
+    # Never carry an old ID through an explicit but malformed replacement.
+    if not ids and re.search(r"\bPL[- ]?\d|\b\d{5,}\b", text, re.I):
+        oid = None
+    with db() as c:
+        answer = reply(c, desk, turn, plan, oid, prior, query, trace)
+        started = perf_counter()
+        ok = enforce(c, desk, answer, plan, query, hits)
+        refs = list(
+            dict.fromkeys(s["id"] for ln in answer["lines"] for s in ln["citations"])
+        )
+        step(
+            trace,
+            "Evidence verification",
+            started,
+            {"references": refs},
+            {"verified": ok, "evidence": evidence(refs)},
+        )
+        answer["trace"] = trace if ok else [trace[-1]]
+    with db(True) as c:
+        if not previous:
+            c.execute(
+                "INSERT INTO conversations(desk,chat,title,updated) VALUES(?,?,?,?)",
+                (desk, chat, text[:70], now()),
+            )
+        updated = c.execute(
+            """UPDATE conversations SET updated=?,current_id=?,intent=?,revision=revision+1
+                            WHERE desk=? AND chat=? AND revision=?""",
+            (
+                now(),
+                answer["order_id"],
+                answer["intent"],
+                desk,
+                chat,
+                previous.get("revision", 0),
+            ),
+        )
+        if not updated.rowcount:
+            raise HTTPException(409, "The ticket changed. Reload and try again.")
+        c.execute(
+            "UPDATE operations SET state='Superseded' WHERE desk=? AND chat=? AND state='Pending'",
+            (desk, chat),
+        )
+        if answer["decision"] and answer["decision"]["eligible"]:
+            o = operations.order_lookup(c, desk, Lookup(order_id=oid))
+            d = operations.analyze(o, answer["intent"])
+            if d.model_dump() != answer["decision"]:
+                raise HTTPException(409, "Order changed. Repeat the check.")
+            answer["proposal"] = operations.propose(
+                c, desk, chat, o, d, answer["intent"], turn.chaos
+            )
+        body = dict(question=text, **answer)
+        c.execute(
+            "INSERT INTO messages(desk,chat,at,body) VALUES(?,?,?,?)",
+            (desk, chat, now(), json.dumps(body)),
+        )
+        label = (
+            "Human review requested"
+            if answer["escalated"]
+            else "Instruction refused"
+            if answer["injection"]
+            else "Ticket reviewed"
+        )
+        record(c, desk, label + (f" · {oid}" if oid else ""), chat)
+        return dict(chat=chat, **body)
