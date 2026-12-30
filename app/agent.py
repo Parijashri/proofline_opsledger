@@ -318,9 +318,31 @@ def run(desk, turn: Turn):
             re.I,
         )
     )
+    # A clear comparison is read-only, even if the previous turn requested a refund.
+    direct_compare = (
+        len(ids) == 2
+        and not malformed
+        and re.fullmatch(
+            r"\s*(?:please\s+)?(?:can you\s+)?compare\s+"
+            r"(?:(?:the\s+)?(?:refunds?|estimates?|refund estimates?)\s+(?:on|for)\s+)?"
+            r"PL[- ]?\d{4}\s+(?:and|with|vs\.?)\s+PL[- ]?\d{4}"
+            r"(?:[, ]+(?:(?:just|only) )?(?:refund )?estimates?(?: only)?)?[.!? ]*",
+            text,
+            re.I,
+        )
+    )
     try:
         if refused:
             plan = model.Plan(call="unsupported", evidence="none")
+        elif direct_compare:
+            plan = model.DialoguePlan(
+                call="refund",
+                mode="compare",
+                reference="current",
+                evidence="none",
+                search="",
+                sentence="",
+            )
         elif vague_order:
             plan = model.Plan(call="order_lookup", evidence="none")
         else:
@@ -405,6 +427,8 @@ def run(desk, turn: Turn):
         trace,
         "Safety filter"
         if refused
+        else "Read-only comparison"
+        if direct_compare
         else "Order clarification"
         if vague_order
         else "Planner failure"
@@ -492,7 +516,7 @@ def run(desk, turn: Turn):
         mode = "clarify"
     if mode == "request" and plan.call in ("refund", "cancel"):
         if re.search(
-            r"\b(why|explain|estimate|eligibility|eligible|how much)\b", text, re.I
+            r"\b(why|explain|estimates?|eligibility|eligible|how much)\b", text, re.I
         ):
             mode = "explain"
         elif re.search(

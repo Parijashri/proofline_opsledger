@@ -64,6 +64,8 @@ A conversation might look like this.
 
 Each message depends on something that happened earlier in the conversation. At the same time, carrying forward too much information can cause the agent to act on an outdated request.
 
+When a customer explicitly asks to compare two order IDs, the backend can route the request directly to a read-only check. For example, “Please compare PL-1007 and PL-1001, just estimates” returns two estimates without a model call or an approval request.
+
 The backend maintains conversation context separately for each ticket, including the active order, previous intent and relevant questions.
 
 A few important rules govern how that context is handled.
@@ -185,7 +187,7 @@ Database notes, stored order amounts, credentials and approval keys are excluded
 
 Each conversation turn has a bounded execution path.
 
-- One planning operation.
+- At most one planning operation.
 - A maximum of two orders per comparison.
 - Up to two read operations per order.
 - One optional wording verification step.
