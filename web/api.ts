@@ -1,4 +1,5 @@
 export type TraceStep = {
+  request_id?: string;
   name: string;
   ms: number;
   input: object;
@@ -67,7 +68,16 @@ export type Message = {
   proposal: string | null;
 };
 type Score = { passed: number; total: number; rate: number };
-type Report = {
+export type Report = {
+  id?: string;
+  provider?: string;
+  suite?: string;
+  state?: string;
+  finished?: string;
+  error?: string;
+  planned?: number;
+  total_tokens?: number;
+  estimated_usd?: number;
   at: string;
   model: string;
   overall: Score;
@@ -82,6 +92,9 @@ type Report = {
     execution?: object;
     passed: boolean;
     diagnostic?: string;
+    duration_ms?: number;
+    total_tokens?: number;
+    estimated_usd?: number;
   }[];
 };
 export type State = {
@@ -96,6 +109,8 @@ export type State = {
     updated: string;
   }[];
   report: Report | null;
+  latest: Report | null;
+  provider: string;
   model: string;
   status: string;
   database: string;

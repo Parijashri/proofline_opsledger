@@ -85,7 +85,7 @@ function TurnStatus({ simulating }: { simulating: boolean }) {
       {slow
         ? "I’m still waiting for the answer. You don’t need to send this again."
         : simulating
-          ? "Simulating a temporary outage · Checking recovery…"
+          ? "Chaos Mode enabled · Reviewing ticket…"
           : "Reviewing ticket and policy evidence…"}
     </p>
   );
@@ -173,6 +173,7 @@ export function Workspace() {
   async function open(next: string, id?: string) {
     if (blocked) return;
     setPage(next);
+    if (next === "Overview") void refresh().catch((e) => setFail(error(e)));
     setMenu(false);
     setFail("");
     showList(false);
@@ -574,7 +575,12 @@ export function Workspace() {
                     {!history.length && !waiting && !loading && (
                       <div className="welcome">
                         <Parcel />
-                        <div className="micro">Ticket desk · {data.model}</div>
+                        <div className="micro">
+                          Ticket desk ·{" "}
+                          {data.status === "Rules only"
+                            ? "Deterministic fallback"
+                            : data.model}
+                        </div>
                         <h2>
                           How can I <em>help?</em>
                         </h2>
@@ -596,8 +602,21 @@ export function Workspace() {
                         <article key={i}>
                           <div className="question">{m.question}</div>
                           <div className="answer">
-                            <div className="label">OpsLedger</div>
-                            <div className="tools">{m.events.join(" · ")}</div>
+                            <div className="label">
+                              OpsLedger
+                              {m.trace?.some(
+                                (s) => s.name === "Rules routing",
+                              ) && " · Deterministic fallback"}
+                            </div>
+                            <div className="tools">
+                              {m.trace?.some(
+                                (s) =>
+                                  s.name === "Backoff" &&
+                                  "simulated" in s.input &&
+                                  s.input.simulated,
+                              ) && "Simulated outage · "}
+                              {m.events.join(" · ")}
+                            </div>
                             {(m.display || m.lines).map((line, j) => (
                               <p key={j}>
                                 {line.citations.length === 1 &&
@@ -764,7 +783,7 @@ export function Workspace() {
                     <div className="label">Order context</div>
                     {context ? (
                       <>
-                        <h3>{context.id}</h3>
+                        <h3 className="order-id">{context.id}</h3>
                         <p>
                           {context.customer} · {context.tier}
                         </p>
@@ -832,7 +851,7 @@ export function Workspace() {
                             onClick={() => inspect(o)}
                           >
                             <span>
-                              {o.id}
+                              <span className="order-id">{o.id}</span>
                               <small>{o.item}</small>
                             </span>
                             {money(o.paid)}
@@ -887,9 +906,9 @@ export function Workspace() {
           {page === "Evaluations" && (
             <>
               <p className="quiet">
-                Current model · {data.model} · {data.status}
+                Current model · {data.provider} · {data.model} · {data.status}
               </p>
-              <Evaluations report={data.report} />
+              <Evaluations data={data} />
             </>
           )}
           {page === "Settings" && (
@@ -898,7 +917,10 @@ export function Workspace() {
               <section className="panel system">
                 <h2>Workspace</h2>
                 <div className="between">
-                  Inference model<b>{data.model}</b>
+                  Inference model
+                  <b>
+                    {data.provider} · {data.model}
+                  </b>
                 </div>
                 <div className="between">
                   Database<b>{data.database}</b>
@@ -961,3 +983,9 @@ export function Workspace() {
     </div>
   );
 }
+
+import "@fontsource-variable/manrope/index.css";
+import "@fontsource/cormorant-garamond/latin-600.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-600.css";
+import "./workspace.css";

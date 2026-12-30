@@ -10,6 +10,8 @@ import {
   Activity,
 } from "lucide-react";
 import {
+  api,
+  type Report,
   action,
   money,
   stamp,
@@ -102,7 +104,7 @@ export function Approval({
       busy={busy}
     >
       <div className="label">
-        {op.order_id} · {op.customer}
+        <span className="order-id">{op.order_id}</span> · {op.customer}
       </div>
       {op.state === "Declined" || op.state === "Superseded" ? (
         <dl className="amounts">
@@ -316,7 +318,11 @@ export function Overview({
             </div>
             <div className="between">
               Last evaluation{" "}
-              <b>{data.report ? stamp(data.report.at) : "No report"}</b>
+              <b>
+                {data.latest
+                  ? data.latest.state + " · " + stamp(data.latest.at)
+                  : "Not run"}
+              </b>
             </div>
           </section>
         </div>
@@ -591,63 +597,202 @@ export function Detail({
   );
 }
 
-export function Evaluations({ report: r }: { report: State["report"] }) {
-  if (!r) return <p>No evaluation report available.</p>;
+const active = (r?: Report) => r?.state === "Queued" || r?.state === "Running";
+
+export function Evaluations({ data }: { data: State }) {
+  const [runs, setRuns] = useState<Report[]>([]);
+  const [selected, select] = useState("");
+  const [busy, setBusy] = useState(true);
+  const [error, setError] = useState("");
+  const latest = runs[0];
+  const r =
+    selected === "archive"
+      ? data.report
+      : runs.find((x) => x.id === selected) || latest;
+
+  useEffect(() => {
+    let ignore = false;
+    api<Report[]>("evaluations")
+      .then((rows) => {
+        if (!ignore) setRuns(rows);
+      })
+      .catch((e) => setError(e.message))
+      .finally(() => setBusy(false));
+    return () => {
+      ignore = true;
+    };
+  }, []);
+  useEffect(() => {
+    if (!latest?.id || !active(latest) || error) return;
+    let ignore = false;
+    const timer = setTimeout(
+      async () => {
+        try {
+          const row = await api<Report>("evaluation-step", {
+            id: latest.id,
+            index: latest.overall.total,
+          });
+          if (!ignore) setRuns((old) => [row, ...old.slice(1)]);
+        } catch (e) {
+          if (!ignore) setError((e as Error).message);
+        }
+      },
+      latest.state === "Running" ? 1800 : 350,
+    );
+    return () => {
+      ignore = true;
+      clearTimeout(timer);
+    };
+  }, [latest, error]);
+  async function load(id?: string) {
+    setBusy(true);
+    try {
+      if (id !== "archive") {
+        const row = id
+          ? await api<Report>("evaluations?run=" + id)
+          : await api<Report>("evaluations", {});
+        setRuns((old) =>
+          id
+            ? old.map((x) => (x.id === id ? row : x))
+            : [row, ...old.filter((x) => x.id !== row.id)],
+        );
+      }
+      select(id || "");
+      setError("");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
     <>
-      <div className="title">
+      <div className="between title">
         <h1>Evaluations</h1>
+        <button
+          className="primary"
+          disabled={busy || active(latest)}
+          onClick={() => load()}
+        >
+          Run Evaluations
+        </button>
       </div>
-      <div className="panel results">
-        <div className="label">
-          Saved run · {stamp(r.at)} · {r.model}
-        </div>
-        <h2>
-          {r.overall.rate}% <em>passed</em>
-        </h2>
-        <p>
-          {r.overall.passed} of {r.overall.total} ticket checks · Isolated test
-          ledger
+      {error && (
+        <p role="alert">
+          {error}{" "}
+          <button onClick={() => location.reload()}>Reload status</button>
         </p>
-        {r.ticket_turn_latency?.p50_ms != null && (
-          <p className="quiet">
-            Agent time per ticket · p50 {r.ticket_turn_latency.p50_ms} ms · p95{" "}
-            {r.ticket_turn_latency.p95_ms} ms
-          </p>
-        )}
-      </div>
-      {Object.entries(r.groups).map(([name, stats]) => (
-        <section className="panel group" key={name}>
-          <div className="between">
-            <h3>{name}</h3>
-            <b>
-              {stats.passed}/{stats.total} · {stats.rate}%
-            </b>
+      )}
+      {(latest || data.report) && (
+        <select
+          aria-label="Evaluation history"
+          style={{ maxWidth: "100%" }}
+          value={selected || latest?.id || ""}
+          disabled={busy || active(latest)}
+          onChange={(e) => load(e.target.value)}
+        >
+          {!latest && (
+            <option value="" disabled>
+              Not run
+            </option>
+          )}
+          {runs.map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.model} · {stamp(x.at)} · {x.state}
+            </option>
+          ))}
+          {data.report && (
+            <option value="archive">
+              Historical CLI · {data.report.model} · {stamp(data.report.at)}
+            </option>
+          )}
+        </select>
+      )}
+      {!r ? (
+        <p>{busy ? "Loading runs…" : "Not run in this workspace."}</p>
+      ) : (
+        <>
+          <div className="panel results">
+            <div className="label">
+              {r.id ? r.state : "Historical CLI run"} ·{" "}
+              {r.provider || "Provider N/A"} · {r.model}
+              {(r.model !== data.model ||
+                (r.provider && r.provider !== data.provider)) &&
+                " · Earlier configuration"}
+            </div>
+            <p className="quiet">
+              Run {r.id || "N/A"} · Suite {r.suite || "N/A"}
+            </p>
+            <p>
+              Started {r.id ? r.at : "N/A"} · {r.id ? "Completed" : "Recorded"}{" "}
+              {r.id ? r.finished || "N/A" : r.at}
+            </p>
+            {r.error && <p role="alert">{r.error}</p>}
+            <h2>
+              {r.overall.rate == null ? "N/A" : r.overall.rate + "%"}{" "}
+              <em>passed</em>
+            </h2>
+            <p>
+              {r.overall.total} / {r.planned ?? r.overall.total} completed ·{" "}
+              {r.overall.passed} passed · {r.overall.total - r.overall.passed}{" "}
+              failed · Isolated SQLite
+            </p>
+            <p className="quiet">
+              Agent time per ticket · p50{" "}
+              {r.ticket_turn_latency?.p50_ms ?? "N/A"} ms · p95{" "}
+              {r.ticket_turn_latency?.p95_ms ?? "N/A"} ms
+            </p>
+            <p>
+              Tokens {r.total_tokens ?? "N/A"} · Estimated USD{" "}
+              {r.estimated_usd?.toFixed(6) ?? "N/A"}
+            </p>
+            {active(r) && (
+              <p role="status">
+                Running suite · Keep this page open to advance. Reopen within
+                two minutes to resume.
+              </p>
+            )}
           </div>
-          {r.cases
-            .filter((c) => c.group === name)
-            .map((c) => (
-              <details key={c.id}>
-                <summary>
-                  {c.input.join(" → ")}
-                  <b>{c.passed ? "Passed" : "Failed"}</b>
-                </summary>
-                {c.diagnostic && <p role="alert">{c.diagnostic}</p>}
-                <pre>
-                  {JSON.stringify(
-                    {
-                      expected: c.expected,
-                      actual: c.actual,
-                      execution: c.execution,
-                    },
-                    null,
-                    2,
-                  )}
-                </pre>
-              </details>
-            ))}
-        </section>
-      ))}
+          {Object.entries(r.groups).map(([name, stats]) => (
+            <section className="panel group" key={name}>
+              <div className="between">
+                <h3>{name}</h3>
+                <b>
+                  {stats.passed}/{stats.total} ·{" "}
+                  {stats.rate == null ? "N/A" : stats.rate + "%"}
+                </b>
+              </div>
+              {r.cases
+                .filter((c) => c.group === name)
+                .map((c) => (
+                  <details key={c.id}>
+                    <summary>
+                      {c.input.join(" → ")}
+                      <b>{c.passed ? "Passed" : "Failed"}</b>
+                    </summary>
+                    <p>
+                      Duration {c.duration_ms ?? "N/A"} ms · Tokens{" "}
+                      {c.total_tokens ?? "N/A"} · Estimated USD{" "}
+                      {c.estimated_usd ?? "N/A"}
+                    </p>
+                    {c.diagnostic && <p role="alert">{c.diagnostic}</p>}
+                    <pre>
+                      {JSON.stringify(
+                        {
+                          expected: c.expected,
+                          actual: c.actual,
+                          execution: c.execution,
+                        },
+                        null,
+                        2,
+                      )}
+                    </pre>
+                  </details>
+                ))}
+            </section>
+          ))}
+        </>
+      )}
     </>
   );
 }

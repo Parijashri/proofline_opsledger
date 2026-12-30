@@ -23,6 +23,7 @@ export function Trace({ steps }: { steps: TraceStep[] }) {
                 <summary>
                   {s.name} <b>{s.ms.toFixed(2)} ms</b>
                 </summary>
+                {s.request_id && <pre>Request {s.request_id}</pre>}
                 <div className="label">Input</div>
                 <pre>{JSON.stringify(s.input, null, 2)}</pre>
                 <div className="label">Output</div>

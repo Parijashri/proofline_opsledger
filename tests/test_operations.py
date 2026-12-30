@@ -26,7 +26,8 @@ def propose(i=3):
 def test_concurrent():
     req = propose()
     with ThreadPoolExecutor(6) as pool:
-        list(pool.map(lambda _: op.refund_executor("test", req), range(8)))
+        responses = list(pool.map(lambda _: op.refund_executor("test", req), range(8)))
+        assert all(r == responses[0] and r["state"] == "Reconciled" for r in responses)
     with db() as c:
         assert op.operation(c, "test", req.key)["state"] == "Reconciled"
         assert (

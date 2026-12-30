@@ -121,3 +121,13 @@ def test_estimate_carries_forward(monkeypatch):
     assert not b["proposal"] and b["decision"]["amount"] == 8995
     c = ask(monkeypatch, "PL-1001", a["chat"])
     assert not c["proposal"] and c["decision"]["amount"] == 12500
+
+
+@pytest.mark.parametrize(
+    "reference", ["first", "previous", "second", "unclear", "current"]
+)
+def test_no_guessed_payment_target(monkeypatch, reference):
+    a = ask(monkeypatch, "Compare PL-1007 with PL-1001", mode="compare")
+    b = ask(monkeypatch, "Refund it", a["chat"], reference=reference)
+    assert b["mode"] == "clarify" and not b["decision"] and not b["proposal"]
+    assert all(key in str(b["lines"]) for key in a["order_ids"])

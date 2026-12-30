@@ -77,7 +77,14 @@ test("three live cases, source, approval, persistence and ledger filters", async
   await page.getByLabel("Filter records").selectOption("Cancelled");
   await expect(page.locator("tbody tr")).toHaveCount(1);
   await page.getByRole("button", { name: "Evaluations", exact: true }).click();
+  await expect(page.getByText("Not run in this workspace.")).toBeVisible();
+  await page.getByRole("button", { name: "Run Evaluations" }).click();
+  await expect(page.locator("details").first()).toBeVisible();
+  await page.reload();
   await expect(page.locator("details")).toHaveCount(15);
+  await expect(page.locator(".results")).toContainText("15 / 15 completed");
+  await page.getByLabel("Evaluation history").selectOption("archive");
+  await expect(page.locator(".results")).toContainText("Historical CLI run");
   await page.locator("summary").first().click();
   await expect(page.locator("pre").first()).toBeVisible();
   await page.getByRole("button", { name: "Settings", exact: true }).click();

@@ -1,0 +1,40 @@
+.app {
+  --sans: "Manrope Variable", sans-serif;
+  --mono: "IBM Plex Mono", monospace;
+  font-family: var(--sans);
+}
+.app .mark {
+  color: var(--navy);
+  --sans: "Geist Variable", sans-serif;
+}
+.app .title h1,
+.app h1.title,
+.app .desk h1 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 600;
+}
+.app
+  :is(
+    pre,
+    code,
+    .order-id,
+    .summary b,
+    .decision strong,
+    .metrics strong,
+    td .plain,
+    .results .quiet,
+    .timeline,
+    .group summary b
+  ) {
+  font-family: var(--mono);
+}
+:root:not([data-mode="dark"]) .app {
+  color: #101c36;
+  --ink: #101c36;
+  --slate: #263653;
+  --secondary: #64748b;
+  --silver: #64748b;
+}
+:root:not([data-mode="dark"]) .app :is(h1, h2, h3, .metrics strong) {
+  color: #101c36;
+}
