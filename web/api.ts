@@ -67,7 +67,12 @@ export type Message = {
   decision: Decision | null;
   proposal: string | null;
 };
-type Score = { passed: number; total: number; rate: number };
+type Score = {
+  passed: number;
+  total: number;
+  rate: number | null;
+  errors?: number;
+};
 export type Report = {
   id?: string;
   provider?: string;
@@ -76,6 +81,12 @@ export type Report = {
   finished?: string;
   error?: string;
   planned?: number;
+  not_run?: number;
+  settlement_latency?: {
+    samples: number;
+    p50_ms: number | null;
+    p95_ms: number | null;
+  };
   total_tokens?: number;
   estimated_usd?: number;
   at: string;
@@ -92,6 +103,7 @@ export type Report = {
     execution?: object;
     passed: boolean;
     diagnostic?: string;
+    provider_error?: boolean;
     duration_ms?: number;
     total_tokens?: number;
     estimated_usd?: number;
@@ -114,6 +126,7 @@ export type State = {
   model: string;
   status: string;
   database: string;
+  policy_integrity?: boolean;
 };
 
 export async function api<T>(path: string, body?: object): Promise<T> {

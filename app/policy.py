@@ -1,5 +1,7 @@
 """Versioned sections. Search ranks text, while applicability comes from explicit cross-references."""
 
+import hashlib
+import json
 import math
 import re
 from dataclasses import asdict, dataclass
@@ -72,12 +74,34 @@ def load():
 DOCS = load()
 
 
+def corpus_digest():
+    payload = json.dumps(
+        {key: asdict(value) for key, value in DOCS.items()},
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def integrity_ok():
+    """Only reviewed policy content and precedence metadata may reach the planner."""
+    try:
+        expected = (ROOT / "policies" / "manifest.sha256").read_text().strip()
+        return corpus_digest() == expected
+    except OSError:
+        return False
+
+
 def active():
+    if not integrity_ok():
+        return []
     return [k for k, v in DOCS.items() if v.effective <= today().isoformat()]
 
 
 def evidence(ids):
-    return [asdict(DOCS[k]) for k in dict.fromkeys(ids) if k in active()]
+    allowed = set(active())
+    return [asdict(DOCS[k]) for k in dict.fromkeys(ids) if k in allowed]
 
 
 STOP = set(
@@ -123,6 +147,9 @@ ALIASES = {
 
 
 def tokens(q):
+    q = re.sub(r"\bsend (?:it|them|the item) back\b", "return", q, flags=re.I)
+    if re.search(r"\bhow long\b", q, re.I) and re.search(r"\breturn\b", q, re.I):
+        q += " window"
     return {
         ALIASES.get(w, w.removesuffix("s"))
         for w in re.findall(r"[a-z]+", q.lower())
@@ -136,10 +163,11 @@ def keyword_scores(q):
         terms.update(["dispatch", "delivery"])
     if "refund" in terms and re.search(r"\b14\b", q):
         terms.add("restocking")
+    allowed = set(active())
     index = {
         k: tokens(f"{s.name} {s.section} {s.text}")
         for k, s in DOCS.items()
-        if k in active()
+        if k in allowed
     }
     weights = {
         t: math.log(1 + len(index) / (1 + sum(t in v for v in index.values())))
@@ -162,6 +190,43 @@ def search(q):
     from app.retrieval import rank
 
     return [item["id"] for item in rank(q)]
+
+
+def topic_section(q):
+    """High-confidence topic/exception routing; unknown wording stays model-dependent.
+
+    This is a narrow relevance guard, not a general semantic entailment checker.
+    """
+    terms = tokens(q)
+    fee = bool(terms & {"fee", "restocking"}) or bool(
+        re.search(r"\b(?:full refund\b|100\s*%|deduction\b)", q, re.I)
+    )
+    if "return" in terms and terms & {"used", "unopened"} and not fee:
+        return "T1"
+    if "warranty" in terms and terms & {"coverage", "manufacturing", "window", "month"}:
+        return "W1"
+    if fee and "defective" in terms:
+        return "D1"
+    if fee and "enterprise" in terms:
+        return "A1"
+    if (
+        "eu" in terms
+        and "return" in terms
+        and not fee
+        and ("window" in terms or re.search(r"\b(?:how long|days|deadline)\b", q, re.I))
+    ):
+        return "E1"
+    if not terms & {"refund", "return", "cancel", "warranty", "defective"}:
+        if "tracking" in terms and terms & {"stall", "stalled", "missing", "stuck"}:
+            return "S2"
+        if terms & {"dispatch", "delivery", "shipment"} and (
+            terms & {"take", "sla", "target", "dispatch", "arrive", "window"}
+            or re.search(r"\b(?:how long|when|how soon)\b", q, re.I)
+        ):
+            return "S1"
+    if "restocking" in terms and not terms & {"enterprise", "defective", "eu"}:
+        return "R2"
+    return None
 
 
 def resolve(q, chosen):

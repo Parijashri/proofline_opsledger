@@ -75,6 +75,8 @@ def test_quota_stops_suite(monkeypatch):
     assert row["state"] == "Error" and "rate limit" in row["error"]
     assert "fixture-value" not in str(row)
     assert row["overall"]["passed"] == 0
+    assert row["overall"]["errors"] == 1 and row["not_run"] == 14
+    assert row["cases"][0]["ledger_before"] == row["cases"][0]["ledger_after"]
 
 
 def test_switch_and_unrelated_followup():

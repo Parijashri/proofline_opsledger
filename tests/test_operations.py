@@ -123,6 +123,13 @@ def test_two_proposals_one_order():
             )
         )
     assert sorted(states) == ["Completed", "Expired"]
+    with db() as c:
+        rows = c.execute(
+            "SELECT amount,receipt FROM refunds WHERE desk=? AND id=?",
+            ("test", req.order_id),
+        ).fetchall()
+        assert len(rows) == 1 and rows[0]["amount"] == req.amount == 6850
+        assert rows[0]["receipt"] in (req.key, key)
 
 
 def test_expired_request_cannot_post():
@@ -143,3 +150,44 @@ def test_expired_request_cannot_post():
             ).fetchone()[0]
             == "Preparing"
         )
+
+
+def test_cancel_without_shipment_transition_blocks_payment():
+    req = propose()
+    with db(True) as c:
+        c.execute("""CREATE TRIGGER prevent_cancel BEFORE UPDATE ON shipments
+                     WHEN NEW.status='Cancelled' BEGIN SELECT RAISE(IGNORE); END""")
+    result = op.refund_executor("test", req)
+    with db() as c:
+        assert (
+            c.execute(
+                "SELECT status FROM shipments WHERE id=?", (req.order_id,)
+            ).fetchone()[0]
+            == "Preparing"
+        )
+        assert not c.execute(
+            "SELECT 1 FROM refunds WHERE id=?", (req.order_id,)
+        ).fetchone()
+    assert result["state"] == "Escalated"
+
+
+def test_approval_waits_for_concurrent_hold():
+    from threading import Event
+
+    req = propose(2)
+    started = Event()
+
+    def approve():
+        started.set()
+        return op.refund_executor("test", req)
+
+    with ThreadPoolExecutor(1) as pool:
+        with db(True) as c:
+            c.execute("UPDATE orders SET hold=1 WHERE id=?", (req.order_id,))
+            submitted = pool.submit(approve)
+            assert started.wait(5)
+        assert submitted.result(timeout=15)["state"] == "Expired"
+    with db() as c:
+        assert not c.execute(
+            "SELECT 1 FROM refunds WHERE id=?", (req.order_id,)
+        ).fetchone()

@@ -464,7 +464,7 @@ export function Workspace() {
             <span>{page}</span>
           </div>
           <div className="row toolsbar">
-            <Library />
+            <Library trusted={data?.policy_integrity} />
             <button
               className="row find"
               aria-label={
@@ -611,6 +611,18 @@ export function Workspace() {
                               {m.trace?.some(
                                 (s) => s.name === "Rules routing",
                               ) && " · Deterministic fallback"}
+                              {m.trace?.some(
+                                (s) => s.name === "Model tool selection",
+                              ) &&
+                                " · " +
+                                  String(
+                                    (
+                                      m.trace.find(
+                                        (s) =>
+                                          s.name === "Model tool selection",
+                                      )?.input as { model?: string }
+                                    )?.model || "Model planner",
+                                  )}
                             </div>
                             <div className="tools">
                               {m.trace?.some(

@@ -100,7 +100,19 @@ def present(answer, plan, trace):
         return
     started = perf_counter()
     model.usage.set({})
-    accepted = supported(draft, [line["text"] for line in sources])
+    # A judge cannot authorize a new fact. Only a full verified sentence
+    # may be promoted above the complete answer.
+    matching = [
+        (sentence, line)
+        for line in sources
+        if line["citations"]
+        for sentence in re.split(r"(?<=[.!?])\s+", line["text"])
+        if draft == sentence
+        or (len(draft) > 20 and sentence.startswith(draft.rstrip(".") + ", "))
+    ]
+    accepted = bool(matching) and supported(matching[0][0], [matching[0][1]["text"]])
+    if answer["intent"] == "policy":
+        answer["display"] = lines
     step(
         trace,
         "Conversational wording check",
@@ -109,9 +121,5 @@ def present(answer, plan, trace):
         {"accepted": accepted, **model.usage.get()},
     )
     if accepted:
-        citations = {c["id"]: c for line in sources for c in line["citations"]}
-        lead = dict(text=draft, citations=list(citations.values()))
-        # Preserve verified figures and their inline references for all estimates.
-        answer["display"] = [lead] + (
-            lines if answer["decision"] else lines[len(sources) :]
-        )
+        lead = dict(text=matching[0][0], citations=matching[0][1]["citations"])
+        answer["display"] = [lead, *lines]

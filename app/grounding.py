@@ -3,11 +3,13 @@
 import re
 
 from app.domain import Check, Lookup, eligibility_engine, order_lookup
-from app.policy import active, evidence, resolve
+from app.policy import active, evidence, integrity_ok, resolve, topic_section
 
 
-def verify(c, desk, answer, plan, query, hits):
+def verify(c, desk, answer, plan, query, hits, question=None):
     """Only verbatim retrieved quotes or verified engine statements can be cited."""
+    if not integrity_ok():
+        return False
     lines = answer["lines"]
     cited = [ln for ln in lines if ln["citations"]]
     if any(
@@ -15,7 +17,8 @@ def verify(c, desk, answer, plan, query, hits):
     ):
         return False
     if answer["intent"] == "policy" and plan.evidence != "none":
-        if plan.evidence not in hits:
+        required = topic_section(question or query) or topic_section(query)
+        if plan.evidence not in hits or (required and plan.evidence != required):
             return False
         approved = resolve(query, plan.evidence)
         return bool(approved) and lines == [
@@ -63,8 +66,8 @@ def verify(c, desk, answer, plan, query, hits):
     )
 
 
-def enforce(c, desk, answer, plan, query, hits):
-    if verify(c, desk, answer, plan, query, hits):
+def enforce(c, desk, answer, plan, query, hits, question=None):
+    if verify(c, desk, answer, plan, query, hits, question):
         return True
     answer.update(
         decision=None,

@@ -61,3 +61,8 @@ CREATE TABLE IF NOT EXISTS evaluation_runs (
 CREATE UNIQUE INDEX IF NOT EXISTS evaluation_slot ON evaluation_runs ((1))
  WHERE state IN ('Queued','Running');
 CREATE INDEX IF NOT EXISTS evaluation_history ON evaluation_runs(desk,started);
+
+CREATE TABLE IF NOT EXISTS request_windows(
+ client_hash TEXT PRIMARY KEY, window_start BIGINT NOT NULL, hits INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS window_expiry ON request_windows(window_start);

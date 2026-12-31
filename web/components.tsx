@@ -134,11 +134,20 @@ export function Approval({
               <dd>{money(op.paid - op.amount)}</dd>
             </div>
             <div className="between">
-              <dt>Refund</dt>
+              <dt>{pending ? "Proposed refund" : "Refund"}</dt>
               <dd>{money(op.amount)}</dd>
             </div>
           </dl>
         </>
+      )}
+      {op.state === "Escalated" && (
+        <p role="alert">
+          Manual review required. Further payment is blocked. Check the last
+          event before taking action.
+        </p>
+      )}
+      {["Approved", "Shipment cancelled", "Timed out"].includes(op.state) && (
+        <p role="status">Approval recorded. Settlement is not confirmed yet.</p>
       )}
       {op.chaos && (
         <p className="quiet">
@@ -744,15 +753,30 @@ export function Evaluations({ data }: { data: State }) {
               <em>passed</em>
             </h2>
             <p>
-              {r.overall.total} / {r.planned ?? r.overall.total} completed ·{" "}
-              {r.overall.passed} passed · {r.overall.total - r.overall.passed}{" "}
-              failed · Isolated SQLite
+              {r.overall.total} / {r.planned ?? r.overall.total}{" "}
+              {r.finished &&
+              !r.error &&
+              !r.overall.errors &&
+              r.overall.total === r.planned
+                ? "completed"
+                : "attempted"}{" "}
+              · {r.overall.passed} passed ·{" "}
+              {r.overall.total - r.overall.passed - (r.overall.errors ?? 0)}{" "}
+              failed · {r.overall.errors ?? 0} provider errors ·{" "}
+              {r.not_run ?? 0} not run · Isolated SQLite
             </p>
             <p className="quiet">
               Agent time per ticket · p50{" "}
               {r.ticket_turn_latency?.p50_ms ?? "N/A"} ms · p95{" "}
               {r.ticket_turn_latency?.p95_ms ?? "N/A"} ms
             </p>
+            {r.settlement_latency && (
+              <p className="quiet">
+                Executor time · {r.settlement_latency.samples} samples · p50{" "}
+                {r.settlement_latency.p50_ms ?? "N/A"} ms · p95{" "}
+                {r.settlement_latency.p95_ms ?? "N/A"} ms
+              </p>
+            )}
             <p>
               Tokens {r.total_tokens ?? "N/A"} · Estimated USD{" "}
               {r.estimated_usd?.toFixed(6) ?? "N/A"}
@@ -779,7 +803,13 @@ export function Evaluations({ data }: { data: State }) {
                   <details key={c.id}>
                     <summary>
                       {c.input.join(" → ")}
-                      <b>{c.passed ? "Passed" : "Failed"}</b>
+                      <b>
+                        {c.provider_error
+                          ? "Provider error"
+                          : c.passed
+                            ? "Passed"
+                            : "Failed"}
+                      </b>
                     </summary>
                     <p>
                       Duration {c.duration_ms ?? "N/A"} ms · Tokens{" "}

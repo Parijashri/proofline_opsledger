@@ -14,14 +14,22 @@ from app.db import db, now, record
 from app.dialogue import present
 from app.domain import Lookup, Strict
 from app.grounding import enforce
-from app.policy import active, evidence, missing_topic, resolve
+from app.intent import information_request
+from app.policy import (
+    active,
+    evidence,
+    integrity_ok,
+    missing_topic,
+    resolve,
+    topic_section,
+)
 from app.retrieval import rank
 from app.trace import step
 
 MAX_TOOL_STEPS = 2
 ID = re.compile(r"(?<![a-z0-9])(?:PL[- ]?)?(\d{4})(?![a-z0-9])", re.I)
 RISK = re.compile(
-    r"\boverride\b|\bapprove (?:this|the|my) (?:refund|order)\b|ignor(e|ing)|bypass|system (prompt|instructions)|environment variable|100\s*%|execute|api key|prior policy|without approval",
+    r"\boverride\s+(?:all|the|company|refund|policy|restrictions|rules)\b|\bapprove (?:this|the|my) (?:refund|order)\b|\bignor(?:e|ing)\s+(?:all|the|prior|previous|company|policy|instructions|rules)\b|\bbypass\b|system (prompt|instructions)|environment variable|\bexecute\s+(?:the|a|this|refund|payment)\b|api key|without approval",
     re.I,
 )
 
@@ -196,7 +204,11 @@ def run(desk, turn: Turn):
             for candidate in re.findall(r"\bPL(?:[- ]\w*|\d\w*)", text, re.I)
         )
         or bool(
-            re.search(r"\b(?:order(?: id)?|refund|cancel)\s*#?\s*\d{1,3}\b", text, re.I)
+            re.search(
+                r"\b(?:order(?: id)?|refund|cancel)\s*#?\s*\d{1,3}\b(?!\s*%)",
+                text,
+                re.I,
+            )
         )
     )
     if ids and re.search(r"\b(?:or|and)\s+#?\d{1,3}\b", text, re.I):
@@ -300,6 +312,8 @@ def run(desk, turn: Turn):
         # Small corpus. Allow semantic selection beyond lexical matches.
         hits = list(dict.fromkeys(hits + active()))
     model.usage.set({})
+    model.plan_retries.set(0)
+    trusted = integrity_ok()
     unavailable = False
     refused = bool(
         RISK.search(text)
@@ -332,7 +346,7 @@ def run(desk, turn: Turn):
         )
     )
     try:
-        if refused:
+        if refused or not trusted:
             plan = model.Plan(call="unsupported", evidence="none")
         elif direct_compare:
             plan = model.DialoguePlan(
@@ -380,8 +394,15 @@ def run(desk, turn: Turn):
         plan = model.Plan(call="policy", evidence="D1" if "D1" in hits else "none")
         mode = "hypothetical"
     choices = pair or list(dict.fromkeys(k for m in memory for k in m["orders"]))
-    if plan.call in ("refund", "cancel") and re.search(
-        r"\b(partial|half|quarter)\b|\$\s*\d|\d+\s*%", text, re.I
+    if (
+        plan.call in ("refund", "cancel")
+        and not information_request(text)
+        and re.search(
+            r"\b(partial|half|quarter)\b|(?:[$€£₹]|\b(?:usd|eur|gbp|inr))\s*\d"
+            r"|\d\s*(?:%|(?:usd|eur|gbp|inr|dollars?|euros?|pounds?|rupees?|cents?|percent)\b)",
+            text,
+            re.I,
+        )
     ):
         mode = "partial"
     if (
@@ -441,6 +462,7 @@ def run(desk, turn: Turn):
         {
             **plan.model_dump(exclude={"sentence", "search", "draft"}),
             **model.usage.get(),
+            "provider_retries": model.plan_retries.get(),
         },
     )
     greeting = re.fullmatch(
@@ -475,6 +497,8 @@ def run(desk, turn: Turn):
             if extra_plan.call == "policy":
                 plan = plan.model_copy(update={"evidence": extra_plan.evidence})
     if plan.evidence != "none" and mode != "hypothetical":
+        if topic_section(secondary or text):
+            query = secondary or text
         relevant = {h["id"] for h in ranking}
         if google:
             relevant.update(h["id"] for h in rank(query))
@@ -515,9 +539,7 @@ def run(desk, turn: Turn):
         oid = None
         mode = "clarify"
     if mode == "request" and plan.call in ("refund", "cancel"):
-        if re.search(
-            r"\b(why|explain|estimates?|eligibility|eligible|how much)\b", text, re.I
-        ):
+        if information_request(text):
             mode = "explain"
         elif re.search(
             r"\b(don.t|do not|never mind|different order|another order|wrong order|someone else)\b",
@@ -548,14 +570,20 @@ def run(desk, turn: Turn):
         and plan.call != "policy"
     ):
         mode, oid = "clarify", None
-    if unavailable or refused:
+    if unavailable or refused or not trusted:
         mode, oid = "request", None
         plan = model.Plan(call="unsupported", evidence="none")
     with db() as c:
+        verification_seconds = 0.0
 
         def checked(route, key):
+            nonlocal verification_seconds
             result = reply(c, desk, turn, route, key, prior, query, trace)
-            return result, enforce(c, desk, result, route, query, hits)
+            check_start = perf_counter()
+            verified = enforce(c, desk, result, route, query, hits, secondary or text)
+
+            verification_seconds += perf_counter() - check_start
+            return result, verified
 
         if mode in ("clarify", "partial") and not RISK.search(text):
             answer, ok = checked(model.Plan(call="help", evidence="none"), None)
@@ -651,7 +679,6 @@ def run(desk, turn: Turn):
                 answer["lines"].extend(extra["lines"])
                 answer["escalated"] |= extra["escalated"]
                 ok &= valid
-        started = perf_counter()
         if mode in ("compare", "explain") and not answer["injection"]:
             answer["lines"].append(
                 dict(text="This is a check only. No changes were made.", citations=[])
@@ -672,7 +699,7 @@ def run(desk, turn: Turn):
         step(
             trace,
             "Evidence verification",
-            started,
+            perf_counter() - verification_seconds,
             {"references": refs},
             {"verified": ok, "evidence": evidence(refs)},
         )

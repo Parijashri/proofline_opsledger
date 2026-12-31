@@ -1,7 +1,8 @@
 """Conservative English routing when no inference provider is configured."""
 
 import re
-from app.policy import tokens
+from app.intent import information_request
+from app.policy import tokens, topic_section
 
 
 def route(text, context, hits):
@@ -41,6 +42,8 @@ def route(text, context, hits):
         or context.get("active_order")
         or re.search(r"\b(?:pl[- ]?)?\d{4}\b", q)
     )
+    if specific and information_request(q) and terms & {"refund", "credit", "cancel"}:
+        return plan("cancel" if "cancel" in terms else "refund", "explain")
     if (
         re.search(r"\b(prepare|start|request|issue)\b.*\brefund\b", q)
         and "cancel" not in terms
@@ -79,6 +82,9 @@ def route(text, context, hits):
     if specific and re.search(r"\b(check|inspect|find|pull up|switch to|show me)\b", q):
         return plan("order_lookup")
     if hits:
+        section = topic_section(q)
+        if section in hits:
+            return plan("policy", section=section)
         for topic, section in [
             ({"warranty"}, "W1"),
             ({"enterprise", "fee"}, "A1"),

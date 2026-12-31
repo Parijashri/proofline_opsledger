@@ -12,7 +12,7 @@ from pydantic import Field
 from app import model
 from app.db import db, evaluation_ledger, now
 from app.domain import Strict
-from evals.run import CASES, GROUPS, metrics, run_case
+from evals.run import CASES, GROUPS, metrics, run_case, settlement_metrics
 
 SUITE = hashlib.sha256(json.dumps(CASES).encode()).hexdigest()[:12]
 ACTIVE = ("Queued", "Running")
@@ -54,6 +54,7 @@ def report(row, detail=True):
         return dict(
             total=len(items),
             passed=passed,
+            errors=sum(bool(item.get("provider_error")) for item in items),
             rate=round(100 * passed / len(items), 1) if items else None,
         )
 
@@ -71,8 +72,10 @@ def report(row, detail=True):
         suite=row["suite"],
         error=row["error"],
         planned=len(CASES),
+        not_run=max(0, len(CASES) - len(cases)),
         overall=score(cases),
         ticket_turn_latency=metrics(cases),
+        settlement_latency=settlement_metrics(cases),
         total_tokens=usage("total_tokens"),
         estimated_usd=usage("estimated_usd"),
         groups={g: score([x for x in cases if x["group"] == g]) for g in GROUPS},

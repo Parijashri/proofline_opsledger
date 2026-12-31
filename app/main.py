@@ -5,7 +5,6 @@ import logging
 import os
 import secrets
 import time
-from collections import defaultdict, deque
 from threading import Lock
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
@@ -15,11 +14,11 @@ from fastapi.staticfiles import StaticFiles
 from app import agent, model, operations, evaluations
 from app.db import ORDER_SQL, ROOT, database_url, db, init, seed
 from app.domain import Order
+from app.policy import integrity_ok
 
 app = FastAPI(title="PROOFLINE OpsLedger", version="1.0")
 _lock = Lock()
 _ready = False
-_calls = defaultdict(deque)
 logger = logging.getLogger("opsledger")
 
 
@@ -68,11 +67,11 @@ async def boundaries(request: Request, call_next):
         if os.getenv("VERCEL") == "1"
         else ""
     )
+    incident = secrets.token_hex(12)
     try:
         response = await call_next(request)
     except Exception as exc:
         # Keep provider and database exception messages out of public responses.
-        incident = secrets.token_hex(5)
         logger.error(
             "Request %s failed on %s (%s)",
             incident,
@@ -85,6 +84,11 @@ async def boundaries(request: Request, call_next):
         )
     finally:
         model.oidc.reset(token)
+    response.headers["X-Request-ID"] = incident
+    if response.status_code >= 400:
+        logger.warning(
+            "Request %s %s status %d", incident, request.method, response.status_code
+        )
     response.headers.update(
         {
             "X-Content-Type-Options": "nosniff",
@@ -120,15 +124,29 @@ def limit(request):
         if os.getenv("VERCEL")
         else request.client.host
     )
-    with _lock:
-        bucket = _calls[ip]
-        while bucket and bucket[0] < time.monotonic() - 60:
-            bucket.popleft()
-        if len(bucket) >= 30:
-            raise HTTPException(
-                429, "Too many requests. Please try again in one minute."
-            )
-        bucket.append(time.monotonic())
+    ensure_db()
+    client = hashlib.sha256((ip or "unknown").encode()).hexdigest()
+    minute = int(time.time()) // 60
+    with db(True) as c:
+        c.execute("DELETE FROM request_windows WHERE window_start < ?", (minute - 1,))
+        result = c.execute(
+            """
+            INSERT INTO request_windows(client_hash,window_start,hits) VALUES(?,?,1)
+            ON CONFLICT(client_hash) DO UPDATE SET
+              hits=CASE WHEN request_windows.window_start < excluded.window_start THEN 1
+                   ELSE request_windows.hits + 1 END,
+              window_start=excluded.window_start
+            WHERE request_windows.window_start < excluded.window_start OR request_windows.hits < 30
+            RETURNING hits
+        """,
+            (client, minute),
+        ).fetchone()
+    if result is None:
+        raise HTTPException(
+            429,
+            "Too many requests. Please try again in one minute.",
+            headers={"Retry-After": str(60 - int(time.time()) % 60)},
+        )
 
 
 @app.post("/api/session")
@@ -241,6 +259,7 @@ def state(desk=Depends(operator)):
         model=model.config()[1],
         status="Configured" if model.config()[2] else "Rules only",
         database="PostgreSQL" if database_url() else "SQLite",
+        policy_integrity=integrity_ok(),
     )
 
 
@@ -288,7 +307,12 @@ def advance(body: evaluations.Advance, desk=Depends(operator)):
 @app.get("/api/health")
 def health():
     ensure_db()
-    return {"database": "ready", "model_configured": bool(model.config()[2])}
+    return {
+        "database": "ready",
+        "model_configured": bool(model.config()[2]),
+        "policy_integrity": integrity_ok(),
+        "revision": os.getenv("VERCEL_GIT_COMMIT_SHA") or None,
+    }
 
 
 if (ROOT / "dist").is_dir():

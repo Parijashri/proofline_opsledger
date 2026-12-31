@@ -19,13 +19,15 @@ const policies = Object.entries(
         : "All regions and tiers · See section conditions";
   return { name: name.slice(2), date, scope, body: body.join("\n").trim() };
 });
-export function Library() {
+export function Library({ trusted }: { trusted?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [q, set] = useState("");
   const matches = policies.filter((p) =>
     Object.values(p).join(" ").toLowerCase().includes(q.trim().toLowerCase()),
   );
+  if (trusted === false)
+    return <p role="alert">Policy review required · Refunds blocked</p>;
   return (
     <>
       <button

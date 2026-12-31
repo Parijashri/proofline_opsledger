@@ -5,13 +5,14 @@ import logging
 from decimal import Decimal, InvalidOperation
 import os
 import re
+import time
 from contextvars import ContextVar
 from typing import Literal
 
 import httpx
 
 from app.domain import Strict
-from app.policy import DOCS
+from app.policy import DOCS, active, integrity_ok
 
 
 class Unavailable(Exception):
@@ -26,6 +27,23 @@ class Unavailable(Exception):
 
 
 case_mode = ContextVar("evaluation_budget", default=False)
+plan_retries = ContextVar("plan_retries", default=0)
+
+
+def post_plan(url, **kwargs):
+    response = httpx.post(url, **kwargs)
+    if response.status_code == 429:
+        # Only a short, explicit server-provided delay fits the case budget.
+        try:
+            delay = float(response.headers.get("Retry-After", ""))
+        except ValueError:
+            delay = -1
+        if 0 <= delay <= 2:
+            time.sleep(delay)
+            plan_retries.set(plan_retries.get() + 1)
+            kwargs["timeout"] = httpx.Timeout(8, connect=3)
+            response = httpx.post(url, **kwargs)
+    return response
 
 
 class Plan(Strict):
@@ -123,6 +141,10 @@ def config():
 
 
 def infer(text, context, hits):
+    if not integrity_ok():
+        raise Unavailable()
+    allowed = set(active())
+    hits = [key for key in hits if key in allowed]
     url, model, key = config()
     if url == "rules":
         from app.offline import route
@@ -156,7 +178,7 @@ def infer(text, context, hits):
         if not re.fullmatch(r"gemini-[a-z0-9.-]+", model):
             raise Unavailable()
         try:
-            response = httpx.post(
+            response = post_plan(
                 f"{GOOGLE}/{model}:generateContent",
                 headers={"x-goog-api-key": key},
                 json={
@@ -236,7 +258,7 @@ def infer(text, context, hits):
             parallel_tool_calls=False,
         )
     try:
-        r = httpx.post(
+        r = post_plan(
             url + "/chat/completions",
             headers={"Authorization": "Bearer " + key},
             json=payload,

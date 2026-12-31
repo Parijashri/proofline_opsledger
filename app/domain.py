@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.db import ORDER_SQL, today
+from app.policy import DOCS
 
 OrderID = Annotated[str, Field(pattern=r"^PL-[0-9]{4}$")]
 Action = Literal["refund", "cancel"]
@@ -65,7 +66,14 @@ def eligibility_engine(req: Check, as_of: date | None = None) -> Decision:
 
     def decide(reason, rule, *refs, amount=0):
         if not set(refs).issubset(req.policy_ids):
-            raise ValueError("Applicable policy evidence missing")
+            return Decision(
+                eligible=False,
+                amount=0,
+                rule="Evidence unavailable",
+                refs=[],
+                explanation="Applicable policy evidence is unavailable.",
+                rejection="Manual review required.",
+            )
         return Decision(
             eligible=amount > 0,
             amount=amount,
@@ -117,8 +125,13 @@ def eligibility_engine(req: Check, as_of: date | None = None) -> Decision:
         return decide(
             "A used, non-defective item cannot be returned.", "Condition", "T1"
         )
-    window = 45 if o.region == "EU" else 30
-    refs = ["R1"] + (["E1"] if o.region == "EU" else [])
+
+    def effective(section):
+        return day >= date.fromisoformat(DOCS[section].effective)
+
+    regional = o.region == "EU" and effective("E1")
+    window = 45 if regional else 30
+    refs = ["R1"] + (["E1"] if regional else [])
     if age > window:
         return decide(
             f"Delivery was {age} days ago, outside the {window}-day window.",
@@ -133,7 +146,7 @@ def eligibility_engine(req: Check, as_of: date | None = None) -> Decision:
             *refs,
             amount=o.paid,
         )
-    if o.condition == "Defective" and day >= date(2025, 7, 1):
+    if o.condition == "Defective" and effective("D1"):
         return decide(
             "The dated defect waiver removes the restocking fee.",
             "Defect addendum",
@@ -141,7 +154,7 @@ def eligibility_engine(req: Check, as_of: date | None = None) -> Decision:
             "D1",
             amount=o.paid,
         )
-    if o.tier == "Enterprise":
+    if o.tier == "Enterprise" and effective("A1"):
         return decide(
             f"Your Enterprise account waives the restocking fee, even though your order arrived {age} days ago.",
             "Tier waiver",

@@ -20,7 +20,7 @@ from app.domain import (
     eligibility_engine,
     order_lookup,
 )
-from app.policy import active, evidence
+from app.policy import active, evidence, integrity_ok
 from app.trace import step
 
 TRANSIENT = "PL-1002"
@@ -54,6 +54,16 @@ class Outcome(Strict):
 
 
 def analyze(order, action):
+    if not integrity_ok():
+        reason = "Policy evidence needs review. No refund can be approved."
+        return Decision(
+            eligible=False,
+            amount=0,
+            explanation=reason,
+            rule="Policy integrity",
+            refs=[],
+            rejection=reason,
+        )
     return eligibility_engine(Check(order=order, action=action, policy_ids=active()))
 
 
@@ -165,10 +175,17 @@ def recover_one(c, op, declined=False):
             "Verified the posted refund by its original key. No second charge was issued.",
         )
     if declined and op["state"] == "Shipment cancelled":
-        c.execute(
+        restored = c.execute(
             "UPDATE shipments SET status='Preparing' WHERE desk=? AND id=? AND status='Cancelled'",
             (op["desk"], op["id"]),
         )
+        if restored.rowcount != 1:
+            return move(
+                c,
+                op,
+                "Escalated",
+                "Payment declined. Dispatch restoration failed. Manual review required.",
+            )
         return move(
             c,
             op,
@@ -290,10 +307,19 @@ def _settle(desk: str, req: Execute) -> dict:
             c, op, "Approved", "Human approval recorded. Eligibility verified again."
         )
         if req.action == "cancel":
-            c.execute(
-                "UPDATE shipments SET status='Cancelled' WHERE desk=? AND id=?",
+            changed = c.execute(
+                "UPDATE shipments SET status='Cancelled' WHERE desk=? AND id=? AND status='Preparing'",
                 (desk, o.id),
             )
+            if changed.rowcount != 1:
+                return public(
+                    move(
+                        c,
+                        op,
+                        "Escalated",
+                        "Shipment cancellation could not be verified. No payment attempted. Manual review required.",
+                    )
+                )
             op = move(
                 c, op, "Shipment cancelled", "Shipment cancelled. Refund pending."
             )
@@ -304,7 +330,16 @@ def _settle(desk: str, req: Execute) -> dict:
                 return public(op)
             # Rehydrate the pre-cancellation state for this exact authorized operation.
             latest = order_lookup(c, desk, Lookup(order_id=req.order_id))
-            if op["state"] == "Shipment cancelled" and latest.status == "Cancelled":
+            if op["state"] == "Shipment cancelled":
+                if latest.status != "Cancelled":
+                    return public(
+                        move(
+                            c,
+                            op,
+                            "Escalated",
+                            "Shipment changed after cancellation. No payment attempted. Manual review required.",
+                        )
+                    )
                 latest = latest.model_copy(update={"status": "Preparing"})
             check = analyze(latest, req.action)
             if not check.eligible or snapshot(latest, check) != op["snapshot"]:
