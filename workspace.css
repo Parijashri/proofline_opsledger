@@ -1,0 +1,399 @@
+/* The public edition keeps its own palette and typography. */
+.app {
+  --sans: "Geist Variable", system-ui, sans-serif;
+  --mono: "Geist Mono Variable", monospace;
+  --display: var(--sans);
+  --ivory: #f6f8fb;
+  --white: #fff;
+  --surface: #eff3f8;
+  --light: #e9eef5;
+  --line: #dfe5ee;
+  --navy: #152137;
+  --ink: var(--navy);
+  --slate: #44536a;
+  --secondary: #586880;
+  --silver: var(--secondary);
+  --blue: #154fb9;
+  --selection: #eaf1ff;
+  --amber: #925100;
+  --radius: 12px;
+  --shadow: 0 1px 3px #182a4808;
+  font-family: var(--sans);
+  color: var(--ink);
+}
+[data-mode="dark"] .app {
+  --ivory: #0e131c;
+  --white: #161d29;
+  --surface: #202939;
+  --light: #293346;
+  --line: #303c50;
+  --navy: #f1f5fc;
+  --slate: #c1cbdb;
+  --secondary: #a4b3c9;
+  --blue: #96bdff;
+  --selection: #20365a;
+  --amber: #ffc478;
+}
+.app :is(.desk, .side) {
+  background: var(--ivory);
+}
+.app .side {
+  border-right: 1px solid var(--line);
+}
+.app .side nav button {
+  border-radius: 8px;
+  padding-block: 10px;
+  font-weight: 500;
+  color: var(--slate);
+}
+.app .side nav button:hover {
+  background: var(--light);
+}
+.app .side nav button[aria-current] {
+  background: var(--selection);
+  color: var(--blue);
+  font-weight: 620;
+  box-shadow: none;
+}
+.app .side nav svg {
+  stroke-width: 1.75;
+}
+.app :is(.sidehead, .label, th) {
+  font: 600 11px/1.45 var(--sans);
+  letter-spacing: 0.075em;
+  color: var(--secondary);
+  text-transform: uppercase;
+}
+.app .desk h1,
+.app .title h1,
+.app h1.title {
+  font: 610 clamp(23px, 2.1vw, 30px)/1.2 var(--sans);
+  letter-spacing: -0.04em;
+}
+.app .panel h2 {
+  font: 600 17px/1.35 var(--sans);
+  letter-spacing: -0.025em;
+}
+.app :is(.chatpanel, .panel, .metrics, .tablebox, .bar) {
+  background: var(--white);
+  border-color: var(--line);
+}
+.app :is(.primary, .composer button) {
+  background: #154fb9;
+  color: white;
+  border-color: transparent;
+  border-radius: 9px;
+}
+.app :is(.primary, .composer button):enabled:hover {
+  background: #103f98;
+}
+.app :is(.find, .lookup, .filters label, .filters select, .secondary) {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--slate);
+}
+.app :is(.find, .lookup, .secondary):enabled:hover {
+  background: var(--surface);
+}
+.app :focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.app .toggle[aria-checked="true"] {
+  color: var(--amber);
+}
+.app .toggle[aria-checked="true"] span {
+  background: var(--amber);
+}
+.app .chaos-burst {
+  display: none;
+}
+
+/* Ticket desk */
+.app .support .welcome {
+  max-width: 540px;
+  margin: clamp(0px, 10vh - 74px, 48px) auto 0;
+}
+.app .sky-note {
+  display: flow-root;
+}
+.app .sky-note .micro {
+  font: 500 11px/1.5 var(--mono);
+  color: var(--blue);
+  overflow-wrap: anywhere;
+}
+.app .sky-note .parcel {
+  width: clamp(54px, 6vw, 78px);
+  transform: none;
+}
+.app .support .welcome h2 {
+  font: 610 clamp(27px, 2.6vw, 38px)/1.15 var(--sans);
+  letter-spacing: -0.047em;
+  margin: 10px 0 8px;
+}
+.app .welcome em {
+  color: var(--blue);
+  font-style: normal;
+}
+.app .welcome p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--slate);
+  margin: 0;
+}
+.app .support .welcome .label {
+  margin-top: 22px;
+}
+.app .support .welcome .scenario {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  gap: 12px;
+  box-shadow: none;
+}
+.app .support .welcome .scenario > svg:first-child {
+  color: var(--blue);
+  background: var(--selection);
+  border-radius: 8px;
+}
+.app .welcome .scenario svg:last-child {
+  color: var(--secondary);
+}
+.app .support .scenario:enabled:hover {
+  translate: none;
+  background: var(--ivory);
+  border-color: var(--blue);
+  box-shadow: none;
+}
+.app .composer {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #172b4e0a;
+}
+.app :is(.composer, .filters label):focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--selection);
+}
+.app .question {
+  background: var(--selection);
+  color: var(--ink);
+  border-radius: 12px 12px 3px 12px;
+}
+.app .answer {
+  line-height: 1.65;
+}
+.app .decision {
+  border-left: 3px solid var(--ok);
+  border-radius: 8px;
+}
+.app :is(.order-id, .trace-link) {
+  color: var(--blue);
+}
+.app
+  :is(
+    pre,
+    code,
+    .order-id,
+    .summary b,
+    td .plain,
+    .timeline,
+    .group summary b
+  ) {
+  font-family: var(--mono);
+}
+
+/* Ledger and overview */
+.app .metrics button {
+  background: var(--white);
+}
+.app .metrics button strong {
+  font: 580 clamp(26px, 2.6vw, 38px)/1.15 var(--sans);
+  letter-spacing: -0.04em;
+  margin-top: 10px;
+}
+.app th {
+  background: var(--ivory);
+}
+.app :is(.metrics button, .entry, tbody tr, .orderpick):hover {
+  background: var(--selection);
+}
+.app :is(td, .amount, .metrics, .decision) {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px), (max-height: 750px) {
+  .app .support .welcome {
+    margin-top: 0;
+  }
+  .app .support .welcome .label {
+    margin-top: 14px;
+  }
+  .app .support .welcome .scenario {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .app .welcome p {
+    font-size: 13px;
+  }
+}
+
+/* Carry the cover illustration through to the ticket desk and overview. */
+.app {
+  --sky-art:
+    linear-gradient(96deg, #092859f7 0%, #103f89d9 44%, #2059a308 96%),
+    url("./sky.webp") center 54% / cover;
+  --headline: "Instrument Serif", Georgia, serif;
+}
+.app .desk {
+  min-height: 100dvh;
+  background: linear-gradient(155deg, var(--selection), var(--ivory) 48%);
+}
+.app .side {
+  background: var(--white);
+}
+.app .side nav button[aria-current] {
+  box-shadow: inset 3px 0 var(--blue);
+}
+.app .support .welcome {
+  max-width: 710px;
+  margin: 0 auto;
+}
+.app .sky-note {
+  background: var(--sky-art), #103f89;
+  color: white;
+  border-radius: 12px;
+  padding: clamp(20px, 2.3vw, 36px);
+}
+.app .sky-note .micro {
+  color: #e1efff;
+  letter-spacing: 0.05em;
+}
+.app .support .sky-note h2 {
+  color: white;
+  font: 400 clamp(42px, 4vw, 64px)/1.04 var(--headline);
+  letter-spacing: -0.022em;
+  margin: 14px 0 10px;
+}
+.app .sky-note em {
+  color: #ffe197;
+  font-style: italic;
+}
+.app .sky-note p {
+  color: white;
+  max-width: min(70%, 44ch);
+  text-shadow: 0 1px 3px #12315e;
+}
+.app .sky-note .parcel {
+  width: clamp(66px, 8vw, 118px);
+  transform: rotate(8deg);
+  margin-top: 3%;
+  filter: drop-shadow(0 6px 8px #10285633);
+}
+.app .support .welcome .label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 24px 0 14px;
+}
+.app .support .welcome .label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.app .support .welcome .scenario {
+  padding: 13px 16px;
+}
+.app .support .welcome .scenario:nth-child(2) > svg:first-child {
+  background: #fff2d8;
+  color: #8c550e;
+}
+.app .support .welcome .scenario:nth-child(3) > svg:first-child {
+  background: #e1f5ef;
+  color: #156856;
+}
+.app .context .panel:first-child {
+  border-top: 3px solid var(--blue);
+}
+.app .context .orderpick:hover {
+  box-shadow: 0 0 0 5px var(--selection);
+}
+.app .content:has(> .metrics) {
+  padding-top: 24px;
+}
+.app .title:has(+ .metrics) {
+  background: var(--sky-art), #103f89;
+  padding: 22px 24px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  margin: 0;
+}
+.app .title:has(+ .metrics) h1 {
+  color: white;
+  font: 400 46px/1.1 var(--headline);
+  letter-spacing: -0.02em;
+}
+.app .title:has(+ .metrics) .primary {
+  color: #11396e;
+  background: white;
+}
+.app .title:has(+ .metrics) .primary:hover {
+  background: #eaf2ff;
+}
+.app .metrics {
+  border-radius: 0 0 var(--radius) var(--radius);
+  gap: 0;
+}
+.app .metrics button strong {
+  color: var(--blue);
+}
+.app .overview .panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.app .overview .panel h2::before {
+  content: "";
+  width: 4px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--blue);
+}
+@media (max-width: 760px), (max-height: 790px) {
+  .app .sky-note {
+    padding: 16px;
+  }
+  .app .support .sky-note h2 {
+    font-size: 38px;
+    margin: 8px 0;
+  }
+  .app .sky-note p {
+    font-size: 13px;
+    line-height: 1.45;
+    max-width: 40ch;
+  }
+  .app .sky-note .parcel {
+    width: 56px;
+  }
+  .app .support .welcome .label {
+    margin: 16px 0 10px;
+  }
+  .app .support .welcome .scenario {
+    padding: 8px 10px;
+  }
+  .app .title:has(+ .metrics) {
+    padding: 16px;
+  }
+  .app .title:has(+ .metrics) h1 {
+    font-size: 34px;
+  }
+}
+@media (max-width: 760px) {
+  .app .sky-note {
+    background-image:
+      linear-gradient(60deg, #092859f7 5%, #103f89d9 58%, #2059a31a),
+      url("./sky.webp");
+  }
+  .app .sky-note .micro {
+    font-size: 10px;
+  }
+}
