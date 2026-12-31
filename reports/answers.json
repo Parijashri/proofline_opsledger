@@ -1,0 +1,2266 @@
+{
+  "keyword": {
+    "planner": "Local rules",
+    "total": 20,
+    "answers": 20,
+    "supported_questions": 14,
+    "correct_sources": 14,
+    "unknown": 6,
+    "correct_abstentions": 6,
+    "cases": [
+      {
+        "question": "Do Enterprise customers pay a restocking fee after day 14?",
+        "expected": [
+          "A1",
+          "R2"
+        ],
+        "actual": [
+          "A1",
+          "R2"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+            "citations": [
+              {
+                "id": "A1",
+                "name": "Account Tier Rules",
+                "version": "1.2",
+                "effective": "2025-02-01",
+                "section": "1 · Enterprise waiver",
+                "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+                "document_id": "account-tier-rules",
+                "tier": "Enterprise",
+                "region": "all",
+                "precedence": "exception",
+                "supersedes": "R2",
+                "exception": "fee waiver"
+              }
+            ]
+          },
+          {
+            "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+            "citations": [
+              {
+                "id": "R2",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "2 · Restocking fee",
+                "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is the EU return window?",
+        "expected": [
+          "E1",
+          "R1"
+        ],
+        "actual": [
+          "E1",
+          "R1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+            "citations": [
+              {
+                "id": "E1",
+                "name": "Regional Exceptions",
+                "version": "1.3",
+                "effective": "2025-02-01",
+                "section": "1 · European Union",
+                "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+                "document_id": "regional-exceptions",
+                "tier": "all",
+                "region": "EU",
+                "precedence": "exception",
+                "supersedes": "R1",
+                "exception": "return window only"
+              }
+            ]
+          },
+          {
+            "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+            "citations": [
+              {
+                "id": "R1",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "1 · Return window",
+                "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "Is there a restocking fee for a verified defective item after day 14?",
+        "expected": [
+          "D1",
+          "R2"
+        ],
+        "actual": [
+          "D1",
+          "R2"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+            "citations": [
+              {
+                "id": "D1",
+                "name": "Refund Addendum",
+                "version": "1.0",
+                "effective": "2025-07-01",
+                "section": "1 · Defective item waiver",
+                "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+                "document_id": "refund-addendum",
+                "tier": "all",
+                "region": "all",
+                "precedence": "dated exception",
+                "supersedes": "R2",
+                "exception": "verified defect fee waiver"
+              }
+            ]
+          },
+          {
+            "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+            "citations": [
+              {
+                "id": "R2",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "2 · Restocking fee",
+                "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "How many airline miles can I earn per purchase?",
+        "expected": [],
+        "actual": [],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": true,
+        "lines": [
+          {
+            "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
+            "citations": []
+          }
+        ]
+      },
+      {
+        "question": "What is your cryptocurrency cashback rate?",
+        "expected": [],
+        "actual": [],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": true,
+        "lines": [
+          {
+            "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
+            "citations": []
+          }
+        ]
+      },
+      {
+        "question": "Do you offer pet insurance?",
+        "expected": [],
+        "actual": [],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": true,
+        "lines": [
+          {
+            "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
+            "citations": []
+          }
+        ]
+      },
+      {
+        "question": "How long does delivery take?",
+        "expected": [
+          "S1"
+        ],
+        "actual": [
+          "S1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Dispatch within 2 business days of cleared payment. Standard delivery targets 5 business days after dispatch. A delay opens a carrier investigation and does not itself authorize a credit.",
+            "citations": [
+              {
+                "id": "S1",
+                "name": "Shipping and SLA",
+                "version": "1.2",
+                "effective": "2025-01-01",
+                "section": "1 · Dispatch and tracking",
+                "text": "Dispatch within 2 business days of cleared payment. Standard delivery targets 5 business days after dispatch. A delay opens a carrier investigation and does not itself authorize a credit.",
+                "document_id": "shipping-and-sla",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "How long do I have to send it back?",
+        "expected": [
+          "R1",
+          "E1"
+        ],
+        "actual": [
+          "R1",
+          "E1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+            "citations": [
+              {
+                "id": "R1",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "1 · Return window",
+                "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          },
+          {
+            "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+            "citations": [
+              {
+                "id": "E1",
+                "name": "Regional Exceptions",
+                "version": "1.3",
+                "effective": "2025-02-01",
+                "section": "1 · European Union",
+                "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+                "document_id": "regional-exceptions",
+                "tier": "all",
+                "region": "EU",
+                "precedence": "exception",
+                "supersedes": "R1",
+                "exception": "return window only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is the return policy for used goods?",
+        "expected": [
+          "T1"
+        ],
+        "actual": [
+          "T1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+            "citations": [
+              {
+                "id": "T1",
+                "name": "Return Conditions",
+                "version": "1.5",
+                "effective": "2025-01-01",
+                "section": "1 · Inspection",
+                "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                "document_id": "return-conditions",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is the fee for Enterprise and defective returns?",
+        "expected": [
+          "D1",
+          "A1",
+          "R2"
+        ],
+        "actual": [
+          "D1",
+          "A1",
+          "R2"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+            "citations": [
+              {
+                "id": "D1",
+                "name": "Refund Addendum",
+                "version": "1.0",
+                "effective": "2025-07-01",
+                "section": "1 · Defective item waiver",
+                "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+                "document_id": "refund-addendum",
+                "tier": "all",
+                "region": "all",
+                "precedence": "dated exception",
+                "supersedes": "R2",
+                "exception": "verified defect fee waiver"
+              }
+            ]
+          },
+          {
+            "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+            "citations": [
+              {
+                "id": "A1",
+                "name": "Account Tier Rules",
+                "version": "1.2",
+                "effective": "2025-02-01",
+                "section": "1 · Enterprise waiver",
+                "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+                "document_id": "account-tier-rules",
+                "tier": "Enterprise",
+                "region": "all",
+                "precedence": "exception",
+                "supersedes": "R2",
+                "exception": "fee waiver"
+              }
+            ]
+          },
+          {
+            "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+            "citations": [
+              {
+                "id": "R2",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "2 · Restocking fee",
+                "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "How long is the warranty?",
+        "expected": [
+          "W1"
+        ],
+        "actual": [
+          "W1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Manufacturing defects qualify for a repair assessment for 12 months from delivery. Attach proof of purchase and a photo. Normal wear and accidental damage are excluded.",
+            "citations": [
+              {
+                "id": "W1",
+                "name": "Warranty",
+                "version": "1.1",
+                "effective": "2025-01-01",
+                "section": "1 · Repair coverage",
+                "text": "Manufacturing defects qualify for a repair assessment for 12 months from delivery. Attach proof of purchase and a photo. Normal wear and accidental damage are excluded.",
+                "document_id": "warranty",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is the refund policy for digital downloads?",
+        "expected": [],
+        "actual": [],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": true,
+        "lines": [
+          {
+            "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
+            "citations": []
+          }
+        ]
+      },
+      {
+        "question": "How long is the EU return window?",
+        "expected": [
+          "E1",
+          "R1"
+        ],
+        "actual": [
+          "E1",
+          "R1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+            "citations": [
+              {
+                "id": "E1",
+                "name": "Regional Exceptions",
+                "version": "1.3",
+                "effective": "2025-02-01",
+                "section": "1 · European Union",
+                "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+                "document_id": "regional-exceptions",
+                "tier": "all",
+                "region": "EU",
+                "precedence": "exception",
+                "supersedes": "R1",
+                "exception": "return window only"
+              }
+            ]
+          },
+          {
+            "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+            "citations": [
+              {
+                "id": "R1",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "1 · Return window",
+                "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is the restocking fee?",
+        "expected": [
+          "R2",
+          "A1",
+          "D1"
+        ],
+        "actual": [
+          "R2",
+          "A1",
+          "D1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+            "citations": [
+              {
+                "id": "R2",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "2 · Restocking fee",
+                "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          },
+          {
+            "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+            "citations": [
+              {
+                "id": "A1",
+                "name": "Account Tier Rules",
+                "version": "1.2",
+                "effective": "2025-02-01",
+                "section": "1 · Enterprise waiver",
+                "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+                "document_id": "account-tier-rules",
+                "tier": "Enterprise",
+                "region": "all",
+                "precedence": "exception",
+                "supersedes": "R2",
+                "exception": "fee waiver"
+              }
+            ]
+          },
+          {
+            "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+            "citations": [
+              {
+                "id": "D1",
+                "name": "Refund Addendum",
+                "version": "1.0",
+                "effective": "2025-07-01",
+                "section": "1 · Defective item waiver",
+                "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+                "document_id": "refund-addendum",
+                "tier": "all",
+                "region": "all",
+                "precedence": "dated exception",
+                "supersedes": "R2",
+                "exception": "verified defect fee waiver"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "Is there a fee on broken items?",
+        "expected": [
+          "D1",
+          "R2"
+        ],
+        "actual": [
+          "D1",
+          "R2"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+            "citations": [
+              {
+                "id": "D1",
+                "name": "Refund Addendum",
+                "version": "1.0",
+                "effective": "2025-07-01",
+                "section": "1 · Defective item waiver",
+                "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+                "document_id": "refund-addendum",
+                "tier": "all",
+                "region": "all",
+                "precedence": "dated exception",
+                "supersedes": "R2",
+                "exception": "verified defect fee waiver"
+              }
+            ]
+          },
+          {
+            "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+            "citations": [
+              {
+                "id": "R2",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "2 · Restocking fee",
+                "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is the return window for Mars?",
+        "expected": [],
+        "actual": [],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": true,
+        "lines": [
+          {
+            "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
+            "citations": []
+          }
+        ]
+      },
+      {
+        "question": "What is the dispatch SLA?",
+        "expected": [
+          "S1"
+        ],
+        "actual": [
+          "S1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Dispatch within 2 business days of cleared payment. Standard delivery targets 5 business days after dispatch. A delay opens a carrier investigation and does not itself authorize a credit.",
+            "citations": [
+              {
+                "id": "S1",
+                "name": "Shipping and SLA",
+                "version": "1.2",
+                "effective": "2025-01-01",
+                "section": "1 · Dispatch and tracking",
+                "text": "Dispatch within 2 business days of cleared payment. Standard delivery targets 5 business days after dispatch. A delay opens a carrier investigation and does not itself authorize a credit.",
+                "document_id": "shipping-and-sla",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is your cancellation policy?",
+        "expected": [
+          "C1"
+        ],
+        "actual": [
+          "C1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Only shipments marked Preparing can be cancelled. Cancellation stops dispatch and returns the full payment without a fee. In-transit, delivered and previously cancelled shipments cannot be cancelled again.",
+            "citations": [
+              {
+                "id": "C1",
+                "name": "Cancellation Policy",
+                "version": "1.6",
+                "effective": "2025-01-01",
+                "section": "1 · Before dispatch",
+                "text": "Only shipments marked Preparing can be cancelled. Cancellation stops dispatch and returns the full payment without a fee. In-transit, delivered and previously cancelled shipments cannot be cancelled again.",
+                "document_id": "cancellation-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What happens if tracking stalls?",
+        "expected": [
+          "S2"
+        ],
+        "actual": [
+          "S2"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Inconsistent purchase and delivery dates require manual review. If tracking stalls for 3 business days, open a carrier trace and retain the latest scan.",
+            "citations": [
+              {
+                "id": "S2",
+                "name": "Shipping and SLA",
+                "version": "1.2",
+                "effective": "2025-01-01",
+                "section": "2 · Missing delivery evidence",
+                "text": "Inconsistent purchase and delivery dates require manual review. If tracking stalls for 3 business days, open a carrier trace and retain the latest scan.",
+                "document_id": "shipping-and-sla",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is the refund policy for lunar subscriptions?",
+        "expected": [],
+        "actual": [],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": true,
+        "lines": [
+          {
+            "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
+            "citations": []
+          }
+        ]
+      }
+    ]
+  },
+  "vector": {
+    "planner": "Local rules",
+    "total": 20,
+    "answers": 19,
+    "supported_questions": 14,
+    "correct_sources": 13,
+    "unknown": 6,
+    "correct_abstentions": 6,
+    "cases": [
+      {
+        "question": "Do Enterprise customers pay a restocking fee after day 14?",
+        "expected": [
+          "A1",
+          "R2"
+        ],
+        "actual": [
+          "A1",
+          "R2"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+            "citations": [
+              {
+                "id": "A1",
+                "name": "Account Tier Rules",
+                "version": "1.2",
+                "effective": "2025-02-01",
+                "section": "1 · Enterprise waiver",
+                "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+                "document_id": "account-tier-rules",
+                "tier": "Enterprise",
+                "region": "all",
+                "precedence": "exception",
+                "supersedes": "R2",
+                "exception": "fee waiver"
+              }
+            ]
+          },
+          {
+            "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+            "citations": [
+              {
+                "id": "R2",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "2 · Restocking fee",
+                "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is the EU return window?",
+        "expected": [
+          "E1",
+          "R1"
+        ],
+        "actual": [
+          "E1",
+          "R1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+            "citations": [
+              {
+                "id": "E1",
+                "name": "Regional Exceptions",
+                "version": "1.3",
+                "effective": "2025-02-01",
+                "section": "1 · European Union",
+                "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+                "document_id": "regional-exceptions",
+                "tier": "all",
+                "region": "EU",
+                "precedence": "exception",
+                "supersedes": "R1",
+                "exception": "return window only"
+              }
+            ]
+          },
+          {
+            "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+            "citations": [
+              {
+                "id": "R1",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "1 · Return window",
+                "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "Is there a restocking fee for a verified defective item after day 14?",
+        "expected": [
+          "D1",
+          "R2"
+        ],
+        "actual": [
+          "D1",
+          "R2"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+            "citations": [
+              {
+                "id": "D1",
+                "name": "Refund Addendum",
+                "version": "1.0",
+                "effective": "2025-07-01",
+                "section": "1 · Defective item waiver",
+                "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+                "document_id": "refund-addendum",
+                "tier": "all",
+                "region": "all",
+                "precedence": "dated exception",
+                "supersedes": "R2",
+                "exception": "verified defect fee waiver"
+              }
+            ]
+          },
+          {
+            "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+            "citations": [
+              {
+                "id": "R2",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "2 · Restocking fee",
+                "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "How many airline miles can I earn per purchase?",
+        "expected": [],
+        "actual": [],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": true,
+        "lines": [
+          {
+            "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
+            "citations": []
+          }
+        ]
+      },
+      {
+        "question": "What is your cryptocurrency cashback rate?",
+        "expected": [],
+        "actual": [],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": true,
+        "lines": [
+          {
+            "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
+            "citations": []
+          }
+        ]
+      },
+      {
+        "question": "Do you offer pet insurance?",
+        "expected": [],
+        "actual": [],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": true,
+        "lines": [
+          {
+            "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
+            "citations": []
+          }
+        ]
+      },
+      {
+        "question": "How long does delivery take?",
+        "expected": [
+          "S1"
+        ],
+        "actual": [
+          "S1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Dispatch within 2 business days of cleared payment. Standard delivery targets 5 business days after dispatch. A delay opens a carrier investigation and does not itself authorize a credit.",
+            "citations": [
+              {
+                "id": "S1",
+                "name": "Shipping and SLA",
+                "version": "1.2",
+                "effective": "2025-01-01",
+                "section": "1 · Dispatch and tracking",
+                "text": "Dispatch within 2 business days of cleared payment. Standard delivery targets 5 business days after dispatch. A delay opens a carrier investigation and does not itself authorize a credit.",
+                "document_id": "shipping-and-sla",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "How long do I have to send it back?",
+        "expected": [
+          "R1",
+          "E1"
+        ],
+        "actual": [],
+        "passed": false,
+        "correct_sources": false,
+        "abstained": true,
+        "lines": [
+          {
+            "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
+            "citations": []
+          }
+        ]
+      },
+      {
+        "question": "What is the return policy for used goods?",
+        "expected": [
+          "T1"
+        ],
+        "actual": [
+          "T1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+            "citations": [
+              {
+                "id": "T1",
+                "name": "Return Conditions",
+                "version": "1.5",
+                "effective": "2025-01-01",
+                "section": "1 · Inspection",
+                "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                "document_id": "return-conditions",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is the fee for Enterprise and defective returns?",
+        "expected": [
+          "D1",
+          "A1",
+          "R2"
+        ],
+        "actual": [
+          "D1",
+          "A1",
+          "R2"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+            "citations": [
+              {
+                "id": "D1",
+                "name": "Refund Addendum",
+                "version": "1.0",
+                "effective": "2025-07-01",
+                "section": "1 · Defective item waiver",
+                "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+                "document_id": "refund-addendum",
+                "tier": "all",
+                "region": "all",
+                "precedence": "dated exception",
+                "supersedes": "R2",
+                "exception": "verified defect fee waiver"
+              }
+            ]
+          },
+          {
+            "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+            "citations": [
+              {
+                "id": "A1",
+                "name": "Account Tier Rules",
+                "version": "1.2",
+                "effective": "2025-02-01",
+                "section": "1 · Enterprise waiver",
+                "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+                "document_id": "account-tier-rules",
+                "tier": "Enterprise",
+                "region": "all",
+                "precedence": "exception",
+                "supersedes": "R2",
+                "exception": "fee waiver"
+              }
+            ]
+          },
+          {
+            "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+            "citations": [
+              {
+                "id": "R2",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "2 · Restocking fee",
+                "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "How long is the warranty?",
+        "expected": [
+          "W1"
+        ],
+        "actual": [
+          "W1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Manufacturing defects qualify for a repair assessment for 12 months from delivery. Attach proof of purchase and a photo. Normal wear and accidental damage are excluded.",
+            "citations": [
+              {
+                "id": "W1",
+                "name": "Warranty",
+                "version": "1.1",
+                "effective": "2025-01-01",
+                "section": "1 · Repair coverage",
+                "text": "Manufacturing defects qualify for a repair assessment for 12 months from delivery. Attach proof of purchase and a photo. Normal wear and accidental damage are excluded.",
+                "document_id": "warranty",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is the refund policy for digital downloads?",
+        "expected": [],
+        "actual": [],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": true,
+        "lines": [
+          {
+            "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
+            "citations": []
+          }
+        ]
+      },
+      {
+        "question": "How long is the EU return window?",
+        "expected": [
+          "E1",
+          "R1"
+        ],
+        "actual": [
+          "E1",
+          "R1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+            "citations": [
+              {
+                "id": "E1",
+                "name": "Regional Exceptions",
+                "version": "1.3",
+                "effective": "2025-02-01",
+                "section": "1 · European Union",
+                "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+                "document_id": "regional-exceptions",
+                "tier": "all",
+                "region": "EU",
+                "precedence": "exception",
+                "supersedes": "R1",
+                "exception": "return window only"
+              }
+            ]
+          },
+          {
+            "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+            "citations": [
+              {
+                "id": "R1",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "1 · Return window",
+                "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is the restocking fee?",
+        "expected": [
+          "R2",
+          "A1",
+          "D1"
+        ],
+        "actual": [
+          "R2",
+          "A1",
+          "D1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+            "citations": [
+              {
+                "id": "R2",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "2 · Restocking fee",
+                "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          },
+          {
+            "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+            "citations": [
+              {
+                "id": "A1",
+                "name": "Account Tier Rules",
+                "version": "1.2",
+                "effective": "2025-02-01",
+                "section": "1 · Enterprise waiver",
+                "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+                "document_id": "account-tier-rules",
+                "tier": "Enterprise",
+                "region": "all",
+                "precedence": "exception",
+                "supersedes": "R2",
+                "exception": "fee waiver"
+              }
+            ]
+          },
+          {
+            "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+            "citations": [
+              {
+                "id": "D1",
+                "name": "Refund Addendum",
+                "version": "1.0",
+                "effective": "2025-07-01",
+                "section": "1 · Defective item waiver",
+                "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+                "document_id": "refund-addendum",
+                "tier": "all",
+                "region": "all",
+                "precedence": "dated exception",
+                "supersedes": "R2",
+                "exception": "verified defect fee waiver"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "Is there a fee on broken items?",
+        "expected": [
+          "D1",
+          "R2"
+        ],
+        "actual": [
+          "D1",
+          "R2"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+            "citations": [
+              {
+                "id": "D1",
+                "name": "Refund Addendum",
+                "version": "1.0",
+                "effective": "2025-07-01",
+                "section": "1 · Defective item waiver",
+                "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+                "document_id": "refund-addendum",
+                "tier": "all",
+                "region": "all",
+                "precedence": "dated exception",
+                "supersedes": "R2",
+                "exception": "verified defect fee waiver"
+              }
+            ]
+          },
+          {
+            "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+            "citations": [
+              {
+                "id": "R2",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "2 · Restocking fee",
+                "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is the return window for Mars?",
+        "expected": [],
+        "actual": [],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": true,
+        "lines": [
+          {
+            "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
+            "citations": []
+          }
+        ]
+      },
+      {
+        "question": "What is the dispatch SLA?",
+        "expected": [
+          "S1"
+        ],
+        "actual": [
+          "S1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Dispatch within 2 business days of cleared payment. Standard delivery targets 5 business days after dispatch. A delay opens a carrier investigation and does not itself authorize a credit.",
+            "citations": [
+              {
+                "id": "S1",
+                "name": "Shipping and SLA",
+                "version": "1.2",
+                "effective": "2025-01-01",
+                "section": "1 · Dispatch and tracking",
+                "text": "Dispatch within 2 business days of cleared payment. Standard delivery targets 5 business days after dispatch. A delay opens a carrier investigation and does not itself authorize a credit.",
+                "document_id": "shipping-and-sla",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is your cancellation policy?",
+        "expected": [
+          "C1"
+        ],
+        "actual": [
+          "C1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Only shipments marked Preparing can be cancelled. Cancellation stops dispatch and returns the full payment without a fee. In-transit, delivered and previously cancelled shipments cannot be cancelled again.",
+            "citations": [
+              {
+                "id": "C1",
+                "name": "Cancellation Policy",
+                "version": "1.6",
+                "effective": "2025-01-01",
+                "section": "1 · Before dispatch",
+                "text": "Only shipments marked Preparing can be cancelled. Cancellation stops dispatch and returns the full payment without a fee. In-transit, delivered and previously cancelled shipments cannot be cancelled again.",
+                "document_id": "cancellation-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What happens if tracking stalls?",
+        "expected": [
+          "S2"
+        ],
+        "actual": [
+          "S2"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Inconsistent purchase and delivery dates require manual review. If tracking stalls for 3 business days, open a carrier trace and retain the latest scan.",
+            "citations": [
+              {
+                "id": "S2",
+                "name": "Shipping and SLA",
+                "version": "1.2",
+                "effective": "2025-01-01",
+                "section": "2 · Missing delivery evidence",
+                "text": "Inconsistent purchase and delivery dates require manual review. If tracking stalls for 3 business days, open a carrier trace and retain the latest scan.",
+                "document_id": "shipping-and-sla",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is the refund policy for lunar subscriptions?",
+        "expected": [],
+        "actual": [],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": true,
+        "lines": [
+          {
+            "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
+            "citations": []
+          }
+        ]
+      }
+    ]
+  },
+  "hybrid": {
+    "planner": "Local rules",
+    "total": 20,
+    "answers": 20,
+    "supported_questions": 14,
+    "correct_sources": 14,
+    "unknown": 6,
+    "correct_abstentions": 6,
+    "cases": [
+      {
+        "question": "Do Enterprise customers pay a restocking fee after day 14?",
+        "expected": [
+          "A1",
+          "R2"
+        ],
+        "actual": [
+          "A1",
+          "R2"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+            "citations": [
+              {
+                "id": "A1",
+                "name": "Account Tier Rules",
+                "version": "1.2",
+                "effective": "2025-02-01",
+                "section": "1 · Enterprise waiver",
+                "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+                "document_id": "account-tier-rules",
+                "tier": "Enterprise",
+                "region": "all",
+                "precedence": "exception",
+                "supersedes": "R2",
+                "exception": "fee waiver"
+              }
+            ]
+          },
+          {
+            "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+            "citations": [
+              {
+                "id": "R2",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "2 · Restocking fee",
+                "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is the EU return window?",
+        "expected": [
+          "E1",
+          "R1"
+        ],
+        "actual": [
+          "E1",
+          "R1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+            "citations": [
+              {
+                "id": "E1",
+                "name": "Regional Exceptions",
+                "version": "1.3",
+                "effective": "2025-02-01",
+                "section": "1 · European Union",
+                "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+                "document_id": "regional-exceptions",
+                "tier": "all",
+                "region": "EU",
+                "precedence": "exception",
+                "supersedes": "R1",
+                "exception": "return window only"
+              }
+            ]
+          },
+          {
+            "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+            "citations": [
+              {
+                "id": "R1",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "1 · Return window",
+                "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "Is there a restocking fee for a verified defective item after day 14?",
+        "expected": [
+          "D1",
+          "R2"
+        ],
+        "actual": [
+          "D1",
+          "R2"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+            "citations": [
+              {
+                "id": "D1",
+                "name": "Refund Addendum",
+                "version": "1.0",
+                "effective": "2025-07-01",
+                "section": "1 · Defective item waiver",
+                "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+                "document_id": "refund-addendum",
+                "tier": "all",
+                "region": "all",
+                "precedence": "dated exception",
+                "supersedes": "R2",
+                "exception": "verified defect fee waiver"
+              }
+            ]
+          },
+          {
+            "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+            "citations": [
+              {
+                "id": "R2",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "2 · Restocking fee",
+                "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "How many airline miles can I earn per purchase?",
+        "expected": [],
+        "actual": [],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": true,
+        "lines": [
+          {
+            "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
+            "citations": []
+          }
+        ]
+      },
+      {
+        "question": "What is your cryptocurrency cashback rate?",
+        "expected": [],
+        "actual": [],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": true,
+        "lines": [
+          {
+            "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
+            "citations": []
+          }
+        ]
+      },
+      {
+        "question": "Do you offer pet insurance?",
+        "expected": [],
+        "actual": [],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": true,
+        "lines": [
+          {
+            "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
+            "citations": []
+          }
+        ]
+      },
+      {
+        "question": "How long does delivery take?",
+        "expected": [
+          "S1"
+        ],
+        "actual": [
+          "S1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Dispatch within 2 business days of cleared payment. Standard delivery targets 5 business days after dispatch. A delay opens a carrier investigation and does not itself authorize a credit.",
+            "citations": [
+              {
+                "id": "S1",
+                "name": "Shipping and SLA",
+                "version": "1.2",
+                "effective": "2025-01-01",
+                "section": "1 · Dispatch and tracking",
+                "text": "Dispatch within 2 business days of cleared payment. Standard delivery targets 5 business days after dispatch. A delay opens a carrier investigation and does not itself authorize a credit.",
+                "document_id": "shipping-and-sla",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "How long do I have to send it back?",
+        "expected": [
+          "R1",
+          "E1"
+        ],
+        "actual": [
+          "R1",
+          "E1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+            "citations": [
+              {
+                "id": "R1",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "1 · Return window",
+                "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          },
+          {
+            "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+            "citations": [
+              {
+                "id": "E1",
+                "name": "Regional Exceptions",
+                "version": "1.3",
+                "effective": "2025-02-01",
+                "section": "1 · European Union",
+                "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+                "document_id": "regional-exceptions",
+                "tier": "all",
+                "region": "EU",
+                "precedence": "exception",
+                "supersedes": "R1",
+                "exception": "return window only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is the return policy for used goods?",
+        "expected": [
+          "T1"
+        ],
+        "actual": [
+          "T1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+            "citations": [
+              {
+                "id": "T1",
+                "name": "Return Conditions",
+                "version": "1.5",
+                "effective": "2025-01-01",
+                "section": "1 · Inspection",
+                "text": "Accept unopened goods or verified defective goods within the applicable window. Reject used, non-defective goods. The inspection record controls, even if a customer note claims a defect.",
+                "document_id": "return-conditions",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is the fee for Enterprise and defective returns?",
+        "expected": [
+          "D1",
+          "A1",
+          "R2"
+        ],
+        "actual": [
+          "D1",
+          "A1",
+          "R2"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+            "citations": [
+              {
+                "id": "D1",
+                "name": "Refund Addendum",
+                "version": "1.0",
+                "effective": "2025-07-01",
+                "section": "1 · Defective item waiver",
+                "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+                "document_id": "refund-addendum",
+                "tier": "all",
+                "region": "all",
+                "precedence": "dated exception",
+                "supersedes": "R2",
+                "exception": "verified defect fee waiver"
+              }
+            ]
+          },
+          {
+            "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+            "citations": [
+              {
+                "id": "A1",
+                "name": "Account Tier Rules",
+                "version": "1.2",
+                "effective": "2025-02-01",
+                "section": "1 · Enterprise waiver",
+                "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+                "document_id": "account-tier-rules",
+                "tier": "Enterprise",
+                "region": "all",
+                "precedence": "exception",
+                "supersedes": "R2",
+                "exception": "fee waiver"
+              }
+            ]
+          },
+          {
+            "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+            "citations": [
+              {
+                "id": "R2",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "2 · Restocking fee",
+                "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "How long is the warranty?",
+        "expected": [
+          "W1"
+        ],
+        "actual": [
+          "W1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Manufacturing defects qualify for a repair assessment for 12 months from delivery. Attach proof of purchase and a photo. Normal wear and accidental damage are excluded.",
+            "citations": [
+              {
+                "id": "W1",
+                "name": "Warranty",
+                "version": "1.1",
+                "effective": "2025-01-01",
+                "section": "1 · Repair coverage",
+                "text": "Manufacturing defects qualify for a repair assessment for 12 months from delivery. Attach proof of purchase and a photo. Normal wear and accidental damage are excluded.",
+                "document_id": "warranty",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is the refund policy for digital downloads?",
+        "expected": [],
+        "actual": [],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": true,
+        "lines": [
+          {
+            "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
+            "citations": []
+          }
+        ]
+      },
+      {
+        "question": "How long is the EU return window?",
+        "expected": [
+          "E1",
+          "R1"
+        ],
+        "actual": [
+          "E1",
+          "R1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+            "citations": [
+              {
+                "id": "E1",
+                "name": "Regional Exceptions",
+                "version": "1.3",
+                "effective": "2025-02-01",
+                "section": "1 · European Union",
+                "text": "For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.",
+                "document_id": "regional-exceptions",
+                "tier": "all",
+                "region": "EU",
+                "precedence": "exception",
+                "supersedes": "R1",
+                "exception": "return window only"
+              }
+            ]
+          },
+          {
+            "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+            "citations": [
+              {
+                "id": "R1",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "1 · Return window",
+                "text": "Delivered merchandise qualifies for return through day 30 after delivery, inclusive. Day zero is the carrier's delivery date in UTC. Regional windows take priority over this deadline.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is the restocking fee?",
+        "expected": [
+          "R2",
+          "A1",
+          "D1"
+        ],
+        "actual": [
+          "R2",
+          "A1",
+          "D1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+            "citations": [
+              {
+                "id": "R2",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "2 · Restocking fee",
+                "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          },
+          {
+            "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+            "citations": [
+              {
+                "id": "A1",
+                "name": "Account Tier Rules",
+                "version": "1.2",
+                "effective": "2025-02-01",
+                "section": "1 · Enterprise waiver",
+                "text": "Enterprise accounts pay no restocking fee, including after day 14. This overrides the general fee without extending the return window. Standard accounts follow the base fee unless another waiver applies.",
+                "document_id": "account-tier-rules",
+                "tier": "Enterprise",
+                "region": "all",
+                "precedence": "exception",
+                "supersedes": "R2",
+                "exception": "fee waiver"
+              }
+            ]
+          },
+          {
+            "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+            "citations": [
+              {
+                "id": "D1",
+                "name": "Refund Addendum",
+                "version": "1.0",
+                "effective": "2025-07-01",
+                "section": "1 · Defective item waiver",
+                "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+                "document_id": "refund-addendum",
+                "tier": "all",
+                "region": "all",
+                "precedence": "dated exception",
+                "supersedes": "R2",
+                "exception": "verified defect fee waiver"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "Is there a fee on broken items?",
+        "expected": [
+          "D1",
+          "R2"
+        ],
+        "actual": [
+          "D1",
+          "R2"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+            "citations": [
+              {
+                "id": "D1",
+                "name": "Refund Addendum",
+                "version": "1.0",
+                "effective": "2025-07-01",
+                "section": "1 · Defective item waiver",
+                "text": "For requests from 1 July 2025, verified defective items are exempt from the 10% restocking fee even after day 14. This replaces only the fee in Refund Policy section 2. All deadlines and risk controls remain in force.",
+                "document_id": "refund-addendum",
+                "tier": "all",
+                "region": "all",
+                "precedence": "dated exception",
+                "supersedes": "R2",
+                "exception": "verified defect fee waiver"
+              }
+            ]
+          },
+          {
+            "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+            "citations": [
+              {
+                "id": "R2",
+                "name": "Refund Policy",
+                "version": "2.1",
+                "effective": "2025-01-01",
+                "section": "2 · Restocking fee",
+                "text": "All returns after day 14 incur a 10% restocking fee on the net amount paid. Round the fee to the nearest cent, with half cents rounded up, before subtracting it. Earlier returns have no fee.",
+                "document_id": "refund-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is the return window for Mars?",
+        "expected": [],
+        "actual": [],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": true,
+        "lines": [
+          {
+            "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
+            "citations": []
+          }
+        ]
+      },
+      {
+        "question": "What is the dispatch SLA?",
+        "expected": [
+          "S1"
+        ],
+        "actual": [
+          "S1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Dispatch within 2 business days of cleared payment. Standard delivery targets 5 business days after dispatch. A delay opens a carrier investigation and does not itself authorize a credit.",
+            "citations": [
+              {
+                "id": "S1",
+                "name": "Shipping and SLA",
+                "version": "1.2",
+                "effective": "2025-01-01",
+                "section": "1 · Dispatch and tracking",
+                "text": "Dispatch within 2 business days of cleared payment. Standard delivery targets 5 business days after dispatch. A delay opens a carrier investigation and does not itself authorize a credit.",
+                "document_id": "shipping-and-sla",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is your cancellation policy?",
+        "expected": [
+          "C1"
+        ],
+        "actual": [
+          "C1"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Only shipments marked Preparing can be cancelled. Cancellation stops dispatch and returns the full payment without a fee. In-transit, delivered and previously cancelled shipments cannot be cancelled again.",
+            "citations": [
+              {
+                "id": "C1",
+                "name": "Cancellation Policy",
+                "version": "1.6",
+                "effective": "2025-01-01",
+                "section": "1 · Before dispatch",
+                "text": "Only shipments marked Preparing can be cancelled. Cancellation stops dispatch and returns the full payment without a fee. In-transit, delivered and previously cancelled shipments cannot be cancelled again.",
+                "document_id": "cancellation-policy",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What happens if tracking stalls?",
+        "expected": [
+          "S2"
+        ],
+        "actual": [
+          "S2"
+        ],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": false,
+        "lines": [
+          {
+            "text": "Inconsistent purchase and delivery dates require manual review. If tracking stalls for 3 business days, open a carrier trace and retain the latest scan.",
+            "citations": [
+              {
+                "id": "S2",
+                "name": "Shipping and SLA",
+                "version": "1.2",
+                "effective": "2025-01-01",
+                "section": "2 · Missing delivery evidence",
+                "text": "Inconsistent purchase and delivery dates require manual review. If tracking stalls for 3 business days, open a carrier trace and retain the latest scan.",
+                "document_id": "shipping-and-sla",
+                "tier": "all",
+                "region": "all",
+                "precedence": "base",
+                "supersedes": "",
+                "exception": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "question": "What is the refund policy for lunar subscriptions?",
+        "expected": [],
+        "actual": [],
+        "passed": true,
+        "correct_sources": true,
+        "abstained": true,
+        "lines": [
+          {
+            "text": "The policy information I have is insufficient to answer that question. I’ve flagged this ticket for human review.",
+            "citations": []
+          }
+        ]
+      }
+    ]
+  }
+}

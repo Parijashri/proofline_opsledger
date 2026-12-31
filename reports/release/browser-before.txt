@@ -1,0 +1,58 @@
+
+> proofline-opsledger@1.0.0 test
+> playwright test
+
+[WebServer] INFO:     Started server process [5448]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:3038 (Press CTRL+C to quit)
+
+Running 7 tests using 1 worker
+
+(node:5546) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5546) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/journey.spec.ts:11:1 › three live cases, source, approval, persistence and ledger filters (1.8m)
+(node:6097) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6097) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/journey.spec.ts:138:1 › missing information, history and chaos recovery (15.4s)
+  ✓  3 tests/journey.spec.ts:162:1 › mobile navigation, reduced motion and recoverable provider error (6.5s)
+  ✓  4 tests/journey.spec.ts:192:1 › a failed ledger refresh never resends a saved message (5.7s)
+  ✓  5 tests/journey.spec.ts:217:1 › cover links, mobile menu, theme and paper proof (19.6s)
+  ✓  6 tests/journey.spec.ts:261:1 › chaos burst never sends a ticket and respects reduced motion (5.5s)
+  ✓  7 tests/journey.spec.ts:278:1 › policy search and an incomplete order complaint (6.2s)
+
+
+  1) tests/journey.spec.ts:11:1 › three live cases, source, approval, persistence and ledger filters 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.results')
+    Expected substring: "15 / 15 completed"
+    Received string:    "Download JSONPassed · Deterministic fallback · Local rulesRun 99e48999-0eb7-4f4c-80af-fba1d50a4ea4 · Suite c55e894a30cfStarted 2026-12-31T05:13:39+00:00 · Completed 2026-12-31T05:13:53+00:00100% passed15 / 15 attempted · 15 passed · 0 failed · 0 provider errors · 0 not run · Isolated SQLiteAgent time per ticket · p50 51 ms · p95 336 msExecutor time · 3 samples · p50 75.95 ms · p95 122.74 msTokens N/A · Estimated USD N/A"
+    Timeout: 70000ms
+
+    Call log:
+      - Expect "toContainText" with timeout 70000ms
+      - waiting for locator('.results')
+        72 × locator resolved to <div class="panel results">…</div>
+           - unexpected value "Download JSONPassed · Deterministic fallback · Local rulesRun 99e48999-0eb7-4f4c-80af-fba1d50a4ea4 · Suite c55e894a30cfStarted 2026-12-31T05:13:39+00:00 · Completed 2026-12-31T05:13:53+00:00100% passed15 / 15 attempted · 15 passed · 0 failed · 0 provider errors · 0 not run · Isolated SQLiteAgent time per ticket · p50 51 ms · p95 336 msExecutor time · 3 samples · p50 75.95 ms · p95 122.74 msTokens N/A · Estimated USD N/A"
+
+
+      83 |   await page.reload();
+      84 |   await expect(page.locator(".group details")).toHaveCount(15);
+    > 85 |   await expect(page.locator(".results")).toContainText("15 / 15 completed");
+         |                                          ^
+      86 |   await page.getByLabel("Evaluation history").selectOption("archive");
+      87 |   await expect(page.locator(".results")).toContainText("Historical CLI run");
+      88 |   await page.locator(".group summary").first().click();
+        at /workspace/Release/tests/journey.spec.ts:85:42
+
+    Error Context: test-results/journey-three-live-cases-s-b59a3-sistence-and-ledger-filters/error-context.md
+
+  1 failed
+    tests/journey.spec.ts:11:1 › three live cases, source, approval, persistence and ledger filters 
+  6 passed (3.1m)

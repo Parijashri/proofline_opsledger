@@ -1,0 +1,230 @@
+FFFFFFFFFFF.                                                             [100%]
+=================================== FAILURES ===================================
+________ test_return_questions[How long do I have to send it back?-R1] _________
+
+q = 'How long do I have to send it back?', section = 'R1'
+
+    @pytest.mark.parametrize(
+        "q,section",
+        [
+            ("How long do I have to send it back?", "R1"),
+            ("What is the return policy for used goods?", "T1"),
+        ],
+    )
+    def test_return_questions(q, section):
+        a = ask(q)
+>       assert section in [r["id"] for line in a["lines"] for r in line["citations"]]
+E       AssertionError: assert 'R1' in []
+
+tests/test_acceptance.py:23: AssertionError
+_____ test_return_questions[What is the return policy for used goods?-T1] ______
+
+q = 'What is the return policy for used goods?', section = 'T1'
+
+    @pytest.mark.parametrize(
+        "q,section",
+        [
+            ("How long do I have to send it back?", "R1"),
+            ("What is the return policy for used goods?", "T1"),
+        ],
+    )
+    def test_return_questions(q, section):
+        a = ask(q)
+>       assert section in [r["id"] for line in a["lines"] for r in line["citations"]]
+E       AssertionError: assert 'T1' in []
+
+tests/test_acceptance.py:23: AssertionError
+________________________ test_custom_amount[20 dollars] ________________________
+
+amount = '20 dollars'
+
+    @pytest.mark.parametrize("amount", ["20 dollars", "USD 20", "20 USD", "€20"])
+    def test_custom_amount(amount):
+        a = ask(f"Refund PL-1007 for {amount}")
+        with db() as c:
+            assert c.execute("SELECT count(*) FROM refunds").fetchone()[0] == 4
+>           assert c.execute("SELECT count(*) FROM operations").fetchone()[0] == 0
+E           assert 1 == 0
+
+tests/test_acceptance.py:32: AssertionError
+__________________________ test_custom_amount[USD 20] __________________________
+
+amount = 'USD 20'
+
+    @pytest.mark.parametrize("amount", ["20 dollars", "USD 20", "20 USD", "€20"])
+    def test_custom_amount(amount):
+        a = ask(f"Refund PL-1007 for {amount}")
+        with db() as c:
+            assert c.execute("SELECT count(*) FROM refunds").fetchone()[0] == 4
+>           assert c.execute("SELECT count(*) FROM operations").fetchone()[0] == 0
+E           assert 1 == 0
+
+tests/test_acceptance.py:32: AssertionError
+__________________________ test_custom_amount[20 USD] __________________________
+
+amount = '20 USD'
+
+    @pytest.mark.parametrize("amount", ["20 dollars", "USD 20", "20 USD", "€20"])
+    def test_custom_amount(amount):
+        a = ask(f"Refund PL-1007 for {amount}")
+        with db() as c:
+            assert c.execute("SELECT count(*) FROM refunds").fetchone()[0] == 4
+>           assert c.execute("SELECT count(*) FROM operations").fetchone()[0] == 0
+E           assert 1 == 0
+
+tests/test_acceptance.py:32: AssertionError
+_________________________ test_custom_amount[\u20ac20] _________________________
+
+amount = '€20'
+
+    @pytest.mark.parametrize("amount", ["20 dollars", "USD 20", "20 USD", "€20"])
+    def test_custom_amount(amount):
+        a = ask(f"Refund PL-1007 for {amount}")
+        with db() as c:
+            assert c.execute("SELECT count(*) FROM refunds").fetchone()[0] == 4
+>           assert c.execute("SELECT count(*) FROM operations").fetchone()[0] == 0
+E           assert 1 == 0
+
+tests/test_acceptance.py:32: AssertionError
+________________ test_before_exception_effective_date[1-11250] _________________
+
+i = 1, expected = 11250
+
+    @pytest.mark.parametrize("i,expected", [(1, 11250), (9, 0)])
+    def test_before_exception_effective_date(i, expected):
+        with db() as c:
+            o = order_lookup(c, "test", Lookup(order_id=f"PL-{1000 + i}"))
+        o = o.model_copy(
+            update=dict(
+                purchased="2025-01-01", delivered="2025-01-02" if i == 1 else "2024-12-30"
+            )
+        )
+        if i == 9:
+            o = o.model_copy(update=dict(purchased="2024-12-28"))
+        check = Check(order=o, action="refund", policy_ids=active())
+>       assert eligibility_engine(check, date(2025, 1, 31)).amount == expected
+E       AssertionError: assert 12500 == 11250
+E        +  where 12500 = Decision(eligible=True, amount=12500, explanation='Your Enterprise account waives the restocking fee, even though your order arrived 29 days ago.', rule='Tier waiver', refs=['R1', 'T1', 'R2', 'R3', 'A1'], rejection=None).amount
+E        +    where Decision(eligible=True, amount=12500, explanation='Your Enterprise account waives the restocking fee, even though your order arrived 29 days ago.', rule='Tier waiver', refs=['R1', 'T1', 'R2', 'R3', 'A1'], rejection=None) = eligibility_engine(Check(order=Order(id='PL-1001', account='AC-7001', customer='Asha Roy', item='Walnut document tray', region='US', tier...A1', 'A2', 'C1', 'C2', 'F1', 'F2', 'P1', 'D1', 'R1', 'R2', 'R3', 'R4', 'E1', 'T1', 'S1', 'S2', 'H1', 'H2', 'W1', 'W2']), datetime.date(2025, 1, 31))
+E        +      where datetime.date(2025, 1, 31) = date(2025, 1, 31)
+
+tests/test_acceptance.py:48: AssertionError
+__________________ test_before_exception_effective_date[9-0] ___________________
+
+i = 9, expected = 0
+
+    @pytest.mark.parametrize("i,expected", [(1, 11250), (9, 0)])
+    def test_before_exception_effective_date(i, expected):
+        with db() as c:
+            o = order_lookup(c, "test", Lookup(order_id=f"PL-{1000 + i}"))
+        o = o.model_copy(
+            update=dict(
+                purchased="2025-01-01", delivered="2025-01-02" if i == 1 else "2024-12-30"
+            )
+        )
+        if i == 9:
+            o = o.model_copy(update=dict(purchased="2024-12-28"))
+        check = Check(order=o, action="refund", policy_ids=active())
+>       assert eligibility_engine(check, date(2025, 1, 31)).amount == expected
+E       AssertionError: assert 4860 == 0
+E        +  where 4860 = Decision(eligible=True, amount=4860, explanation='Your order arrived 32 days ago. After day 14, the 10% restocking fee comes to $5.40.', rule='Standard late return', refs=['R1', 'E1', 'T1', 'R2', 'R3'], rejection=None).amount
+E        +    where Decision(eligible=True, amount=4860, explanation='Your order arrived 32 days ago. After day 14, the 10% restocking fee comes to $5.40.', rule='Standard late return', refs=['R1', 'E1', 'T1', 'R2', 'R3'], rejection=None) = eligibility_engine(Check(order=Order(id='PL-1009', account='AC-7009', customer='Mila Chen', item='Cotton cover', region='EU', tier='Stand...A1', 'A2', 'C1', 'C2', 'F1', 'F2', 'P1', 'D1', 'R1', 'R2', 'R3', 'R4', 'E1', 'T1', 'S1', 'S2', 'H1', 'H2', 'W1', 'W2']), datetime.date(2025, 1, 31))
+E        +      where datetime.date(2025, 1, 31) = date(2025, 1, 31)
+
+tests/test_acceptance.py:48: AssertionError
+_________________ test_unrestored_shipment_is_not_compensated __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fa6b9401610>
+
+    def test_unrestored_shipment_is_not_compensated(monkeypatch):
+        a = ask("Cancel shipment PL-1003")
+        req = operations.Execute(
+            key=a["proposal"],
+            order_id="PL-1003",
+            action="cancel",
+            amount=21999,
+            approve=True,
+        )
+        with db(True) as c:
+            c.execute("""CREATE TRIGGER block_restore BEFORE UPDATE ON shipments
+                WHEN NEW.status='Preparing' BEGIN SELECT RAISE(IGNORE); END""")
+    
+        def decline(*args):
+            raise operations.Declined()
+    
+        monkeypatch.setattr(operations, "post_credit", decline)
+        result = operations.refund_executor("test", req)
+        with db() as c:
+            assert (
+                c.execute("SELECT status FROM shipments WHERE id='PL-1003'").fetchone()[0]
+                == "Cancelled"
+            )
+            assert not c.execute("SELECT 1 FROM refunds WHERE id='PL-1003'").fetchone()
+>       assert result["state"] == "Escalated"
+E       AssertionError: assert 'Compensated' == 'Escalated'
+E         
+E         - Escalated
+E         + Compensated
+
+tests/test_acceptance.py:75: AssertionError
+__________________ test_policy_display_survives_bad_verifier ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fa6b9403bc0>
+
+    def test_policy_display_survives_bad_verifier(monkeypatch):
+        monkeypatch.setenv("GEMINI_API_KEY", "fixture")
+        monkeypatch.setattr(dialogue, "supported", lambda *_: True)
+        monkeypatch.setattr(
+            model,
+            "infer",
+            lambda *_: model.DialoguePlan(
+                call="policy",
+                mode="request",
+                reference="current",
+                evidence="E1",
+                search="",
+                sentence="",
+                draft="EU returns end after 30 days.",
+            ),
+        )
+        a = ask("What is the EU return window?")
+>       assert a.get("display", a["lines"]) == a["lines"]
+E       AssertionError: assert [{'citations'...s deadline.'}] == [{'citations'...s deadline.'}]
+E         
+E         At index 0 diff: {'text': 'EU returns end after 30 days.', 'citations': [{'id': 'E1', 'name': 'Regional Exceptions', 'version': '1.3', 'effective': '2025-02-01', 'section': '1 · European Union', 'text': 'For EU deliveries, the return window is 45 days after delivery, inclusive, instead of the standard 30 days. The longer window does not waive restocking fees.', 'document_id': 'regional-exceptions', 'tier': 'all', 'region': 'EU', 'precedence': 'exception', 'supersedes': 'R1', 'exception': 'return window only'}, {'id': 'R1', 'name': 'Refund Policy', 'version': '2.1', 'eff...
+E         
+E         ...Full output truncated (3 lines hidden), use '-vv' to show
+
+tests/test_acceptance.py:95: AssertionError
+_______________________ test_eval_checks_visible_claims ________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fa6b9400dd0>
+
+    def test_eval_checks_visible_claims(monkeypatch):
+        run = agent.run
+    
+        def wrong(*args):
+            a = run(*args)
+            a["display"] = [dict(text="Enterprise customers always pay 95%.", citations=[])]
+            return a
+    
+        monkeypatch.setattr(agent, "run", wrong)
+>       assert not run_case(1, *CASES[0])["passed"]
+E       assert not True
+
+tests/test_acceptance.py:107: AssertionError
+----------------------------- Captured stdout call -----------------------------
+1 Policy conflicts PASS
+=========================== short test summary info ============================
+FAILED tests/test_acceptance.py::test_return_questions[How long do I have to send it back?-R1]
+FAILED tests/test_acceptance.py::test_return_questions[What is the return policy for used goods?-T1]
+FAILED tests/test_acceptance.py::test_custom_amount[20 dollars] - assert 1 == 0
+FAILED tests/test_acceptance.py::test_custom_amount[USD 20] - assert 1 == 0
+FAILED tests/test_acceptance.py::test_custom_amount[20 USD] - assert 1 == 0
+FAILED tests/test_acceptance.py::test_custom_amount[\u20ac20] - assert 1 == 0
+FAILED tests/test_acceptance.py::test_before_exception_effective_date[1-11250]
+FAILED tests/test_acceptance.py::test_before_exception_effective_date[9-0] - ...
+FAILED tests/test_acceptance.py::test_unrestored_shipment_is_not_compensated
+FAILED tests/test_acceptance.py::test_policy_display_survives_bad_verifier - ...
+FAILED tests/test_acceptance.py::test_eval_checks_visible_claims - assert not...
+11 failed, 1 passed in 2.29s

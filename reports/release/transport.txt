@@ -1,0 +1,9 @@
+Blank ignored
+Rapid enter 1
+Escape approval posts 0
+before 4
+server response discarded 200
+after reload [ 'Completed' ] 5 approval requests 1
+width and document width 360 360
+width and document width 768 768
+width and document width 1366 1366

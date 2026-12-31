@@ -1,0 +1,24 @@
+
+> proofline-opsledger@1.0.0 test
+> playwright test
+
+[WebServer] INFO:     Started server process [6895]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:3038 (Press CTRL+C to quit)
+
+Running 7 tests using 1 worker
+
+(node:6897) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6897) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/journey.spec.ts:11:1 › three live cases, source, approval, persistence and ledger filters (28.0s)
+  ✓  2 tests/journey.spec.ts:138:1 › missing information, history and chaos recovery (7.8s)
+  ✓  3 tests/journey.spec.ts:162:1 › mobile navigation, reduced motion and recoverable provider error (10.3s)
+  ✓  4 tests/journey.spec.ts:192:1 › a failed ledger refresh never resends a saved message (9.6s)
+  ✓  5 tests/journey.spec.ts:217:1 › cover links, mobile menu, theme and paper proof (19.2s)
+  ✓  6 tests/journey.spec.ts:261:1 › chaos burst never sends a ticket and respects reduced motion (7.1s)
+  ✓  7 tests/journey.spec.ts:278:1 › policy search and an incomplete order complaint (8.1s)
+
+  7 passed (1.6m)

@@ -4,7 +4,7 @@
 
 Proofline is a customer support workspace for investigating returns and cancellations. An operator can resolve a policy conflict, inspect a proposed credit and decide whether to post it. The execution trace shows which evidence and ledger entries led to the result.
 
-React 19, TypeScript and Vite serve the interface. FastAPI and Pydantic validate tickets and tool calls. The planner selects a route, hybrid retrieval finds policy sections, and Python calculates a decision in integer cents. The operator can decline or approve in a separate dialog. The executor rechecks the order and records a receipt. See the [requirement audit](docs/IMPLEMENTATION_AUDIT.md) and [verification report](docs/VERIFICATION.md).
+React 19, TypeScript and Vite serve the interface. FastAPI and Pydantic validate tickets and tool calls. The planner selects a route, hybrid retrieval finds policy sections, and Python calculates a decision in integer cents. The operator can decline or approve in a separate dialog. The executor rechecks the order and records a receipt. See the [requirement audit](docs/IMPLEMENTATION_AUDIT.md) and [historical verification report](docs/VERIFICATION.md). See the [release report](docs/RELEASE.md) for current local evidence and outstanding deployment checks.
 
 [Try the demo](#try-a-lost-confirmation) · [Run locally](#run-locally) · [Evaluation results](#evaluation) · [Post-mortem](#post-mortem)
 
@@ -14,7 +14,7 @@ React 19, TypeScript and Vite serve the interface. FastAPI and Pydantic validate
 
 Try **Chaos Mode failure** in a fresh workspace. The agent finds PL-1003, checks whether the shipment can be stopped and asks you to approve $219.99. After you confirm, the ledger records the refund and simulates a lost response. OpsLedger looks up the original receipt. Open **Refunds**, search for **1003** and refresh. There should be one row.
 
-Each browser gets its own fictional orders. Approvals write to a real database. No money leaves it. Use a fresh browser profile for a new ledger.
+Use the stable public alias linked above, not a deployment-specific preview URL that may require Vercel login. Each browser gets its own fictional orders. Approvals write to a real database. No money leaves it. Use a fresh browser profile for a new ledger.
 
 ## Gemini conversation mode
 
@@ -22,7 +22,7 @@ Set the server secret `GEMINI_API_KEY` in Vercel. The default `GEMINI_MODEL` is 
 
 Try “Compare PL-1007 with PL-1001”, then “Refund it”, then “Prepare a refund for the first one”. Check that only the last turn offers a review. Try “Why the deduction?” and “What if it were defective?” as separate follow-ups. Each new turn retires any pending approval on that ticket.
 
-Gemini sees up to eight recent ticket questions (300 characters each), order references, rule labels and active policy sections, ranked matches first. It selects a structured plan and can highlight an exact source sentence. Gemini may also draft a short explanation. A separate Gemini check reviews the wording against verified evidence after a numeric filter. This semantic check is probabilistic. If rejected, the app uses the original facts. Python verifies each order independently, with at most two orders per comparison. Only the approval endpoint executes a refund. An escalation creates a local review flag.
+Gemini sees up to eight recent ticket questions (300 characters each), order references, rule labels and active policy sections, ranked matches first. It selects a structured plan and can highlight an exact source sentence. Gemini can nominate a sentence for emphasis. Only a full sentence from a verified cited line can be promoted. A numeric filter and an optional second model review can reject it. The original cited lines stay visible. Topic checks cover selected high-confidence queries and cannot guarantee semantic relevance for every question. Python verifies each order independently, with at most two orders per comparison. Only the approval endpoint executes a refund. An escalation creates a local review flag.
 
 The smaller local model uses the original single-order planner. The [archived reports](reports/historical/) contain the pre-upgrade Qwen results. For a fresh Gemini run use the commands below with a server-side Gemini key in a private environment. Save previous reports before rerunning. Offline dialogue tests simulate plans and do not measure Gemini accuracy.
 
@@ -38,7 +38,7 @@ The smaller local model uses the original single-order planner. The [archived re
 
 ## Where the model stops
 
-The model chooses an allowlisted route and section identifier. The server extracts order IDs, checks references and validates the chosen evidence. The 11 policy documents use section IDs, effective dates and scoped overrides. E1 extends the EU window, A1 waives Enterprise fees and D1 changes only the verified-defect fee from July 2025. Keyword scores and sparse character-trigram TF-IDF cosine ranks combine through weighted reciprocal rank fusion. The server checks quoted sections and recalculates decisions before presenting a proposal.
+The model chooses an allowlisted route and section identifier. The server extracts order IDs, checks references and validates the chosen evidence. The 11 policy documents use section IDs, effective dates and scoped overrides. E1 extends the EU window, A1 waives Enterprise fees and D1 changes only the verified-defect fee from July 2025. Keyword scores and sparse character-trigram TF-IDF cosine ranks combine through weighted reciprocal rank fusion. The server checks quoted sections, rejects known topic mismatches, validates the reviewed policy corpus against policies/manifest.sha256, and recalculates decisions before presenting a proposal. The relevance guard handles defined topics and exceptions; it is not general semantic entailment.
 
 The typed tools are order_lookup, eligibility_engine and refund_executor. The planner never receives the customer notes or the approval key. The [eligibility engine](app/domain.py) handles dates, tiers and integer cents. The [executor](app/operations.py) compares the approved snapshot with current records. A database constraint permits one refund per order in each ledger.
 
@@ -59,21 +59,27 @@ Use Python 3.12, uv, Node 22.12+ or 24, and npm.
 
 ## Evaluation
 
+See [release checks and raw reports](docs/RELEASE.md) for the latest local measurements and [the code walkthrough](docs/INTERVIEW.md) for the main execution paths.
+
+Run `RULES_ONLY=1 uv run python -m evals.answers` to compare complete answers with the same rules planner and 20 fixed questions. [Recorded results](reports/answers.json) show 20/20 for keyword, 19/20 for sparse vector and 20/20 for hybrid. All three abstained on the six unsupported questions. On this sample fusion improved first-place retrieval on a separate ranking benchmark without improving answer correctness over keyword search.
+
 Open **Evaluations → Run Evaluations** to execute the 15 checks with this server’s planner. Each browser-driven step runs one case in disposable SQLite and commits the result to the workspace database. Keep the page open or return within two minutes. Reloading resumes a queued run. Completed runs remain available in the history selector. Only a deliberate start initiates a new run. The selector also exposes the [historical CLI report](reports/latest.json). Its recorded model and timestamp apply only to that run.
 
-The dashboard shows the pass rate among finished tickets and distinguishes a partial error from a completed suite. Token totals require provider usage for every call. Estimated USD also requires both operator-supplied prices. Missing metrics show N/A. See [run limits and status semantics](docs/API.md#dashboard-evaluations).
+The dashboard shows attempted cases, passed cases, assertion failures, provider errors and cases not run. Its rate is passes divided by attempted cases, including provider errors as non-passes, not a claim about the entire suite. The planner retries an explicit numeric Retry-After of at most two seconds once; a longer or absent delay stops with escalation rather than switching to rules. Token totals require provider usage for every call. Estimated USD also requires both operator-supplied prices. Missing metrics show N/A. See [run limits and status semantics](docs/API.md#dashboard-evaluations).
 
-**Local results.** The rules planner passed 15/15 required cases and 35/35 extended cases. The extended suite includes the original 15.
+**Local results (31 December 2026).** The rules planner passed 15/15 required cases and 41/41 extended cases, and 137 Python tests passed. All seven local Chromium journeys passed. PostgreSQL retained exactly one receipt per tested order after concurrent approvals and a database restart. The extended suite retains the original 35 and adds six new cases. Provider transports in Python tests use doubles; this is not a measured Gemini pass rate. See the [current extended results](reports/rules/extended-current.json).
 
-**Hosted Gemini before this update.** The latest dialogue run passed 12/13 turns. Median server time was 880 ms and p95 was 1,297 ms. “Refund it” correctly prompted for clarification. The final estimates-only comparison returned request mode, then passed on a separate retry. The new [comparison tests](tests/test_dialogue.py) cover that phrasing locally. The updated build still needs a hosted rerun.
+**Local model.** Qwen3-1.7B passed 15/15 twice with 3/3 per group. The [final 41-case run](reports/release/qwen-extended.json) passed 41/41 with the shipment guard enabled. See the [first run](reports/release/qwen-first.json), [repeat](reports/release/qwen-repeat.json) and [timing and revision notes](docs/RELEASE.md). These are local model results only.
+
+**Hosted Gemini before stabilization (independent audit).** The dialogue suite passed 13/13 turns (median 899 ms; p95 2,017 ms). The mandatory dashboard run stopped after seven attempts: three passed, three failed because the evaluator indexed an uncited check-only status line, and one encountered a provider rate limit; eight were not run. The assertion defect is reproduced and fixed locally. These historical hosted figures were supplied with the earlier stabilization notes. This release was tested against disposable PostgreSQL. Current hosted Gemini results and redeployment persistence are unverified. Historical model reports are not current results.
 
 Run `uv run python -m evals.dialogue` with a private Gemini key for 13 additional live turns, including a Hinglish partial refund, comparisons and ambiguous follow-ups. It prints measured p50 and p95 turn times and uses a temporary SQLite ledger. After deploying, run `uv run python -m evals.dialogue --production` to check the public app using its configured key. This creates a fresh demo session and sends chat messages, with no approval calls. The trace includes planning tokens if the provider returns usage. Eligibility-only inquiries are read-only. A separate explicit request can prepare a proposal.
 
-Run `uv run python -m evals.run` with the selected planner. For a reproducible no-key run, use `RULES_ONLY=1 uv run python -m evals.run`. This seeds an isolated SQLite ledger for each case, checks the resulting rows and writes [rules results](reports/rules/latest.json) or [model results](reports/latest.json) and the table below. The command exits nonzero for any failure. These numbers describe the named model and run only.
+Run `uv run python -m evals.run` with the selected planner. For a reproducible no-key run, use `RULES_ONLY=1 uv run python -m evals.run`. This seeds a distinct desk per case in a temporary SQLite database, checks the resulting rows and writes [rules results](reports/rules/latest.json) or reports/current.json for a configured model. Set EVAL_REPORT_PATH to retain separate runs. The runner no longer rewrites README; the table below records the measured local rules run. The command exits nonzero for any failure. These numbers describe the named model and run only.
 
 <!-- results -->
 
-Local rules · 2026-12-30T21:57:37+00:00 · isolated SQLite
+Local rules · 2026-12-31T05:16:42+00:00 · isolated SQLite
 
 | Group | Passed | Rate |
 |---|---:|---:|
@@ -91,12 +97,14 @@ Local rules · 2026-12-30T21:57:37+00:00 · isolated SQLite
 | `uv run pytest -q` | Rule boundaries, authorization, recovery and response validation. Provider transport tests use doubles. |
 | `npx playwright install chromium`, then `npm test` | Browser journeys against the built site. Set CHROMIUM_PATH to use an existing browser. |
 | `uv run python -m scripts.check_postgres` | Four concurrent approvals. Use a disposable PostgreSQL DATABASE_URL and the selected planner. |
-| `uv run python -m evals.extended` | [35 rules tickets](reports/rules/extended.json) or [model tickets](reports/extended.json), including prior refunds, risk holds and date boundaries. |
+| `uv run python -m evals.extended` | [41 current rules tickets](reports/rules/extended-current.json) or reports/extended-current.json for a configured model, including prior refunds, risk holds and date boundaries. |
 | `uv run python -m evals.retrieval` | [20 retrieval queries](reports/retrieval.json). Keyword and trigram search each ranked 17 targets first. Weighted rank fusion ranked 18 first and all 20 within five. |
 
 Historical runs compared Qwen and rules on the same 15 tickets. See the [planner comparison](docs/VERIFICATION.md#planner-comparison-on-the-required-tickets) for measured latency, tokens and limitations.
 
-The retrieval comparison measures ranking only. The grounding tests change citations and amounts to check that the agent blocks altered responses. Open **Execution trace** under a reply for scores, tool calls, retries and elapsed time.
+Local rules turn latency: p50 3 ms, p95 305 ms across 15 tickets (includes the intentional retry delay; excludes approval). Executor p50 3.01 ms and p95 3.21 ms across 3 simulated operations. Provider tokens and USD cost are N/A for rules mode. The retrieval comparison measures ranking only. The grounding tests change citations and amounts to check that the agent blocks altered responses. Open **Execution trace** under a reply for scores, tool calls, retries and elapsed time.
+
+Session creation, chat and evaluation starts share a database-backed budget of 30 requests per client per fixed minute. Users behind a shared IP can share this budget. A request identifier appears in API response headers. The model context is bounded, but stored history still needs a retention policy.
 
 ## Configuration and persistence
 
@@ -125,7 +133,7 @@ Deploy from the repository root using the Vite preset, npm ci, npm run build and
 
 ## Known limitations
 
-This is a synthetic demo. The browser cookie isolates a desk but cannot prove a human clicked the review button. Staff authentication, authorization, rate limiting across workers, audit retention and a real payment provider are production prerequisites. Escalations stay in Overview. Recovery runs on startup and state reads. Rule routing has limited language coverage. Model routing and optional paraphrase review can misinterpret questions. Only synthetic customer information belongs in the workspace.
+This is a synthetic demo. The browser cookie isolates a desk but cannot prove a human clicked the review button. Staff authentication, authorization, stronger abuse controls, audit retention and a real payment provider are production prerequisites. Escalations stay in Overview. Recovery runs on startup and state reads. Rule routing has limited language coverage. Model routing and optional paraphrase review can misinterpret questions. The manifest detects unreviewed changes to the loaded corpus, not an attacker who can change both code and manifest. Policy changes need human review, updated business rules and a regenerated manifest. New wording and multilingual intent detection remain probabilistic. Local Chromium results are recorded in the release checks. Hosted reviewer access and managed database durability still require a check on the published revision. Only synthetic customer information belongs in the workspace.
 
 ## Reviewing a decision
 

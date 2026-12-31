@@ -1,0 +1,30 @@
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+____________ test_cancel_without_shipment_transition_blocks_payment ____________
+
+    def test_cancel_without_shipment_transition_blocks_payment():
+        req = propose()
+        with db(True) as c:
+            c.execute("""CREATE TRIGGER prevent_cancel BEFORE UPDATE ON shipments
+                         WHEN NEW.status='Cancelled' BEGIN SELECT RAISE(IGNORE); END""")
+        result = op.refund_executor("test", req)
+        with db() as c:
+            assert (
+                c.execute(
+                    "SELECT status FROM shipments WHERE id=?", (req.order_id,)
+                ).fetchone()[0]
+                == "Preparing"
+            )
+>           assert not c.execute(
+                "SELECT 1 FROM refunds WHERE id=?", (req.order_id,)
+            ).fetchone()
+E           AssertionError: assert not <sqlite3.Row object at 0x7f4e5e54cc10>
+E            +  where <sqlite3.Row object at 0x7f4e5e54cc10> = <built-in method fetchone of sqlite3.Cursor object at 0x7f4e5e25ed40>()
+E            +    where <built-in method fetchone of sqlite3.Cursor object at 0x7f4e5e25ed40> = <sqlite3.Cursor object at 0x7f4e5e25ed40>.fetchone
+E            +      where <sqlite3.Cursor object at 0x7f4e5e25ed40> = <built-in method execute of sqlite3.Connection object at 0x7f4e5e337e20>('SELECT 1 FROM refunds WHERE id=?', ('PL-1003',))
+E            +        where <built-in method execute of sqlite3.Connection object at 0x7f4e5e337e20> = <sqlite3.Connection object at 0x7f4e5e337e20>.execute
+
+tests/test_operations.py:168: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_operations.py::test_cancel_without_shipment_transition_blocks_payment
+1 failed, 1 passed, 8 deselected in 6.29s
