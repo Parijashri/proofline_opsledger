@@ -16,13 +16,13 @@ Set production environment variables under **Project → Settings → Environmen
 | LLM_API_KEY | A funded OpenAI project key for the default GPT-4.1 mini model. |
 | AI_GATEWAY_API_KEY | Alternative to LLM_API_KEY for Vercel AI Gateway. Choose one. |
 
-The gateway also supports a Vercel OIDC token when the project has gateway access. Use an explicit provider key if unsure. Set a spending limit and configure platform rate limits for public access. The local throttle applies per Python worker.
+The gateway also supports a Vercel OIDC token when the project has gateway access. Use an explicit provider key if unsure. Set a spending limit and configure platform rate limits for public access. The application throttle uses the shared database for session, chat and evaluation starts.
 
 Never upload .env, local model weights or database credentials. Keep secrets out of VITE_ variables. Redeploy after changing settings.
 
 ## Check the production domain
 
-1. Open /api/health. Expect database ready and model_configured true. This checks configuration. Send a real ticket to verify provider access.
+1. Open /api/health. Expect database ready, policy_integrity true and model_configured true. If available, revision must match the intended Git commit. This checks configuration. Send a real ticket to verify provider access.
 2. Visit /workspace while signed out. Settings should show PostgreSQL. Check that the demo opens without a visitor key.
 3. Follow [the acceptance checks](../ACCEPTANCE.md). Keep the same browser profile for the persistence check.
 
@@ -38,6 +38,6 @@ For a deterministic demo with no external inference, set RULES_ONLY=1 on the ser
 
 Use the existing proofline_opsledger project and its linked production branch. Keep the current pooled DATABASE_URL and GEMINI_API_KEY, select GEMINI_MODEL=gemini-3.1-flash-lite and leave RULES_ONLY unset or 0. No VITE_ secret is needed. Keep optional price variables empty unless rates are known. Verify production access on the public alias, since the deployment-specific preview can require Vercel login.
 
-The same initialization transaction creates evaluation_runs and a partial unique index. Grant DDL privileges in the dedicated demo database. The function bundle must include evals/*.py, app SQL, policies and reports/latest.json. The configured function limit is 60 seconds. Dashboard requests process one ticket with reduced provider timeouts. A killed request times out in the reporting database on the next status check. Temporary files hold disposable ticket fixtures only.
+The same initialization transaction creates evaluation_runs and a partial unique index. Grant DDL privileges in the dedicated demo database. The function bundle must include evals/*.py, app SQL, policies (including manifest.sha256) and the historical reports/latest.json. The configured function limit is 60 seconds. Dashboard requests process one ticket with reduced provider timeouts. A killed request times out in the reporting database on the next status check. Temporary files hold disposable ticket fixtures only.
 
 After deployment, visit /workspace#evaluations, start a run, reload mid-run and verify that the same run finishes. Check the displayed model, case failures and receipt count. Run `uv run python -m evals.dialogue --production` against the existing alias. Use the same host and browser after another release to verify a previously created conversation, pending proposal within 30 minutes, settled receipt and evaluation ID. Protect production spending with provider quotas and Vercel rate limits.

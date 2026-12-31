@@ -327,7 +327,7 @@ For financial answers, the verifier reloads the order and runs the eligibility e
 
 If the calculated amount or supporting evidence fails validation, the proposed credit is removed and the ticket is flagged for human review.
 
-Gemini can optionally rephrase verified information. A numerical filter and a separate model verification step review that wording before it is shown.
+Gemini may nominate a cited sentence for emphasis. Only an exact source sentence survives the extraction guard, numeric filter and separate wording check.
 
 If the wording fails those checks, the application falls back to the verified statements.
 
@@ -644,7 +644,7 @@ A separate embedded development mode is available through `EMBEDDED_PREVIEW=1` o
 
 Chaos Mode is maintained in React state. Refreshing the application resets it to OFF, which helps prevent an earlier simulation setting from affecting a new session.
 
-The backend also includes an in-process request throttle to limit request bursts within individual workers.
+Session, chat and evaluation starts share a database-backed fixed budget of 30 requests per client address per minute.
 
 A larger public deployment would require centralised rate limiting, provider spending limits and additional monitoring.
 
@@ -660,7 +660,7 @@ There are several areas I would improve before using a similar system with real 
 | Simulated payment settlement | Payment provider integration with reconciliation support |
 | Local review flags | External helpdesk integration |
 | Recovery during startup and state requests | Dedicated background reconciliation worker |
-| Worker-level request throttling | Distributed rate limiting |
+| Shared fixed-minute request budget | Adaptive abuse controls and staff quotas |
 | Limited evaluation dataset | More diverse, multilingual and ambiguous conversations |
 | Character-based vector search | Evaluate semantic embeddings against the existing retrieval baseline |
 | Provider-dependent usage reporting | Centralised cost monitoring and spending alerts |

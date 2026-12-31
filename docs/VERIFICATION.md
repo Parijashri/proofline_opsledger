@@ -1,5 +1,7 @@
 # Proofline · OpsLedger verification notes
 
+These are historical measurements. Current local regression evidence and open deployment checks are in [STABILIZATION.md](STABILIZATION.md).
+
 **What happens if four people approve the same refund at once?**
 
 In six local PostgreSQL tests, four requests arrived for the same proposal. Each run produced exactly one new receipt. Getting there took two attempts. The first version of the locking code deadlocked when the database tried to check a receipt’s foreign key.
